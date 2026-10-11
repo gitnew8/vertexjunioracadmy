@@ -29,6 +29,7 @@ type Test = {
   time_limit_min: number;
   total_marks: number;
   status: string;
+  scheduled_publish_at?: string | null;
   created_at: string;
   price: number | null;
   discount_price: number | null;
@@ -154,7 +155,7 @@ function TestsPage() {
                           : "bg-amber-500/15 text-amber-700 dark:text-amber-400"
                       }`}
                     >
-                      {t.status}
+                      {t.status === "draft" && t.scheduled_publish_at && new Date(t.scheduled_publish_at).getTime() > Date.now() ? `Scheduled · ${new Date(t.scheduled_publish_at).toLocaleString("en-IN", { timeZone: "Asia/Kolkata" })} IST` : t.status}
                     </span>
                   </td>
                   <td className="p-3">
@@ -224,6 +225,9 @@ function CreateTestDialog({ open, onClose }: { open: boolean; onClose: () => voi
   const [isFree, setIsFree] = useState(true);
   const [price, setPrice] = useState(0);
   const [discountPrice, setDiscountPrice] = useState<number | "">("");
+  const [publishMode, setPublishMode] = useState<"now" | "schedule">("now");
+  const [publishDate, setPublishDate] = useState("2026-10-12");
+  const [publishTime, setPublishTime] = useState("20:00");
   const [loading, setLoading] = useState(false);
 
   function toggleType(t: QType) {
@@ -238,6 +242,12 @@ function CreateTestDialog({ open, onClose }: { open: boolean; onClose: () => voi
     if (count < 1 || count > 50) return toast.error("Count must be 1-50");
     if (mode === "prompt" && !prompt.trim()) {
       return toast.error("Please write a prompt for the AI");
+    }
+    let scheduledPublishAt: string | null = null;
+    if (publishMode === "schedule") {
+      if (!publishDate || !publishTime) return toast.error("Choose the live date and time");
+      scheduledPublishAt = new Date(`${publishDate}T${publishTime}:00+05:30`).toISOString();
+      if (new Date(scheduledPublishAt).getTime() <= Date.now()) return toast.error("Choose a future date and time");
     }
 
     setLoading(true);
@@ -285,6 +295,7 @@ function CreateTestDialog({ open, onClose }: { open: boolean; onClose: () => voi
           time_limit_min: timeMin,
           total_marks: totalMarks,
           status: "draft",
+          scheduled_publish_at: scheduledPublishAt,
           is_free: isFree,
           price: isFree ? 0 : Number(price) || 0,
           discount_price:
@@ -307,7 +318,7 @@ function CreateTestDialog({ open, onClose }: { open: boolean; onClose: () => voi
       const { error: qErr } = await supabase.from("test_questions").insert(rows);
       if (qErr) throw new Error(qErr.message);
 
-      toast.success("Test created!");
+      toast.success(publishMode === "schedule" ? "Test created and scheduled. It will publish automatically when the scheduler is configured." : "Test created!");
       qc.invalidateQueries({ queryKey: ["tests"] });
       onClose();
       navigate({ to: "/teacher/tests/$id", params: { id: test.id } });
@@ -425,6 +436,18 @@ function CreateTestDialog({ open, onClose }: { open: boolean; onClose: () => voi
                 <option value="hard">Hard</option>
               </select>
             </Field>
+          </div>
+          <div className="rounded-lg border border-border bg-secondary/30 p-3 space-y-3">
+            <div className="text-sm font-medium">Publish timing</div>
+            <div className="flex flex-wrap gap-4 text-sm">
+              <label className="flex items-center gap-2"><input type="radio" checked={publishMode === "now"} onChange={() => setPublishMode("now")} /> Publish now (manual)</label>
+              <label className="flex items-center gap-2"><input type="radio" checked={publishMode === "schedule"} onChange={() => setPublishMode("schedule")} /> Schedule test</label>
+            </div>
+            {publishMode === "schedule" && <div className="grid grid-cols-2 gap-3">
+              <Field label="Live date"><input type="date" value={publishDate} min={new Date().toLocaleDateString("en-CA")} onChange={e => setPublishDate(e.target.value)} className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm" /></Field>
+              <Field label="Live time (India / IST)"><input type="time" value={publishTime} onChange={e => setPublishTime(e.target.value)} className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm" /></Field>
+              <p className="col-span-2 text-xs text-muted-foreground">Scheduled tests stay as drafts until the server-side GitHub Actions scheduler publishes them. Scheduler requires GitHub repository secrets and the database migration below.</p>
+            </div>}
           </div>
           <Field label="Language">
             <select
