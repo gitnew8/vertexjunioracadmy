@@ -1,7 +1,8 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { ArrowLeft, BookOpen, Mic, Square, Loader2, Volume2, Sparkles, RotateCcw, CheckCircle2, XCircle, Play, Pause, Headphones, Star, Coins, Trophy, Languages, Share2, GraduationCap, CircleHelp, BookMarked } from "lucide-react";
+import { ArrowLeft, BookOpen, Mic, Square, Loader2, Volume2, Sparkles, RotateCcw, CheckCircle2, XCircle, Play, Pause, Headphones, Star, Coins, Trophy, Languages, Share2, GraduationCap, CircleHelp, BookMarked, Camera, ImageUp, ScanText } from "lucide-react";
 import { toast, Toaster } from "sonner";
+import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/student/reading-practice")({
   component: GuidedReadingPage,
@@ -18,6 +19,10 @@ type Story = {
 type WordToken = { text: string; normalized: string; word: boolean };
 type QuizQuestion = { question: string; options: string[]; answer_index: number; explanation: string };
 type WordMeaning = { hindi_meaning?: string; definition?: string; example?: string; part_of_speech?: string };
+type TesseractResult = { data: { text: string } };
+type TesseractWorker = { recognize: (image: File) => Promise<TesseractResult>; terminate?: () => Promise<void> };
+declare global { interface Window { Tesseract?: { createWorker: (languages: string, oem?: number, options?: Record<string, unknown>) => Promise<TesseractWorker> } } }
+const STUDENT_SESSION_KEY = "student_session_v2";
 
 const CLASSES = ["LKG", "UKG", "Class 1", "Class 2", "Class 3", "Class 4", "Class 5", "Class 6", "Class 7", "Class 8", "Class 9", "Class 10"];
 const STORIES: Story[] = [
@@ -85,6 +90,12 @@ function GuidedReadingPage() {
   const [startedAt, setStartedAt] = useState<number | null>(null);
   const [elapsed, setElapsed] = useState(0);
   const [recordedUrl, setRecordedUrl] = useState<string | null>(null);
+  const [pageImage, setPageImage] = useState<File | null>(null);
+  const [pagePreview, setPagePreview] = useState<string | null>(null);
+  const [ocrBusy, setOcrBusy] = useState(false);
+  const [ocrText, setOcrText] = useState("");
+  const [ocrProgress, setOcrProgress] = useState("");
+  const [savedReportId, setSavedReportId] = useState<string | null>(null);
   const recorderRef = useRef<MediaRecorder | null>(null);
   const chunksRef = useRef<Blob[]>([]);
   const speechRunRef = useRef(0);
@@ -92,7 +103,7 @@ function GuidedReadingPage() {
   const classIndex = CLASSES.indexOf(schoolClass);
   const classStories = useMemo(() => STORIES.filter((item) => classIndex <= 1 ? item.minClass === 0 : classIndex <= 4 ? item.minClass <= 3 : classIndex <= 8 ? item.minClass >= 3 : item.minClass >= 5), [classIndex]);
   const story = classStories.find((item) => item.id === storyId) ?? classStories.find((item) => item.level === level) ?? classStories[0] ?? STORIES[0];
-  const passage = language === "hi" ? story.hi : story.en;
+  const passage = ocrText.trim() || (language === "hi" ? story.hi : story.en);
   const tokens = useMemo(() => tokenize(passage, language), [passage, language]);
   const sentences = useMemo(() => passage.match(/[^.!?।]+[.!?।]*/g)?.map((sentence) => sentence.trim()).filter(Boolean) ?? [passage], [passage]);
   const shelf = classStories.filter((item) => item.level === level || (level === 2 && item.level === 1) || (level === 3 && item.level === 2));
@@ -116,7 +127,7 @@ function GuidedReadingPage() {
   function resetPractice() {
     stopSpeech();
     setStatuses([]); setTranscript(""); setQuiz(null); setAnswers({}); setMeaning(null);
-    setEarned(false); setCompleted(false); setElapsed(0); setStartedAt(null);
+    setEarned(false); setCompleted(false); setElapsed(0); setStartedAt(null); setSavedReportId(null);
     if (recordedUrl) URL.revokeObjectURL(recordedUrl);
     setRecordedUrl(null);
   }
@@ -169,6 +180,109 @@ function GuidedReadingPage() {
     };
     playNext();
   }
+  function choosePageImage(file?: File) {
+    if (!file) return;
+    if (!file.type.startsWith("image/")) { toast.error("Please select an image file."); return; }
+    if (file.size > 12 * 1024 * 1024) { toast.error("Choose an image smaller than 12 MB."); return; }
+    setPageImage(file);
+    setOcrText("");
+    setSavedReportId(null);
+    setPagePreview((old) => { if (old) URL.revokeObjectURL(old); return URL.createObjectURL(file); });
+    toast.success("Photo ready. Extract the text next.");
+  }
+
+  async function extractPhotoText() {
+    if (!pageImage) { toast.error("Upload a page photo first."); return; }
+    setOcrBusy(true);
+    setOcrProgress("Loading free browser OCR…");
+    try {
+      if (!window.Tesseract) {
+        await new Promise<void>((resolve, reject) => {
+          const existing = document.querySelector<HTMLScriptElement>('script[data-vertex-tesseract="true"]');
+          if (existing) {
+            if (window.Tesseract) { resolve(); return; }
+            existing.addEventListener("load", () => resolve(), { once: true });
+            existing.addEventListener("error", () => reject(new Error("OCR engine could not load. Check your internet connection.")), { once: true });
+            return;
+          }
+          const script = document.createElement("script");
+          script.src = "https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js";
+          script.async = true;
+          script.dataset.vertexTesseract = "true";
+          script.onload = () => resolve();
+          script.onerror = () => reject(new Error("OCR engine could not load. Check your internet connection."));
+          document.head.appendChild(script);
+        });
+      }
+      if (!window.Tesseract) throw new Error("OCR engine did not initialize. Please retry.");
+      setOcrProgress(language === "hi" ? "Loading English and Hindi OCR models…" : "Loading English OCR model…");
+      const worker = await window.Tesseract.createWorker(language === "hi" ? "eng+hin" : "eng", 1, {
+        logger: (message: { status?: string; progress?: number }) => {
+          if (message.status) setOcrProgress(message.status + (typeof message.progress === "number" ? " " + Math.round(message.progress * 100) + "%" : ""));
+        },
+      });
+      try {
+        const result = await worker.recognize(pageImage);
+        const extracted = result.data.text.replace(/\r/g, "").replace(/[ \t]+/g, " ").replace(/\n{3,}/g, "\n\n").trim();
+        if (extracted.length < 8) throw new Error("Not enough text detected. Try a clearer, well-lit, straight photo.");
+        setOcrText(extracted);
+        setStatuses([]);
+        setTranscript("");
+        setCompleted(false);
+        setQuiz(null);
+        setAnswers({});
+        toast.success("Text extracted. Correct any OCR mistakes before reading.");
+      } finally { await worker.terminate?.(); }
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Could not read this photo.");
+    } finally { setOcrBusy(false); setOcrProgress(""); }
+  }
+
+  async function saveReadingReport(audioBlob: Blob, recognized: string, durationSeconds: number, matched: number, missed: number) {
+    const rawSession = sessionStorage.getItem(STUDENT_SESSION_KEY) || localStorage.getItem(STUDENT_SESSION_KEY);
+    let session: { name?: string; student_class?: string; roll_number?: string; login_number?: string } = {};
+    try { if (rawSession) session = JSON.parse(rawSession) as typeof session; } catch { /* Session may have expired. */ }
+    const studentName = session.name || "Student";
+    const studentClass = session.student_class || schoolClass;
+    let studentId: string | null = null;
+    if (session.login_number) {
+      const { data: student, error } = await supabase.from("students").select("id").eq("login_number", session.login_number).maybeSingle();
+      if (error) throw error;
+      studentId = student?.id ?? null;
+    }
+    const ext = audioBlob.type.includes("mp4") ? "mp4" : audioBlob.type.includes("ogg") ? "ogg" : "webm";
+    const safeName = (session.login_number || session.name || "student").replace(/[^a-z0-9-_]+/gi, "_").slice(0, 60);
+    const audioPath = safeName + "/guided-" + Date.now() + "." + ext;
+    const { error: uploadError } = await supabase.storage.from("reading-audio").upload(audioPath, audioBlob, { contentType: audioBlob.type || "audio/webm", upsert: false });
+    if (uploadError) throw uploadError;
+    const report = {
+      report_type: "photo_guided_reading",
+      source_text: passage,
+      source: pageImage ? "photo_ocr" : "story_library",
+      source_image_name: pageImage?.name ?? null,
+      matched_words: matched,
+      missed_words: missed,
+      accuracy_percent: matched + missed > 0 ? Math.round(matched / (matched + missed) * 100) : 0,
+      words_per_minute: durationSeconds > 0 ? Math.round(matched / (durationSeconds / 60)) : 0,
+      duration_sec: durationSeconds,
+      language,
+      fluency_note: "Estimated from transcript match and reading speed; not a clinical pronunciation assessment.",
+    };
+    const { data: saved, error: insertError } = await supabase.from("reading_sessions").insert({
+      student_id: studentId,
+      student_name: studentName,
+      student_class: studentClass,
+      language,
+      book_name: pageImage ? "Photo reading: " + pageImage.name : "Guided story: " + story.title,
+      audio_path: audioPath,
+      duration_sec: durationSeconds,
+      transcript: recognized,
+      ai_analysis: report as never,
+    }).select("id").single();
+    if (insertError) throw insertError;
+    setSavedReportId(saved.id);
+  }
+
   async function showMeaning(rawWord: string) {
     const word = rawWord.replace(/[।,.!?;:"'()[\]{}—–-]/g, "").trim();
     if (!word) return;
@@ -239,7 +353,12 @@ function GuidedReadingPage() {
       });
       setStatuses(aligned);
       setCompleted(true);
-      toast.success("Reading checked! Review your words and try the quiz.");
+      try {
+        await saveReadingReport(blob, recognized, duration, aligned.filter((status) => status === "correct").length, aligned.filter((status) => status === "wrong").length);
+        toast.success("Reading checked and report saved for your teacher.");
+      } catch (saveError) {
+        toast.error("Reading was checked, but Supabase could not save the report: " + (saveError instanceof Error ? saveError.message : "Storage or database error"));
+      }
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "Could not analyze this recording.");
     } finally { setBusy(false); }
@@ -290,6 +409,19 @@ function GuidedReadingPage() {
         <label className="space-y-2 text-sm font-bold"><span className="flex items-center gap-2"><Languages className="size-4 text-sky-600"/>Language</span><select value={language} onChange={(event) => changeLanguage(event.target.value as Language)} disabled={recording || busy} className="w-full rounded-2xl border border-slate-200 bg-white px-4 py-3 text-base dark:border-slate-700 dark:bg-slate-800"><option value="en">English</option><option value="hi">हिंदी</option></select></label>
         <label className="space-y-2 text-sm font-bold"><span className="flex items-center gap-2"><Star className="size-4 text-amber-500"/>Difficulty</span><select value={level} onChange={(event) => { setLevel(Number(event.target.value) as Difficulty); resetPractice(); }} className="w-full rounded-2xl border border-slate-200 bg-white px-4 py-3 text-base dark:border-slate-700 dark:bg-slate-800"><option value={1}>Level 1 · Beginner</option><option value={2}>Level 2 · Intermediate</option><option value={3}>Level 3 · Advanced</option></select></label>
         <div className="space-y-2 text-sm font-bold"><span>Practice mode</span><div className="grid grid-cols-2 rounded-2xl bg-slate-100 p-1 dark:bg-slate-800"><button onClick={() => { setMode("listen"); stopSpeech(); }} className={"rounded-xl px-2 py-3 text-sm font-extrabold " + (mode === "listen" ? "bg-violet-600 text-white" : "")}><Headphones className="mr-1 inline size-4"/>Listen</button><button onClick={() => { setMode("self"); stopSpeech(); }} className={"rounded-xl px-2 py-3 text-sm font-extrabold " + (mode === "self" ? "bg-sky-600 text-white" : "")}><BookOpen className="mr-1 inline size-4"/>Self-read</button></div></div>
+      </section>
+      <section className="rounded-[1.75rem] border border-white bg-white/90 p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:p-6">
+        <div className="flex items-start gap-3"><span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-sky-100 text-sky-700"><Camera className="size-6"/></span><div className="flex-1"><h2 className="text-xl font-black">Read from your own book</h2><p className="mt-1 text-sm leading-6 text-slate-600 dark:text-slate-300">Upload a page photo. Free OCR runs in your browser using Tesseract.js, without a paid OCR API. Your spoken transcript is compared with the extracted text.</p></div></div>
+        <div className="mt-4 grid gap-4 md:grid-cols-2">
+          <div className="space-y-3">
+            <label className="flex min-h-28 cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-sky-200 bg-sky-50/70 p-4 text-center hover:bg-sky-50 dark:border-sky-900 dark:bg-sky-950/30"><ImageUp className="size-7 text-sky-700"/><span className="mt-2 font-extrabold">Choose page photo</span><span className="mt-1 text-xs text-slate-500">JPG, PNG, WEBP · up to 12 MB</span><input type="file" accept="image/*" capture="environment" className="sr-only" disabled={recording || busy || ocrBusy} onChange={(event) => choosePageImage(event.currentTarget.files?.[0])}/></label>
+            {pagePreview && <div className="relative overflow-hidden rounded-2xl border border-slate-200"><img src={pagePreview} alt="Uploaded reading page preview" className="max-h-64 w-full object-contain bg-slate-100"/><button type="button" onClick={() => { setPageImage(null); setOcrText(""); setPagePreview((old) => { if (old) URL.revokeObjectURL(old); return null; }); setStatuses([]); setCompleted(false); }} className="absolute right-2 top-2 rounded-full bg-white px-3 py-1.5 text-xs font-extrabold text-slate-800 shadow">Remove photo</button></div>}
+            <button type="button" onClick={extractPhotoText} disabled={!pageImage || ocrBusy || recording || busy} className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl bg-sky-600 px-4 py-3 font-extrabold text-white hover:bg-sky-700 disabled:opacity-50">{ocrBusy ? <Loader2 className="size-5 animate-spin"/> : <ScanText className="size-5"/>}{ocrBusy ? "Reading photo…" : "Extract text from photo"}</button>
+            {ocrProgress && <p className="text-xs text-slate-500" aria-live="polite">{ocrProgress}</p>}
+          </div>
+          <div className="space-y-2"><label htmlFor="ocr-passage" className="text-sm font-extrabold">Extracted text (check and edit)</label><textarea id="ocr-passage" value={ocrText} onChange={(event) => { setOcrText(event.target.value); setStatuses([]); setCompleted(false); }} rows={9} placeholder="Text recognized from your photo will appear here. Correct mistakes before reading." className="w-full rounded-2xl border border-slate-200 bg-white p-3 text-base leading-7 outline-none focus:border-sky-400 focus:ring-2 focus:ring-sky-100 dark:border-slate-700 dark:bg-slate-950"/><p className="text-xs leading-5 text-slate-500">Hindi OCR downloads the Hindi language model on first use and needs internet. OCR accuracy depends on photo quality.</p></div>
+        </div>
+        {savedReportId && <p className="mt-3 inline-flex items-center gap-2 rounded-xl bg-emerald-50 px-3 py-2 text-sm font-bold text-emerald-800"><CheckCircle2 className="size-4"/>Report saved to Supabase · {savedReportId}</p>}
       </section>
       <section className="grid items-start gap-5 lg:grid-cols-[280px_minmax(0,1fr)]">
         <aside className="rounded-[1.75rem] border border-white bg-white/90 p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900"><div className="flex items-center justify-between"><h2 className="text-lg font-black">Story shelf</h2><span className="rounded-full bg-violet-100 px-2.5 py-1 text-xs font-extrabold text-violet-700">{shelf.length} stories</span></div><p className="mt-1 text-sm text-slate-500">Choose a story for your class.</p><div className="mt-4 space-y-2">{shelf.map((item) => <button key={item.id} onClick={() => selectStory(item.id)} disabled={recording || busy} className={"w-full rounded-2xl border p-3 text-left transition hover:shadow-sm " + (story.id === item.id ? "border-violet-300 bg-violet-50 ring-2 ring-violet-200 dark:bg-violet-950/50" : "border-slate-100 bg-white dark:border-slate-800 dark:bg-slate-900")}><span className="flex items-start gap-3"><span className="grid size-10 shrink-0 place-items-center rounded-xl bg-amber-100"><BookMarked className="size-5 text-amber-700"/></span><span className="min-w-0 flex-1"><span className="block font-extrabold">{item.title}</span><span className="mt-1 block text-xs text-slate-500">{item.topic}</span><span className="mt-2 inline-flex rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-bold">Level {item.level}</span></span>{story.id === item.id && <CheckCircle2 className="size-4 text-violet-600"/>}</span></button>)}</div></aside>
