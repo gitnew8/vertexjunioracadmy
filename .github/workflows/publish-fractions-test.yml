@@ -25,7 +25,7 @@ jobs:
           fi
           NOW="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
           curl --fail-with-body --silent --show-error \
-            -X PATCH "${SUPABASE_URL}/rest/v1/tests?status=eq.draft&scheduled_publish_at=not.is.null&scheduled_publish_at=lte.${NOW}" \
+            -X PATCH "${SUPABASE_URL}/rest/v1/tests?status=eq.draft&scheduled_publish_at=lte.${NOW}" \
             -H "apikey: ${SUPABASE_SERVICE_ROLE_KEY}" \
             -H "Authorization: Bearer ${SUPABASE_SERVICE_ROLE_KEY}" \
             -H "Content-Type: application/json" \
