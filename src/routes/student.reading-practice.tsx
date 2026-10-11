@@ -106,7 +106,6 @@ function GuidedReadingPage() {
   const passage = ocrText.trim() || (language === "hi" ? story.hi : story.en);
   const tokens = useMemo(() => tokenize(passage, language), [passage, language]);
   const sentences = useMemo(() => passage.match(/[^.!?।]+[.!?।]*/g)?.map((sentence) => sentence.trim()).filter(Boolean) ?? [passage], [passage]);
-  const shelf = classStories.filter((item) => item.level === level || (level === 2 && item.level === 1) || (level === 3 && item.level === 2));
   const wordCount = tokens.filter((token) => token.word).length;
   const correct = statuses.filter((status) => status === "correct").length;
   const wrong = statuses.filter((status) => status === "wrong").length;
@@ -194,47 +193,32 @@ function GuidedReadingPage() {
   async function extractPhotoText() {
     if (!pageImage) { toast.error("Upload a page photo first."); return; }
     setOcrBusy(true);
-    setOcrProgress("Loading free browser OCR…");
+    setOcrProgress("Sending photo for AI text recognition…");
     try {
-      if (!window.Tesseract) {
-        await new Promise<void>((resolve, reject) => {
-          const existing = document.querySelector<HTMLScriptElement>('script[data-vertex-tesseract="true"]');
-          if (existing) {
-            if (window.Tesseract) { resolve(); return; }
-            existing.addEventListener("load", () => resolve(), { once: true });
-            existing.addEventListener("error", () => reject(new Error("OCR engine could not load. Check your internet connection.")), { once: true });
-            return;
-          }
-          const script = document.createElement("script");
-          script.src = "https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js";
-          script.async = true;
-          script.dataset.vertexTesseract = "true";
-          script.onload = () => resolve();
-          script.onerror = () => reject(new Error("OCR engine could not load. Check your internet connection."));
-          document.head.appendChild(script);
-        });
-      }
-      if (!window.Tesseract) throw new Error("OCR engine did not initialize. Please retry.");
-      setOcrProgress(language === "hi" ? "Loading English and Hindi OCR models…" : "Loading English OCR model…");
-      const worker = await window.Tesseract.createWorker(language === "hi" ? "eng+hin" : "eng", 1, {
-        logger: (message: { status?: string; progress?: number }) => {
-          if (message.status) setOcrProgress(message.status + (typeof message.progress === "number" ? " " + Math.round(message.progress * 100) + "%" : ""));
-        },
+      const imageDataUrl = await new Promise<string>((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error("Could not read this photo."));
+        reader.onload = () => typeof reader.result === "string" ? resolve(reader.result) : reject(new Error("Could not prepare this photo."));
+        reader.readAsDataURL(pageImage);
       });
-      try {
-        const result = await worker.recognize(pageImage);
-        const extracted = result.data.text.replace(/\r/g, "").replace(/[ \t]+/g, " ").replace(/\n{3,}/g, "\n\n").trim();
-        if (extracted.length < 8) throw new Error("Not enough text detected. Try a clearer, well-lit, straight photo.");
-        setOcrText(extracted);
-        setStatuses([]);
-        setTranscript("");
-        setCompleted(false);
-        setQuiz(null);
-        setAnswers({});
-        toast.success("Text extracted. Correct any OCR mistakes before reading.");
-      } finally { await worker.terminate?.(); }
+      const response = await fetch("/api/public/reading-ocr", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ image: imageDataUrl, language }),
+      });
+      const data = await response.json() as { text?: string; error?: string };
+      if (!response.ok) throw new Error(data.error || "AI could not extract text from this photo.");
+      const extracted = (data.text || "").replace(/\r/g, "").trim();
+      if (extracted.length < 8) throw new Error("AI could not read enough text. Try a sharper, well-lit photo.");
+      setOcrText(extracted);
+      setStatuses([]);
+      setTranscript("");
+      setCompleted(false);
+      setQuiz(null);
+      setAnswers({});
+      toast.success("AI extracted the text. Please check it before reading.");
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Could not read this photo.");
+      toast.error(error instanceof Error ? error.message : "AI OCR failed.");
     } finally { setOcrBusy(false); setOcrProgress(""); }
   }
 
@@ -411,20 +395,19 @@ function GuidedReadingPage() {
         <div className="space-y-2 text-sm font-bold"><span>Practice mode</span><div className="grid grid-cols-2 rounded-2xl bg-slate-100 p-1 dark:bg-slate-800"><button onClick={() => { setMode("listen"); stopSpeech(); }} className={"rounded-xl px-2 py-3 text-sm font-extrabold " + (mode === "listen" ? "bg-violet-600 text-white" : "")}><Headphones className="mr-1 inline size-4"/>Listen</button><button onClick={() => { setMode("self"); stopSpeech(); }} className={"rounded-xl px-2 py-3 text-sm font-extrabold " + (mode === "self" ? "bg-sky-600 text-white" : "")}><BookOpen className="mr-1 inline size-4"/>Self-read</button></div></div>
       </section>
       <section className="rounded-[1.75rem] border border-white bg-white/90 p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:p-6">
-        <div className="flex items-start gap-3"><span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-sky-100 text-sky-700"><Camera className="size-6"/></span><div className="flex-1"><h2 className="text-xl font-black">Read from your own book</h2><p className="mt-1 text-sm leading-6 text-slate-600 dark:text-slate-300">Upload a page photo. Free OCR runs in your browser using Tesseract.js, without a paid OCR API. Your spoken transcript is compared with the extracted text.</p></div></div>
+        <div className="flex items-start gap-3"><span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-sky-100 text-sky-700"><Camera className="size-6"/></span><div className="flex-1"><h2 className="text-xl font-black">Read from your own book</h2><p className="mt-1 text-sm leading-6 text-slate-600 dark:text-slate-300">Upload a page photo. AI vision reads your page photo and extracts printed text. The photo is sent to the configured server-side AI provider; its API key stays on the server.</p></div></div>
         <div className="mt-4 grid gap-4 md:grid-cols-2">
           <div className="space-y-3">
             <label className="flex min-h-28 cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-sky-200 bg-sky-50/70 p-4 text-center hover:bg-sky-50 dark:border-sky-900 dark:bg-sky-950/30"><ImageUp className="size-7 text-sky-700"/><span className="mt-2 font-extrabold">Choose page photo</span><span className="mt-1 text-xs text-slate-500">JPG, PNG, WEBP · up to 12 MB</span><input type="file" accept="image/*" capture="environment" className="sr-only" disabled={recording || busy || ocrBusy} onChange={(event) => choosePageImage(event.currentTarget.files?.[0])}/></label>
             {pagePreview && <div className="relative overflow-hidden rounded-2xl border border-slate-200"><img src={pagePreview} alt="Uploaded reading page preview" className="max-h-64 w-full object-contain bg-slate-100"/><button type="button" onClick={() => { setPageImage(null); setOcrText(""); setPagePreview((old) => { if (old) URL.revokeObjectURL(old); return null; }); setStatuses([]); setCompleted(false); }} className="absolute right-2 top-2 rounded-full bg-white px-3 py-1.5 text-xs font-extrabold text-slate-800 shadow">Remove photo</button></div>}
-            <button type="button" onClick={extractPhotoText} disabled={!pageImage || ocrBusy || recording || busy} className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl bg-sky-600 px-4 py-3 font-extrabold text-white hover:bg-sky-700 disabled:opacity-50">{ocrBusy ? <Loader2 className="size-5 animate-spin"/> : <ScanText className="size-5"/>}{ocrBusy ? "Reading photo…" : "Extract text from photo"}</button>
+            <button type="button" onClick={extractPhotoText} disabled={!pageImage || ocrBusy || recording || busy} className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl bg-sky-600 px-4 py-3 font-extrabold text-white hover:bg-sky-700 disabled:opacity-50">{ocrBusy ? <Loader2 className="size-5 animate-spin"/> : <ScanText className="size-5"/>}{ocrBusy ? "Reading photo…" : "Extract text with AI"}</button>
             {ocrProgress && <p className="text-xs text-slate-500" aria-live="polite">{ocrProgress}</p>}
           </div>
-          <div className="space-y-2"><label htmlFor="ocr-passage" className="text-sm font-extrabold">Extracted text (check and edit)</label><textarea id="ocr-passage" value={ocrText} onChange={(event) => { setOcrText(event.target.value); setStatuses([]); setCompleted(false); }} rows={9} placeholder="Text recognized from your photo will appear here. Correct mistakes before reading." className="w-full rounded-2xl border border-slate-200 bg-white p-3 text-base leading-7 outline-none focus:border-sky-400 focus:ring-2 focus:ring-sky-100 dark:border-slate-700 dark:bg-slate-950"/><p className="text-xs leading-5 text-slate-500">Hindi OCR downloads the Hindi language model on first use and needs internet. OCR accuracy depends on photo quality.</p></div>
+          <div className="space-y-2"><label htmlFor="ocr-passage" className="text-sm font-extrabold">Extracted text (check and edit)</label><textarea id="ocr-passage" value={ocrText} onChange={(event) => { setOcrText(event.target.value); setStatuses([]); setCompleted(false); }} rows={9} placeholder="Text recognized from your photo will appear here. Correct mistakes before reading." className="w-full rounded-2xl border border-slate-200 bg-white p-3 text-base leading-7 outline-none focus:border-sky-400 focus:ring-2 focus:ring-sky-100 dark:border-slate-700 dark:bg-slate-950"/><p className="text-xs leading-5 text-slate-500">AI OCR needs internet and the server-side LOVABLE_API_KEY. Review the extracted words before recording.</p></div>
         </div>
         {savedReportId && <p className="mt-3 inline-flex items-center gap-2 rounded-xl bg-emerald-50 px-3 py-2 text-sm font-bold text-emerald-800"><CheckCircle2 className="size-4"/>Report saved to Supabase · {savedReportId}</p>}
       </section>
-      <section className="grid items-start gap-5 lg:grid-cols-[280px_minmax(0,1fr)]">
-        <aside className="rounded-[1.75rem] border border-white bg-white/90 p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900"><div className="flex items-center justify-between"><h2 className="text-lg font-black">Story shelf</h2><span className="rounded-full bg-violet-100 px-2.5 py-1 text-xs font-extrabold text-violet-700">{shelf.length} stories</span></div><p className="mt-1 text-sm text-slate-500">Choose a story for your class.</p><div className="mt-4 space-y-2">{shelf.map((item) => <button key={item.id} onClick={() => selectStory(item.id)} disabled={recording || busy} className={"w-full rounded-2xl border p-3 text-left transition hover:shadow-sm " + (story.id === item.id ? "border-violet-300 bg-violet-50 ring-2 ring-violet-200 dark:bg-violet-950/50" : "border-slate-100 bg-white dark:border-slate-800 dark:bg-slate-900")}><span className="flex items-start gap-3"><span className="grid size-10 shrink-0 place-items-center rounded-xl bg-amber-100"><BookMarked className="size-5 text-amber-700"/></span><span className="min-w-0 flex-1"><span className="block font-extrabold">{item.title}</span><span className="mt-1 block text-xs text-slate-500">{item.topic}</span><span className="mt-2 inline-flex rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-bold">Level {item.level}</span></span>{story.id === item.id && <CheckCircle2 className="size-4 text-violet-600"/>}</span></button>)}</div></aside>
+      <section className="space-y-5">
         <div className="space-y-5">
           <section className="overflow-hidden rounded-[1.75rem] border border-white bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900"><div className="flex flex-wrap items-start justify-between gap-3 bg-gradient-to-r from-amber-100 via-orange-50 to-pink-100 px-5 py-5 dark:from-amber-950/50 dark:via-slate-900 dark:to-pink-950/40 sm:px-7"><div><div className="text-xs font-extrabold uppercase tracking-widest text-orange-700">{story.topic} · {schoolClass}</div><h2 className="mt-1 text-2xl font-black sm:text-3xl">{story.title}</h2><p className="mt-2 text-sm">{mode === "listen" ? "Listen to each sentence, then repeat it aloud." : "Read the full passage clearly into your microphone."}</p></div><div className="rounded-2xl bg-white/80 p-3 text-center shadow-sm"><BookOpen className="mx-auto size-6 text-violet-600"/><div className="mt-1 text-xs font-bold text-slate-500">{wordCount} words</div></div></div>
             <div className="p-5 sm:p-7">{mode === "listen" && <div className="mb-4 flex items-center justify-between gap-2"><span className="rounded-full bg-violet-50 px-3 py-1.5 text-xs font-extrabold text-violet-700">Sentence-by-sentence listening</span><span className="text-xs text-slate-500">Tap a word for meaning</span></div>}<div lang={language === "hi" ? "hi" : "en"} className={"rounded-3xl border border-slate-100 bg-slate-50/80 p-5 text-xl leading-[2.25] dark:border-slate-800 dark:bg-slate-950/60 sm:p-7 sm:text-2xl " + (language === "hi" ? "font-medium" : "")}>{tokens.map((token, index) => !token.word ? <span key={index}>{token.text}</span> : <button key={index} type="button" onClick={() => { setActiveWord(index); void showMeaning(token.text); }} className={"rounded-md px-0.5 transition-colors " + (activeWord === index ? "bg-yellow-300 text-slate-950 ring-2 ring-yellow-400" : statuses[index] === "correct" ? "bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-200" : statuses[index] === "wrong" ? "bg-rose-100 text-rose-800 underline decoration-wavy underline-offset-4 dark:bg-rose-950 dark:text-rose-200" : "hover:bg-violet-100 hover:text-violet-800")} title="Click for syllables and meaning">{token.text}</button>)}</div>
@@ -442,7 +425,7 @@ function GuidedReadingPage() {
           {quiz && <section className="rounded-[1.75rem] border border-white bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:p-7"><div className="flex items-center gap-3"><span className="grid size-11 place-items-center rounded-2xl bg-violet-100 text-violet-700"><CircleHelp className="size-6"/></span><div><h2 className="text-xl font-black">Quick story quiz</h2><p className="text-sm text-slate-500">Choose the best answer.</p></div><div className="ml-auto rounded-full bg-emerald-100 px-3 py-1.5 text-sm font-extrabold">{quiz.filter((item, index) => answers[index] === item.answer_index).length}/{quiz.length}</div></div><div className="mt-5 space-y-5">{quiz.map((item, questionIndex) => <div key={questionIndex} className="rounded-2xl border border-slate-100 p-4 dark:border-slate-800"><div className="font-extrabold">{questionIndex + 1}. {item.question}</div><div className="mt-3 grid gap-2 sm:grid-cols-2">{item.options.map((option, optionIndex) => { const answered = answers[questionIndex] !== undefined; const isCorrect = optionIndex === item.answer_index; const selected = answers[questionIndex] === optionIndex; const className = answered && isCorrect ? "border-emerald-400 bg-emerald-50 text-emerald-900" : answered && selected ? "border-rose-400 bg-rose-50 text-rose-900" : "border-slate-200 hover:border-violet-300 hover:bg-violet-50"; return <button key={optionIndex} disabled={answered} onClick={() => setAnswers((previous) => ({ ...previous, [questionIndex]: optionIndex }))} className={"flex items-center gap-2 rounded-xl border p-3 text-left text-sm font-semibold " + className}>{answered && isCorrect && <CheckCircle2 className="size-4 shrink-0"/>}{answered && selected && !isCorrect && <XCircle className="size-4 shrink-0"/>}{option}</button>; })}</div>{answers[questionIndex] !== undefined && <p className="mt-3 text-sm text-slate-500">{item.explanation}</p>}</div>)}</div><div className="mt-4 rounded-2xl bg-amber-50 p-4 text-sm font-bold text-amber-900">Quiz score: {quiz.filter((item, index) => answers[index] === item.answer_index).length} out of {quiz.length}</div></section>}
         </div>
       </section>
-      <footer className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-white bg-white/70 px-5 py-4 text-xs text-slate-500 dark:border-slate-800 dark:bg-slate-900/70"><span>Vertex Junior Academy · Reading practice</span><span>Clear reading matters more than speed.</span><button onClick={() => { const index = shelf.findIndex((item) => item.id === story.id); const next = shelf[(index + 1) % Math.max(shelf.length, 1)]; if (next) selectStory(next.id); }} className="rounded-full bg-violet-100 px-3 py-2 font-extrabold text-violet-800">Next story →</button></footer>
+      <footer className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-white bg-white/70 px-5 py-4 text-xs text-slate-500 dark:border-slate-800 dark:bg-slate-900/70"><span>Vertex Junior Academy · Reading practice</span><span>Clear reading matters more than speed.</span></footer>
     </main>
     {meaning && <div role="dialog" aria-modal="true" aria-label={"Word meaning: " + meaning.word} className="fixed inset-0 z-50 grid place-items-center bg-slate-950/50 px-4 py-6" onClick={() => setMeaning(null)}><div onClick={(event) => event.stopPropagation()} className="max-h-[85vh] w-full max-w-md overflow-y-auto rounded-[2rem] border border-white bg-white p-6 shadow-2xl dark:border-slate-700 dark:bg-slate-900"><div className="flex items-start justify-between gap-3"><div><div className="text-xs font-extrabold uppercase tracking-widest text-violet-600">Word explorer</div><h2 className="mt-1 break-words text-2xl font-black">{meaning.word}</h2><p className="mt-1 text-sm text-slate-500">Sound it out, then learn its meaning.</p></div><button onClick={() => setMeaning(null)} className="rounded-full bg-slate-100 px-3 py-2 text-sm font-bold">Close</button></div><div className="mt-4 rounded-2xl bg-violet-50 p-4"><div className="text-xs font-extrabold uppercase tracking-wider text-violet-700">Syllable practice</div><div className="mt-2 flex flex-wrap gap-1.5">{splitSyllables(meaning.word, language).map((part, index) => <span key={part + "-" + index} className="rounded-xl bg-white px-3 py-2 text-lg font-black text-violet-800 shadow-sm">{part}</span>)}</div><button onClick={() => speak(meaning.word)} className="mt-3 inline-flex items-center gap-2 rounded-xl bg-violet-600 px-4 py-2 font-bold text-white"><Volume2 className="size-4"/>Hear word</button></div>{meaning.loading ? <div className="mt-5 flex items-center gap-2 text-sm text-slate-500"><Loader2 className="size-4 animate-spin"/>Finding meaning…</div> : meaning.error ? <p className="mt-4 rounded-xl bg-rose-50 p-3 text-sm text-rose-700">{meaning.error}</p> : meaning.data && <div className="mt-5 space-y-4 text-sm"><div><div className="text-xs font-extrabold uppercase tracking-wider text-slate-500">हिंदी अर्थ</div><p className="mt-1 text-lg font-bold">{meaning.data.hindi_meaning || "अर्थ उपलब्ध नहीं है।"}</p></div><div><div className="text-xs font-extrabold uppercase tracking-wider text-slate-500">Simple meaning</div><p className="mt-1 leading-relaxed">{meaning.data.definition || "No simple definition was returned."}</p></div><div><div className="text-xs font-extrabold uppercase tracking-wider text-slate-500">Example</div><p className="mt-1 italic text-slate-600">{meaning.data.example || "No example was returned."}</p></div>{meaning.data.part_of_speech && <p className="text-xs text-slate-500">Part of speech: {meaning.data.part_of_speech}</p>}</div>}</div></div>}
   </div>;
