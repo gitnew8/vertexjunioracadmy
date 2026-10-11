@@ -1195,6 +1195,7 @@ export type Database = {
           is_free: boolean
           language: string
           price: number
+          scheduled_publish_at: string | null
           status: string
           student_class: string
           subject: string
@@ -1211,6 +1212,7 @@ export type Database = {
           is_free?: boolean
           language?: string
           price?: number
+          scheduled_publish_at?: string | null
           status?: string
           student_class: string
           subject: string
@@ -1227,6 +1229,7 @@ export type Database = {
           is_free?: boolean
           language?: string
           price?: number
+          scheduled_publish_at?: string | null
           status?: string
           student_class?: string
           subject?: string
