@@ -26,7 +26,9 @@ export function ChatTestBot() {
     },
   ]);
   const endRef = useRef<HTMLDivElement>(null);
-  useEffect(() => endRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" }), [msgs, thinking]);
+  useEffect(() => {
+    endRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }, [msgs, thinking]);
 
   const push = (m: Omit<Msg, "id" | "time">) =>
     setMsgs((p) => [...p, { ...(m as Msg), id: seq++, time: now() }]);
