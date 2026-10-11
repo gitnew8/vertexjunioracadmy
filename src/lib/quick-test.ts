@@ -11,6 +11,8 @@ export type QuickSpec = {
   difficulty?: "easy" | "medium" | "hard" | null;
   language?: "en" | "hi" | "bilingual" | null;
   time_limit_min?: number | null;
+  scheduled_publish_at?: string | null;
+  status?: "draft" | "published";
   title?: string | null;
 };
 
@@ -35,7 +37,6 @@ export async function createQuickTest(spec: QuickSpec): Promise<string> {
   const count = Math.min(Math.max(Number(spec.count || 10), 1), 50);
   const difficulty = spec.difficulty || "medium";
   const language = spec.language || "en";
-  const time = Number(spec.time_limit_min || Math.max(10, count * 1.5));
   const chapter = [spec.chapter, spec.topic].filter(Boolean).join(" — ") || undefined;
 
   const res = await fetch("/api/public/generate-questions", {
@@ -72,9 +73,11 @@ export async function createQuickTest(spec: QuickSpec): Promise<string> {
       subject: spec.subject,
       chapter: chapter || null,
       language,
-      time_limit_min: Math.round(time),
+      time_limit_min: Math.round(Number(spec.time_limit_min || Math.max(10, count * 1.5))),
+      ...(spec.scheduled_publish_at
+        ? { scheduled_publish_at: spec.scheduled_publish_at, status: "draft" as const }
+        : { status: spec.status || "draft" }),
       total_marks: totalMarks,
-      status: "draft",
       is_free: true,
       price: 0,
     })
