@@ -1,32 +1,31 @@
-name: Publish Class 4 Fractions Test
+name: Publish Scheduled Tests
 
 on:
   schedule:
-    # 13:11 India Standard Time = 07:41 UTC
-    - cron: "41 7 11 10 *"
+    # Run every 5 minutes (GitHub Actions may start scheduled jobs late).
+    - cron: "*/5 * * * *"
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
-  publish:
+  publish-due-tests:
     runs-on: ubuntu-latest
     steps:
-      - name: Publish scheduled test
+      - name: Publish due scheduled tests in Supabase
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
-          TEST_ID: "55dea2b8-3fdf-4ab9-829a-99ffca959780"
         run: |
           set -euo pipefail
           if [ -z "${SUPABASE_URL}" ] || [ -z "${SUPABASE_SERVICE_ROLE_KEY}" ]; then
-            echo "Missing SUPABASE_URL or SUPABASE_SERVICE_ROLE_KEY GitHub Actions secrets."
+            echo "Missing repository Actions secrets: SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY."
             exit 1
           fi
-          if [ "$(date -u +%Y-%m-%d)" != "2026-10-11" ]; then
-            echo "This one-time schedule is only for 2026-10-11 UTC."
-            exit 0
-          fi
+          NOW="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
           curl --fail-with-body --silent --show-error \
-            -X PATCH "${SUPABASE_URL}/rest/v1/tests?id=eq.${TEST_ID}&status=eq.draft" \
+            -X PATCH "${SUPABASE_URL}/rest/v1/tests?status=eq.draft&scheduled_publish_at=not.is.null&scheduled_publish_at=lte.${NOW}" \
             -H "apikey: ${SUPABASE_SERVICE_ROLE_KEY}" \
             -H "Authorization: Bearer ${SUPABASE_SERVICE_ROLE_KEY}" \
             -H "Content-Type: application/json" \
