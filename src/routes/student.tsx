@@ -1,5 +1,6 @@
 import { SyllabusCoordinatorCard } from "@/components/syllabus-coordinator-card";
 import { LeaderboardWidget } from "@/components/leaderboard";
+import { PublicAnnouncements } from "@/components/public-announcements";
 import { createFileRoute, Link, Outlet, useLocation } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
@@ -557,7 +558,10 @@ function StudentPage() {
           Loading…
         </main>
       ) : session ? (
-        <StudentReports session={session} />
+        <>
+          <PublicAnnouncements studentClass={session.student_class} />
+          <StudentReports session={session} />
+        </>
       ) : (
         <main className="vja-auth-page relative flex min-h-[calc(100vh-65px)] items-center justify-center overflow-hidden px-4 py-10">
           <style>{authCss}</style>
