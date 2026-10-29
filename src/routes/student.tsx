@@ -814,44 +814,111 @@ function StudentReports({ session }: { session: Session }) {
   }, [session.name, session.login_number]);
 
   return (
-    <main className="mx-auto w-full max-w-[1440px] px-4 py-5 sm:px-6 lg:px-8 lg:py-8">
-      <div className="grid gap-6 lg:grid-cols-[230px_minmax(0,1fr)] xl:gap-8">
-        <aside className="hidden lg:block"><div className="sticky top-24 rounded-2xl border border-border bg-card p-3 shadow-[var(--shadow-soft)]">
-          <div className="px-3 pb-3 pt-2"><div className="text-[10px] font-semibold uppercase tracking-[0.2em] text-muted-foreground">Student workspace</div><div className="mt-1 text-sm font-semibold">Your learning hub</div></div>
-          <nav aria-label="Student dashboard" className="space-y-1">
-            {[
-              { label: "Overview", href: "#overview", icon: LayoutDashboard },
-              { label: "My Tests", href: "#my-tests", icon: ClipboardList },
-              { label: "Study Materials", href: "#study-materials", icon: BookOpenCheck },
-              { label: "Live Classes", href: "#live-classes", icon: Video },
-              { label: "Fees & Payments", href: "#fee-summary", icon: Wallet },
-              { label: "My Results", href: "#results", icon: ChartNoAxesColumn },
-            ].map((item, index) => { const Icon = item.icon; return <a key={item.href} href={item.href} className={`group flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm transition-colors ${index === 0 ? "bg-primary text-primary-foreground shadow-sm" : "text-muted-foreground hover:bg-secondary hover:text-foreground"}`}><Icon className="size-4 shrink-0" /><span className="flex-1">{item.label}</span><ChevronRight className="size-3.5 opacity-50 transition-transform group-hover:translate-x-0.5" /></a>; })}
-          </nav>
-          <div className="mt-4 rounded-xl border border-primary/15 bg-primary/5 p-3"><div className="flex items-center gap-2 text-xs font-semibold text-primary"><Sparkles className="size-4" /> Keep learning</div><p className="mt-1.5 text-xs leading-relaxed text-muted-foreground">Practice a little every day to build confidence.</p><Link to="/student/ai" className="mt-3 inline-flex w-full items-center justify-center gap-2 rounded-lg bg-primary px-3 py-2 text-xs font-semibold text-primary-foreground transition hover:opacity-90">Open Study Helper <ChevronRight className="size-3.5" /></Link></div>
-        </div></aside>
-        <div className="min-w-0 space-y-6">
-          <section id="overview" className="relative scroll-mt-24 overflow-hidden rounded-3xl border border-indigo-400/20 bg-gradient-to-br from-slate-950 via-indigo-950 to-slate-900 p-5 text-white shadow-xl shadow-indigo-950/10 sm:p-7 lg:p-8">
-            <div aria-hidden="true" className="pointer-events-none absolute -right-12 -top-16 size-56 rounded-full border border-white/10" /><div aria-hidden="true" className="pointer-events-none absolute -right-4 -top-8 size-40 rounded-full border border-white/10" />
-            <div className="relative z-10 flex flex-col justify-between gap-6 md:flex-row md:items-end"><div className="min-w-0">
-              <div className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.15em] text-indigo-100"><span className="size-1.5 rounded-full bg-emerald-400" /> Student dashboard</div>
-              <h1 className="mt-4 break-words font-display text-3xl font-bold tracking-tight sm:text-4xl">Welcome back, {session.name}</h1><p className="mt-2 max-w-xl text-sm leading-relaxed text-slate-300 sm:text-base">Your classes, practice, learning materials and progress — all in one place.</p>
-              <div className="mt-5 flex flex-wrap gap-2"><span className="rounded-lg border border-white/15 bg-white/10 px-3 py-1.5 text-xs font-medium text-white">Class {session.student_class}</span><span className="rounded-lg border border-white/15 bg-white/10 px-3 py-1.5 text-xs font-medium text-white">Roll no. {session.roll_number}</span><span className="rounded-lg border border-white/15 bg-white/10 px-3 py-1.5 font-mono text-xs font-medium text-white">ID: {session.login_number}</span></div>
-            </div><div className="grid grid-cols-2 gap-2 sm:flex"><Link to="/student/ai" className="inline-flex items-center justify-center gap-2 rounded-xl bg-white px-4 py-3 text-sm font-semibold text-indigo-950 transition hover:-translate-y-0.5 hover:bg-indigo-50"><Sparkles className="size-4" /> Study Helper</Link><Link to="/student/reading" className="inline-flex items-center justify-center gap-2 rounded-xl border border-white/20 bg-white/10 px-4 py-3 text-sm font-semibold text-white transition hover:bg-white/15"><Mic className="size-4" /> Reading</Link></div></div>
-          </section>
-          <section aria-label="Quick access" className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-            <Link to="/student/ai" className="group flex items-center gap-3 rounded-2xl border border-border bg-card p-4 shadow-[var(--shadow-soft)] transition hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-md"><span className="grid size-11 shrink-0 place-items-center rounded-xl bg-violet-500/10 text-violet-600"><Sparkles className="size-5" /></span><span className="min-w-0 flex-1"><span className="block font-semibold">AI Study Helper</span><span className="mt-0.5 block text-xs text-muted-foreground">Ask questions and learn</span></span><ChevronRight className="size-4 text-muted-foreground transition-transform group-hover:translate-x-1" /></Link>
-            <Link to="/student/reading" className="group flex items-center gap-3 rounded-2xl border border-border bg-card p-4 shadow-[var(--shadow-soft)] transition hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-md"><span className="grid size-11 shrink-0 place-items-center rounded-xl bg-emerald-500/10 text-emerald-600"><Mic className="size-5" /></span><span className="min-w-0 flex-1"><span className="block font-semibold">Reading Practice</span><span className="mt-0.5 block text-xs text-muted-foreground">Build reading fluency</span></span><ChevronRight className="size-4 text-muted-foreground transition-transform group-hover:translate-x-1" /></Link>
-            <Link to="/student/imagine" className="group flex items-center gap-3 rounded-2xl border border-border bg-card p-4 shadow-[var(--shadow-soft)] transition hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-md"><span className="grid size-11 shrink-0 place-items-center rounded-xl bg-fuchsia-500/10 text-fuchsia-600"><Palette className="size-5" /></span><span className="min-w-0 flex-1"><span className="block font-semibold">AI Art Studio</span><span className="mt-0.5 block text-xs text-muted-foreground">Create learning visuals</span></span><ChevronRight className="size-4 text-muted-foreground transition-transform group-hover:translate-x-1" /></Link>
-          </section>
-          <section className="grid gap-6"><FeeSummary session={session} /><LeaderboardWidget studentId={studentId} /><RewardProgressCard studentId={studentId} onOpenTerms={() => setShowTerms(true)} /><MyClasses session={session} /><MyVisualWorksheets session={session} /><MyTests session={session} /><MyMaterials session={session} /><SyllabusCoordinatorCard loginNumber={session.login_number} defaultClass={session.student_class} /><PaymentHistory session={session} /></section>
-          <TermsModal open={showTerms} onClose={() => setShowTerms(false)} />
-          <section id="results" className="scroll-mt-24">
-            <div className="mb-4 flex flex-wrap items-end justify-between gap-3"><div><p className="text-xs font-semibold uppercase tracking-[0.18em] text-primary">Academic progress</p><h2 className="mt-1 font-display text-2xl font-bold tracking-tight">My Results</h2><p className="mt-1 text-sm text-muted-foreground">Reports published by your teacher will appear here.</p></div><span className="rounded-full border border-border bg-card px-3 py-1.5 text-xs text-muted-foreground">{loading ? "Loading reports…" : `${reports?.length ?? 0} report${reports?.length === 1 ? "" : "s"}`}</span></div>
-            {loading ? <div className="rounded-2xl border border-border bg-card p-6 text-sm text-muted-foreground">Loading your reports…</div> : !reports || reports.length === 0 ? <div className="rounded-2xl border border-dashed border-border bg-card p-8 text-center sm:p-12"><div className="mx-auto grid size-12 place-items-center rounded-2xl bg-secondary text-muted-foreground"><ChartNoAxesColumn className="size-6" /></div><p className="mt-4 font-display text-xl font-semibold">No reports yet</p><p className="mx-auto mt-1 max-w-md text-sm leading-relaxed text-muted-foreground">Check back later — your teacher has not published a report for you yet.</p></div> : <ul className="grid gap-3 xl:grid-cols-2">{reports.map((r) => { const url = `/report/${r.code}`; return <li key={r.id} className="flex min-w-0 items-center justify-between gap-4 rounded-2xl border border-border bg-card p-5 shadow-[var(--shadow-soft)] transition hover:border-primary/30"><div className="min-w-0"><div className="truncate font-display text-lg font-semibold">{r.coaching_name}</div><div className="mt-2 inline-flex items-center gap-1.5 text-xs text-muted-foreground"><Calendar className="size-3.5" /> {new Date(r.week_start).toLocaleDateString()} – {new Date(r.week_end).toLocaleDateString()}</div><div className="mt-1.5 text-xs text-muted-foreground">{r.subjects.length} subject{r.subjects.length === 1 ? "" : "s"} · Class {r.student_class}</div></div><a href={url} className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-primary px-3.5 py-2.5 text-sm font-semibold text-primary-foreground transition hover:opacity-90">Open <ExternalLink className="size-3.5" /></a></li>; })}</ul>}
-          </section>
+    <main className="min-h-[calc(100vh-65px)] bg-slate-50/80 dark:bg-slate-950">
+      <div className="mx-auto w-full max-w-[1600px] px-3 py-5 sm:px-5 lg:px-8 lg:py-8">
+        <div className="grid gap-6 xl:grid-cols-[245px_minmax(0,1fr)]">
+          <aside className="hidden xl:block">
+            <div className="sticky top-24 space-y-4">
+              <div className="rounded-3xl border border-slate-200/80 bg-white p-3 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                <div className="px-3 pb-4 pt-3">
+                  <div className="text-[10px] font-bold uppercase tracking-[0.2em] text-indigo-600">Your workspace</div>
+                  <div className="mt-1 text-lg font-bold tracking-tight text-slate-900 dark:text-white">Learning Hub</div>
+                  <p className="mt-1 text-xs leading-relaxed text-slate-500">Everything you need to learn, practise and grow.</p>
+                </div>
+                <nav aria-label="Student dashboard" className="space-y-1">
+                  {[
+                    { label: "Overview", href: "#overview", icon: LayoutDashboard },
+                    { label: "My Tests", href: "#my-tests", icon: ClipboardList },
+                    { label: "Study Materials", href: "#study-materials", icon: BookOpenCheck },
+                    { label: "Live Classes", href: "#live-classes", icon: Video },
+                    { label: "Fees & Payments", href: "#fee-summary", icon: Wallet },
+                    { label: "My Results", href: "#results", icon: ChartNoAxesColumn },
+                  ].map((item, index) => { const Icon = item.icon; return <a key={item.href} href={item.href} className={`group flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-medium transition-all ${index === 0 ? "bg-indigo-600 text-white shadow-md shadow-indigo-600/20" : "text-slate-600 hover:bg-slate-100 hover:text-slate-950 dark:text-slate-300 dark:hover:bg-slate-800"}`}><Icon className="size-[17px] shrink-0" /><span className="flex-1">{item.label}</span><ChevronRight className="size-3.5 opacity-50 transition-transform group-hover:translate-x-0.5" /></a>; })}
+                </nav>
+              </div>
+              <div className="overflow-hidden rounded-3xl bg-gradient-to-br from-indigo-600 via-violet-600 to-blue-700 p-5 text-white shadow-lg shadow-indigo-900/10">
+                <div className="grid size-10 place-items-center rounded-2xl border border-white/20 bg-white/15"><Sparkles className="size-5" /></div>
+                <h3 className="mt-4 text-base font-bold">Small steps. Big progress.</h3>
+                <p className="mt-2 text-xs leading-relaxed text-indigo-100">A little practice every day can make learning easier and more enjoyable.</p>
+                <Link to="/student/ai" className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-white px-3 py-2.5 text-xs font-bold text-indigo-700 transition hover:bg-indigo-50">Open Study Helper <ChevronRight className="size-3.5" /></Link>
+              </div>
+            </div>
+          </aside>
+
+          <div className="min-w-0 space-y-6">
+            <section id="overview" className="relative isolate overflow-hidden rounded-[28px] bg-gradient-to-br from-[#101735] via-[#25256b] to-[#4338ca] p-5 text-white shadow-xl shadow-indigo-950/10 sm:p-7 lg:p-9">
+              <div aria-hidden="true" className="pointer-events-none absolute -right-20 -top-24 -z-10 size-80 rounded-full bg-violet-400/20 blur-3xl" />
+              <div aria-hidden="true" className="pointer-events-none absolute bottom-[-100px] right-[20%] -z-10 size-64 rounded-full bg-cyan-300/10 blur-3xl" />
+              <div className="flex flex-col gap-7 lg:flex-row lg:items-end lg:justify-between">
+                <div className="min-w-0">
+                  <div className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.16em] text-indigo-100"><span className="size-2 rounded-full bg-emerald-400 shadow-[0_0_12px_rgba(52,211,153,.8)]" /> Student portal</div>
+                  <p className="mt-5 text-sm font-medium text-indigo-200">Welcome back,</p>
+                  <h1 className="mt-1 break-words text-3xl font-extrabold tracking-tight sm:text-4xl lg:text-[42px]">{session.name}</h1>
+                  <p className="mt-3 max-w-2xl text-sm leading-6 text-indigo-100/85 sm:text-base">Your personal learning space is ready. Continue your practice, explore study materials and keep moving forward.</p>
+                  <div className="mt-5 flex flex-wrap gap-2">
+                    <span className="rounded-xl border border-white/15 bg-white/10 px-3 py-2 text-xs font-semibold">Class {session.student_class}</span>
+                    <span className="rounded-xl border border-white/15 bg-white/10 px-3 py-2 text-xs font-semibold">Roll no. {session.roll_number}</span>
+                    <span className="rounded-xl border border-white/15 bg-white/10 px-3 py-2 font-mono text-xs font-semibold">Student ID: {session.login_number}</span>
+                  </div>
+                </div>
+                <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
+                  <Link to="/student/ai" className="inline-flex items-center justify-center gap-2 rounded-xl bg-white px-4 py-3 text-sm font-bold text-indigo-800 shadow-lg shadow-slate-950/10 transition hover:-translate-y-0.5 hover:bg-indigo-50"><Sparkles className="size-4" /> Study Helper</Link>
+                  <Link to="/student/reading" className="inline-flex items-center justify-center gap-2 rounded-xl border border-white/20 bg-white/10 px-4 py-3 text-sm font-bold text-white backdrop-blur transition hover:bg-white/20"><Mic className="size-4" /> Reading Practice</Link>
+                </div>
+              </div>
+            </section>
+
+            <nav aria-label="Quick dashboard navigation" className="flex gap-2 overflow-x-auto pb-1 xl:hidden">
+              {[
+                { label: "Overview", href: "#overview" },
+                { label: "Tests", href: "#my-tests" },
+                { label: "Materials", href: "#study-materials" },
+                { label: "Fees", href: "#fee-summary" },
+                { label: "Results", href: "#results" },
+              ].map((item) => <a key={item.href} href={item.href} className="shrink-0 rounded-full border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-700 shadow-sm transition hover:border-indigo-300 hover:text-indigo-700 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200">{item.label}</a>)}
+            </nav>
+
+            <section aria-label="Quick access" className="grid gap-3 sm:grid-cols-2 2xl:grid-cols-3">
+              <Link to="/student/ai" className="group relative flex min-h-[142px] items-start gap-4 overflow-hidden rounded-2xl border border-violet-100 bg-white p-5 shadow-sm transition duration-200 hover:-translate-y-1 hover:border-violet-300 hover:shadow-lg hover:shadow-violet-900/5 dark:border-slate-800 dark:bg-slate-900">
+                <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-violet-100 text-violet-700 transition group-hover:scale-105 dark:bg-violet-500/15 dark:text-violet-300"><Sparkles className="size-5" /></span><span className="min-w-0 flex-1"><span className="block text-base font-bold text-slate-900 dark:text-white">AI Study Helper</span><span className="mt-1.5 block text-sm leading-relaxed text-slate-500 dark:text-slate-400">Ask questions and understand topics step by step.</span><span className="mt-4 inline-flex items-center gap-1 text-xs font-bold text-violet-700 dark:text-violet-300">Start learning <ChevronRight className="size-3.5 transition-transform group-hover:translate-x-1" /></span></span>
+              </Link>
+              <Link to="/student/reading" className="group relative flex min-h-[142px] items-start gap-4 overflow-hidden rounded-2xl border border-emerald-100 bg-white p-5 shadow-sm transition duration-200 hover:-translate-y-1 hover:border-emerald-300 hover:shadow-lg hover:shadow-emerald-900/5 dark:border-slate-800 dark:bg-slate-900">
+                <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-emerald-100 text-emerald-700 transition group-hover:scale-105 dark:bg-emerald-500/15 dark:text-emerald-300"><Mic className="size-5" /></span><span className="min-w-0 flex-1"><span className="block text-base font-bold text-slate-900 dark:text-white">Reading Practice</span><span className="mt-1.5 block text-sm leading-relaxed text-slate-500 dark:text-slate-400">Improve reading fluency and build confidence.</span><span className="mt-4 inline-flex items-center gap-1 text-xs font-bold text-emerald-700 dark:text-emerald-300">Practise now <ChevronRight className="size-3.5 transition-transform group-hover:translate-x-1" /></span></span>
+              </Link>
+              <Link to="/student/imagine" className="group relative flex min-h-[142px] items-start gap-4 overflow-hidden rounded-2xl border border-fuchsia-100 bg-white p-5 shadow-sm transition duration-200 hover:-translate-y-1 hover:border-fuchsia-300 hover:shadow-lg hover:shadow-fuchsia-900/5 dark:border-slate-800 dark:bg-slate-900">
+                <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-fuchsia-100 text-fuchsia-700 transition group-hover:scale-105 dark:bg-fuchsia-500/15 dark:text-fuchsia-300"><Palette className="size-5" /></span><span className="min-w-0 flex-1"><span className="block text-base font-bold text-slate-900 dark:text-white">AI Art Studio</span><span className="mt-1.5 block text-sm leading-relaxed text-slate-500 dark:text-slate-400">Create visuals that make ideas easier to explore.</span><span className="mt-4 inline-flex items-center gap-1 text-xs font-bold text-fuchsia-700 dark:text-fuchsia-300">Explore studio <ChevronRight className="size-3.5 transition-transform group-hover:translate-x-1" /></span></span>
+              </Link>
+            </section>
+
+            <section aria-label="Student account and learning activity" className="grid gap-4 md:grid-cols-2 2xl:grid-cols-3">
+              <div className="flex items-center gap-4 rounded-2xl border border-slate-200/80 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900"><span className="grid size-11 place-items-center rounded-xl bg-blue-50 text-blue-700 dark:bg-blue-500/15 dark:text-blue-300"><BookOpen className="size-5" /></span><div className="min-w-0"><p className="text-xs font-medium text-slate-500 dark:text-slate-400">Learning level</p><p className="mt-1 truncate text-lg font-bold text-slate-900 dark:text-white">Class {session.student_class}</p></div></div>
+              <div className="flex items-center gap-4 rounded-2xl border border-slate-200/80 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900"><span className="grid size-11 place-items-center rounded-xl bg-amber-50 text-amber-700 dark:bg-amber-500/15 dark:text-amber-300"><ClipboardList className="size-5" /></span><div className="min-w-0"><p className="text-xs font-medium text-slate-500 dark:text-slate-400">Published reports</p><p className="mt-1 truncate text-lg font-bold text-slate-900 dark:text-white">{loading ? "Loading…" : reports?.length ?? 0}</p></div></div>
+              <div className="flex items-center gap-4 rounded-2xl border border-slate-200/80 bg-white p-4 shadow-sm md:col-span-2 2xl:col-span-1 dark:border-slate-800 dark:bg-slate-900"><span className="grid size-11 place-items-center rounded-xl bg-indigo-50 text-indigo-700 dark:bg-indigo-500/15 dark:text-indigo-300"><GraduationCap className="size-5" /></span><div className="min-w-0"><p className="text-xs font-medium text-slate-500 dark:text-slate-400">Academy</p><p className="mt-1 truncate text-lg font-bold text-slate-900 dark:text-white">Vertex Junior Academy</p></div></div>
+            </section>
+
+            <section aria-label="Student tools and records" className="space-y-5">
+              <div className="flex items-center gap-3 pt-1"><span className="grid size-10 place-items-center rounded-xl bg-indigo-100 text-indigo-700 dark:bg-indigo-500/15 dark:text-indigo-300"><LayoutDashboard className="size-5" /></span><div><h2 className="text-xl font-extrabold tracking-tight text-slate-900 dark:text-white">Your learning dashboard</h2><p className="mt-0.5 text-sm text-slate-500 dark:text-slate-400">Classes, practice, materials and account records.</p></div></div>
+              <div className="grid gap-5">
+                <FeeSummary session={session} />
+                <LeaderboardWidget studentId={studentId} />
+                <RewardProgressCard studentId={studentId} onOpenTerms={() => setShowTerms(true)} />
+                <MyClasses session={session} />
+                <MyVisualWorksheets session={session} />
+                <MyTests session={session} />
+                <MyMaterials session={session} />
+                <SyllabusCoordinatorCard loginNumber={session.login_number} defaultClass={session.student_class} />
+                <PaymentHistory session={session} />
+              </div>
+            </section>
+
+            <section id="results" className="scroll-mt-24">
+              <div className="mb-4 flex flex-wrap items-end justify-between gap-3"><div><p className="text-xs font-bold uppercase tracking-[0.18em] text-indigo-600 dark:text-indigo-300">Academic progress</p><h2 className="mt-1 text-2xl font-extrabold tracking-tight text-slate-900 dark:text-white">My Results</h2><p className="mt-1 text-sm text-slate-500 dark:text-slate-400">Reports published by your teacher will appear here.</p></div><span className="rounded-full border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-500 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300">{loading ? "Loading reports…" : `${reports?.length ?? 0} report${reports?.length === 1 ? "" : "s"}`}</span></div>
+              {loading ? <div className="rounded-2xl border border-slate-200 bg-white p-6 text-sm text-slate-500 dark:border-slate-800 dark:bg-slate-900">Loading your reports…</div> : !reports || reports.length === 0 ? <div className="rounded-3xl border border-dashed border-slate-300 bg-white p-8 text-center sm:p-12 dark:border-slate-700 dark:bg-slate-900"><div className="mx-auto grid size-14 place-items-center rounded-2xl bg-indigo-50 text-indigo-600 dark:bg-indigo-500/15 dark:text-indigo-300"><ChartNoAxesColumn className="size-6" /></div><p className="mt-4 text-xl font-bold text-slate-900 dark:text-white">No reports yet</p><p className="mx-auto mt-1 max-w-md text-sm leading-relaxed text-slate-500 dark:text-slate-400">Check back later — your teacher has not published a report for you yet.</p></div> : <ul className="grid gap-3 2xl:grid-cols-2">{reports.map((r) => { const url = `/report/${r.code}`; return <li key={r.id} className="flex min-w-0 items-center justify-between gap-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:border-indigo-200 hover:shadow-md dark:border-slate-800 dark:bg-slate-900"><div className="min-w-0"><div className="truncate font-bold text-slate-900 dark:text-white">{r.coaching_name}</div><div className="mt-2 inline-flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400"><Calendar className="size-3.5" /> {new Date(r.week_start).toLocaleDateString()} – {new Date(r.week_end).toLocaleDateString()}</div><div className="mt-1.5 text-xs text-slate-500 dark:text-slate-400">{r.subjects.length} subject{r.subjects.length === 1 ? "" : "s"} · Class {r.student_class}</div></div><a href={url} className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-indigo-600 px-3.5 py-2.5 text-sm font-bold text-white transition hover:bg-indigo-700">Open <ExternalLink className="size-3.5" /></a></li>; })}</ul>}
+            </section>
+          </div>
         </div>
       </div>
+      <TermsModal open={showTerms} onClose={() => setShowTerms(false)} />
     </main>
   );
 }
