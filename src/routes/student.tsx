@@ -814,7 +814,7 @@ function StudentReports({ session }: { session: Session }) {
   }, [session.name, session.login_number]);
 
   return (
-    <main className="min-h-[calc(100vh-65px)] bg-slate-50/80 dark:bg-slate-950">
+    <main className="min-h-[calc(100vh-65px)] bg-slate-50/80 pb-24 dark:bg-slate-950 xl:pb-0">
       <div className="mx-auto w-full max-w-[1600px] px-3 py-5 sm:px-5 lg:px-8 lg:py-8">
         <div className="grid gap-6 xl:grid-cols-[245px_minmax(0,1fr)]">
           <aside className="hidden xl:block">
@@ -918,6 +918,17 @@ function StudentReports({ session }: { session: Session }) {
           </div>
         </div>
       </div>
+      <nav aria-label="Mobile dashboard navigation" className="fixed inset-x-0 bottom-0 z-40 border-t border-slate-200/80 bg-white/95 px-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-2 shadow-[0_-8px_30px_rgba(15,23,42,0.08)] backdrop-blur-xl dark:border-slate-800 dark:bg-slate-950/95 xl:hidden">
+        <div className="mx-auto grid max-w-lg grid-cols-4 gap-1">
+          {[
+            { label: "Home", href: "#overview", icon: LayoutDashboard },
+            { label: "Tests", href: "#my-tests", icon: ClipboardList },
+            { label: "Materials", href: "#study-materials", icon: BookOpen },
+            { label: "Results", href: "#results", icon: ChartNoAxesColumn },
+          ].map((item) => { const Icon = item.icon; return <a key={item.href} href={item.href} className="flex min-w-0 flex-col items-center justify-center gap-1 rounded-xl px-1 py-2 text-[10px] font-semibold text-slate-500 transition hover:bg-indigo-50 hover:text-indigo-700 active:scale-95 dark:text-slate-400 dark:hover:bg-indigo-500/10 dark:hover:text-indigo-300"><Icon className="size-[18px]" /><span className="truncate">{item.label}</span></a>; })}
+          <a href="#fee-summary" className="sr-only">Fees and payments</a>
+        </div>
+      </nav>
       <TermsModal open={showTerms} onClose={() => setShowTerms(false)} />
     </main>
   );
