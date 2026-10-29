@@ -28,12 +28,16 @@ const MODE_HINTS: Record<string, string> = {
   file: "Answer ONLY from the uploaded file content provided. If the answer is not in the file, say so politely.",
   image: "Read the text/diagram in the image, then explain or solve it step-by-step.",
   test: "Create a short practice test (5 MCQ + 3 short answer) with answer key at the end.",
+  code: "Act as a careful web developer. Generate working HTML, CSS, and JavaScript for the user request. Return only valid JSON with exactly three string properties: html, css, js. Do not use Markdown fences. Keep code self-contained, responsive, accessible, and beginner-friendly. Never include secrets, tracking, or destructive behavior.",
 };
 
 function buildSystemPrompt(b: Body): string {
   const cls = b.student_class || "school";
   const sub = b.subject || "general";
   const mode = b.mode || "explain";
+  if (mode === "code") {
+    return `You are Code Studio, a patient web development assistant for Vertex Junior Academy.\n\nReturn ONLY valid JSON with exactly these keys: "html", "css", and "js". Each value must be a string containing source code. No markdown fences, comments outside JSON, or extra keys. Build self-contained responsive HTML/CSS/JavaScript, accessible labels and semantic markup. Avoid external dependencies, network requests, API keys, credentials, destructive actions, and parent-window access.\n\nUser request: ${b.messages.filter((m) => m.role === "user").slice(-1)[0]?.content || "Create a simple responsive starter page."}`;
+  }
   const lang =
     b.language === "hi"
       ? "Reply in simple Hindi (Devanagari)."
