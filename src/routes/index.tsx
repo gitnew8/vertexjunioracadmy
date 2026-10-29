@@ -184,31 +184,6 @@ function Landing() {
         )}
       </header>
 
-      {/* Durga Puja festive hero banner */}
-      <section aria-label="Durga Puja greetings from Vertex Junior Academy" className="relative isolate overflow-hidden border-y border-amber-300/70 bg-gradient-to-r from-[#fff8e8] via-[#ffe5b5] to-[#fff8e8] text-[#64101a]">
-        <div aria-hidden="true" className="pointer-events-none absolute inset-0 opacity-50" style={{ backgroundImage: "radial-gradient(circle at 10% 15%, #f59e0b 0 2px, transparent 3px), radial-gradient(circle at 85% 70%, #dc2626 0 2px, transparent 3px)", backgroundSize: "31px 31px, 43px 43px" }} />
-        <div className="relative mx-auto grid max-w-6xl items-center gap-5 px-5 py-7 sm:py-9 md:grid-cols-[1.2fr_.8fr] md:gap-8">
-          <div className="text-center md:text-left">
-            <p className="text-xs font-black uppercase tracking-[.2em] text-[#9a3412] sm:text-sm">Vertex Junior Academy · India’s Smart School & Coaching Management Platform</p>
-            <p className="mt-5 font-serif text-xl italic text-[#7c2d12] sm:text-2xl">Happy</p>
-            <h2 className="mt-1 font-serif text-4xl font-black leading-tight text-[#b91c1c] sm:text-5xl md:text-6xl">Durga Puja</h2>
-            <p className="mx-auto mt-4 max-w-xl text-sm font-medium leading-6 text-[#65251c] sm:text-base md:mx-0">माँ दुर्गा आपके जीवन में ज्ञान, शक्ति, सुख और सफलता लाएँ।</p>
-            <p className="mt-4 text-xs font-bold tracking-wide text-[#9a3412] sm:text-sm">शुभ शारदीय नवरात्रि · जय माता दी</p>
-          </div>
-          <div aria-hidden="true" className="relative mx-auto flex aspect-[4/3] w-full max-w-sm items-center justify-center overflow-hidden rounded-[2rem] border border-amber-300/80 bg-gradient-to-br from-amber-100 via-orange-200 to-red-200 shadow-xl">
-            <div className="absolute inset-3 rounded-full border-4 border-amber-500/40" />
-            <div className="absolute inset-6 rounded-full border border-red-500/40" />
-            <div className="relative flex flex-col items-center text-center">
-              <span className="text-6xl drop-shadow sm:text-7xl">ॐ</span>
-              <span className="mt-2 font-serif text-2xl font-black text-[#9f1239] sm:text-3xl">माँ दुर्गा</span>
-              <span className="mt-2 text-4xl">✦ ✧ ✦</span>
-              <span className="mt-2 rounded-full bg-[#9f1239] px-4 py-2 text-xs font-bold text-amber-50">जय माता दी</span>
-            </div>
-            <span className="absolute bottom-2 left-3 text-3xl text-red-700">✿</span><span className="absolute right-3 top-2 text-3xl text-orange-700">✿</span>
-          </div>
-        </div>
-      </section>
-
       {/* Result banner */}
       <a
         href="/rank-list.html"
