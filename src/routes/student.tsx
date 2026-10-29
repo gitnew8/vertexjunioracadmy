@@ -5,7 +5,7 @@ import { createFileRoute, Link, Outlet, useLocation } from "@tanstack/react-rout
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import type { ReportRow } from "@/lib/types";
-import { GraduationCap, LogOut, Calendar, ExternalLink, Copy, Download, Receipt, BookOpen, Eye, FileText, Image as ImageIcon, File as FileIcon } from "lucide-react";
+import { GraduationCap, LogOut, Calendar, ExternalLink, Copy, Download, Receipt, BookOpen, Eye, FileText, Image as ImageIcon, File as FileIcon, LayoutDashboard, ClipboardList, BookOpenCheck, Video, Wallet, ChartNoAxesColumn, Sparkles, Mic, Palette, ChevronRight } from "lucide-react";
 import { generateReceiptPdf } from "@/lib/receipt";
 import { toast, Toaster } from "sonner";
 import { RewardProgressCard } from "@/components/reward-progress-card";
@@ -73,7 +73,7 @@ function MyVisualWorksheets({ session }: { session: Session }) {
             search={{ preview: false }}
             className="flex items-center gap-3 rounded-xl border border-border p-3 hover:bg-secondary"
           >
-            <span className="text-2xl">🧸</span>
+            <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-primary/10 text-primary"><BookOpenCheck className="size-5" /></span>
             <span className="min-w-0 flex-1">
               <span className="block font-medium truncate">{r.title}</span>
               <span className="block text-xs text-muted-foreground">
@@ -127,7 +127,7 @@ function MyTests({ session }: { session: Session }) {
   }, [session.login_number, session.student_class]);
 
   return (
-    <section className="mt-8 rounded-2xl border border-border bg-card p-5 shadow-[var(--shadow-soft)]">
+    <section id="my-tests" className="scroll-mt-24 mt-8 rounded-2xl border border-border bg-card p-5 shadow-[var(--shadow-soft)]">
       <h2 className="font-display text-lg font-semibold">My Tests</h2>
       {loading ? (
         <div className="mt-4 text-sm text-muted-foreground">Loading…</div>
@@ -297,7 +297,7 @@ function MyMaterials({ session }: { session: Session }) {
   }, {});
 
   return (
-    <section className="mt-8 rounded-2xl border border-border bg-card p-5 shadow-[var(--shadow-soft)]">
+    <section id="study-materials" className="scroll-mt-24 mt-8 rounded-2xl border border-border bg-card p-5 shadow-[var(--shadow-soft)]">
       <h2 className="font-display text-lg font-semibold flex items-center gap-2">
         <BookOpen className="size-5" /> Study Materials
       </h2>
@@ -404,7 +404,7 @@ function MyClasses({ session }: { session: Session }) {
   if (items.length === 0) return null;
 
   return (
-    <section className="mt-8 rounded-2xl border border-border bg-card p-5 shadow-[var(--shadow-soft)]">
+    <section id="live-classes" className="scroll-mt-24 mt-8 rounded-2xl border border-border bg-card p-5 shadow-[var(--shadow-soft)]">
       <h2 className="font-display text-lg font-semibold flex items-center gap-2">
         🎥 Live Classes
       </h2>
@@ -814,107 +814,45 @@ function StudentReports({ session }: { session: Session }) {
   }, [session.name, session.login_number]);
 
   return (
-    <main className="mx-auto max-w-3xl px-5 py-10">
-      <h1 className="font-display text-3xl font-semibold">Hi, {session.name}</h1>
-      <p className="text-muted-foreground mt-1">
-        Class {session.student_class} · Roll {session.roll_number} · Login{" "}
-        <span className="font-mono">{session.login_number}</span>
-      </p>
-
-      <div className="mt-6 flex flex-wrap gap-2">
-        <Link
-          to="/student/ai"
-          className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-primary to-primary/70 text-primary-foreground px-4 py-2.5 text-sm font-semibold shadow-md hover:opacity-90"
-        >
-          ✨ AI Study Helper
-        </Link>
-        <Link
-          to="/student/reading"
-          className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-emerald-500 to-emerald-600 text-white px-4 py-2.5 text-sm font-semibold shadow-md hover:opacity-90"
-        >
-          🎤 Reading Practice
-        </Link>
-        <Link
-          to="/student/imagine"
-          className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-fuchsia-500 via-pink-500 to-amber-500 text-white px-4 py-2.5 text-sm font-semibold shadow-md hover:opacity-90"
-        >
-          🎨 Imagine (AI Art)
-        </Link>
-      </div>
-
-      <FeeSummary session={session} />
-
-      <LeaderboardWidget studentId={studentId} />
-
-      <RewardProgressCard studentId={studentId} onOpenTerms={() => setShowTerms(true)} />
-
-      <MyClasses session={session} />
-
-      <MyVisualWorksheets session={session} />
-
-      <MyTests session={session} />
-
-      <MyMaterials session={session} />
-
-      <SyllabusCoordinatorCard loginNumber={session.login_number} defaultClass={session.student_class} />
-
-      <PaymentHistory session={session} />
-
-      <TermsModal open={showTerms} onClose={() => setShowTerms(false)} />
-
-
-
-
-
-
-
-      <div className="mt-8">
-        {loading ? (
-          <div className="text-sm text-muted-foreground">Loading…</div>
-        ) : !reports || reports.length === 0 ? (
-          <div className="rounded-2xl border border-dashed border-border bg-card p-12 text-center">
-            <p className="font-display text-xl">No reports yet</p>
-            <p className="text-sm text-muted-foreground mt-1">
-              Check back later — your teacher hasn't published one with this name.
-            </p>
-          </div>
-        ) : (
-          <ul className="space-y-3">
-            {reports.map((r) => {
-              const url = `/report/${r.code}`;
-              return (
-                <li
-                  key={r.id}
-                  className="rounded-2xl border border-border bg-card p-5 shadow-[var(--shadow-soft)] flex items-center justify-between gap-4"
-                >
-                  <div className="min-w-0">
-                    <div className="font-display text-lg font-semibold truncate">
-                      {r.coaching_name}
-                    </div>
-                    <div className="text-xs text-muted-foreground mt-1 inline-flex items-center gap-1">
-                      <Calendar className="size-3" />
-                      {new Date(r.week_start).toLocaleDateString()} –{" "}
-                      {new Date(r.week_end).toLocaleDateString()}
-                    </div>
-                    <div className="text-xs text-muted-foreground mt-1">
-                      {r.subjects.length} subject{r.subjects.length === 1 ? "" : "s"} · Class{" "}
-                      {r.student_class}
-                    </div>
-                  </div>
-                  <a
-                    href={url}
-                    className="shrink-0 inline-flex items-center gap-1.5 rounded-lg bg-primary text-primary-foreground px-4 py-2 text-sm font-medium"
-                  >
-                    Open <ExternalLink className="size-3.5" />
-                  </a>
-                </li>
-              );
-            })}
-          </ul>
-        )}
+    <main className="mx-auto w-full max-w-[1440px] px-4 py-5 sm:px-6 lg:px-8 lg:py-8">
+      <div className="grid gap-6 lg:grid-cols-[230px_minmax(0,1fr)] xl:gap-8">
+        <aside className="hidden lg:block"><div className="sticky top-24 rounded-2xl border border-border bg-card p-3 shadow-[var(--shadow-soft)]">
+          <div className="px-3 pb-3 pt-2"><div className="text-[10px] font-semibold uppercase tracking-[0.2em] text-muted-foreground">Student workspace</div><div className="mt-1 text-sm font-semibold">Your learning hub</div></div>
+          <nav aria-label="Student dashboard" className="space-y-1">
+            {[
+              { label: "Overview", href: "#overview", icon: LayoutDashboard },
+              { label: "My Tests", href: "#my-tests", icon: ClipboardList },
+              { label: "Study Materials", href: "#study-materials", icon: BookOpenCheck },
+              { label: "Live Classes", href: "#live-classes", icon: Video },
+              { label: "Fees & Payments", href: "#fee-summary", icon: Wallet },
+              { label: "My Results", href: "#results", icon: ChartNoAxesColumn },
+            ].map((item, index) => { const Icon = item.icon; return <a key={item.href} href={item.href} className={`group flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm transition-colors ${index === 0 ? "bg-primary text-primary-foreground shadow-sm" : "text-muted-foreground hover:bg-secondary hover:text-foreground"}`}><Icon className="size-4 shrink-0" /><span className="flex-1">{item.label}</span><ChevronRight className="size-3.5 opacity-50 transition-transform group-hover:translate-x-0.5" /></a>; })}
+          </nav>
+          <div className="mt-4 rounded-xl border border-primary/15 bg-primary/5 p-3"><div className="flex items-center gap-2 text-xs font-semibold text-primary"><Sparkles className="size-4" /> Keep learning</div><p className="mt-1.5 text-xs leading-relaxed text-muted-foreground">Practice a little every day to build confidence.</p><Link to="/student/ai" className="mt-3 inline-flex w-full items-center justify-center gap-2 rounded-lg bg-primary px-3 py-2 text-xs font-semibold text-primary-foreground transition hover:opacity-90">Open Study Helper <ChevronRight className="size-3.5" /></Link></div>
+        </div></aside>
+        <div className="min-w-0 space-y-6">
+          <section id="overview" className="relative scroll-mt-24 overflow-hidden rounded-3xl border border-indigo-400/20 bg-gradient-to-br from-slate-950 via-indigo-950 to-slate-900 p-5 text-white shadow-xl shadow-indigo-950/10 sm:p-7 lg:p-8">
+            <div aria-hidden="true" className="pointer-events-none absolute -right-12 -top-16 size-56 rounded-full border border-white/10" /><div aria-hidden="true" className="pointer-events-none absolute -right-4 -top-8 size-40 rounded-full border border-white/10" />
+            <div className="relative z-10 flex flex-col justify-between gap-6 md:flex-row md:items-end"><div className="min-w-0">
+              <div className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.15em] text-indigo-100"><span className="size-1.5 rounded-full bg-emerald-400" /> Student dashboard</div>
+              <h1 className="mt-4 break-words font-display text-3xl font-bold tracking-tight sm:text-4xl">Welcome back, {session.name}</h1><p className="mt-2 max-w-xl text-sm leading-relaxed text-slate-300 sm:text-base">Your classes, practice, learning materials and progress — all in one place.</p>
+              <div className="mt-5 flex flex-wrap gap-2"><span className="rounded-lg border border-white/15 bg-white/10 px-3 py-1.5 text-xs font-medium text-white">Class {session.student_class}</span><span className="rounded-lg border border-white/15 bg-white/10 px-3 py-1.5 text-xs font-medium text-white">Roll no. {session.roll_number}</span><span className="rounded-lg border border-white/15 bg-white/10 px-3 py-1.5 font-mono text-xs font-medium text-white">ID: {session.login_number}</span></div>
+            </div><div className="grid grid-cols-2 gap-2 sm:flex"><Link to="/student/ai" className="inline-flex items-center justify-center gap-2 rounded-xl bg-white px-4 py-3 text-sm font-semibold text-indigo-950 transition hover:-translate-y-0.5 hover:bg-indigo-50"><Sparkles className="size-4" /> Study Helper</Link><Link to="/student/reading" className="inline-flex items-center justify-center gap-2 rounded-xl border border-white/20 bg-white/10 px-4 py-3 text-sm font-semibold text-white transition hover:bg-white/15"><Mic className="size-4" /> Reading</Link></div></div>
+          </section>
+          <section aria-label="Quick access" className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+            <Link to="/student/ai" className="group flex items-center gap-3 rounded-2xl border border-border bg-card p-4 shadow-[var(--shadow-soft)] transition hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-md"><span className="grid size-11 shrink-0 place-items-center rounded-xl bg-violet-500/10 text-violet-600"><Sparkles className="size-5" /></span><span className="min-w-0 flex-1"><span className="block font-semibold">AI Study Helper</span><span className="mt-0.5 block text-xs text-muted-foreground">Ask questions and learn</span></span><ChevronRight className="size-4 text-muted-foreground transition-transform group-hover:translate-x-1" /></Link>
+            <Link to="/student/reading" className="group flex items-center gap-3 rounded-2xl border border-border bg-card p-4 shadow-[var(--shadow-soft)] transition hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-md"><span className="grid size-11 shrink-0 place-items-center rounded-xl bg-emerald-500/10 text-emerald-600"><Mic className="size-5" /></span><span className="min-w-0 flex-1"><span className="block font-semibold">Reading Practice</span><span className="mt-0.5 block text-xs text-muted-foreground">Build reading fluency</span></span><ChevronRight className="size-4 text-muted-foreground transition-transform group-hover:translate-x-1" /></Link>
+            <Link to="/student/imagine" className="group flex items-center gap-3 rounded-2xl border border-border bg-card p-4 shadow-[var(--shadow-soft)] transition hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-md"><span className="grid size-11 shrink-0 place-items-center rounded-xl bg-fuchsia-500/10 text-fuchsia-600"><Palette className="size-5" /></span><span className="min-w-0 flex-1"><span className="block font-semibold">AI Art Studio</span><span className="mt-0.5 block text-xs text-muted-foreground">Create learning visuals</span></span><ChevronRight className="size-4 text-muted-foreground transition-transform group-hover:translate-x-1" /></Link>
+          </section>
+          <section className="grid gap-6"><FeeSummary session={session} /><LeaderboardWidget studentId={studentId} /><RewardProgressCard studentId={studentId} onOpenTerms={() => setShowTerms(true)} /><MyClasses session={session} /><MyVisualWorksheets session={session} /><MyTests session={session} /><MyMaterials session={session} /><SyllabusCoordinatorCard loginNumber={session.login_number} defaultClass={session.student_class} /><PaymentHistory session={session} /></section>
+          <TermsModal open={showTerms} onClose={() => setShowTerms(false)} />
+          <section id="results" className="scroll-mt-24">
+            <div className="mb-4 flex flex-wrap items-end justify-between gap-3"><div><p className="text-xs font-semibold uppercase tracking-[0.18em] text-primary">Academic progress</p><h2 className="mt-1 font-display text-2xl font-bold tracking-tight">My Results</h2><p className="mt-1 text-sm text-muted-foreground">Reports published by your teacher will appear here.</p></div><span className="rounded-full border border-border bg-card px-3 py-1.5 text-xs text-muted-foreground">{loading ? "Loading reports…" : `${reports?.length ?? 0} report${reports?.length === 1 ? "" : "s"}`}</span></div>
+            {loading ? <div className="rounded-2xl border border-border bg-card p-6 text-sm text-muted-foreground">Loading your reports…</div> : !reports || reports.length === 0 ? <div className="rounded-2xl border border-dashed border-border bg-card p-8 text-center sm:p-12"><div className="mx-auto grid size-12 place-items-center rounded-2xl bg-secondary text-muted-foreground"><ChartNoAxesColumn className="size-6" /></div><p className="mt-4 font-display text-xl font-semibold">No reports yet</p><p className="mx-auto mt-1 max-w-md text-sm leading-relaxed text-muted-foreground">Check back later — your teacher has not published a report for you yet.</p></div> : <ul className="grid gap-3 xl:grid-cols-2">{reports.map((r) => { const url = `/report/${r.code}`; return <li key={r.id} className="flex min-w-0 items-center justify-between gap-4 rounded-2xl border border-border bg-card p-5 shadow-[var(--shadow-soft)] transition hover:border-primary/30"><div className="min-w-0"><div className="truncate font-display text-lg font-semibold">{r.coaching_name}</div><div className="mt-2 inline-flex items-center gap-1.5 text-xs text-muted-foreground"><Calendar className="size-3.5" /> {new Date(r.week_start).toLocaleDateString()} – {new Date(r.week_end).toLocaleDateString()}</div><div className="mt-1.5 text-xs text-muted-foreground">{r.subjects.length} subject{r.subjects.length === 1 ? "" : "s"} · Class {r.student_class}</div></div><a href={url} className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-primary px-3.5 py-2.5 text-sm font-semibold text-primary-foreground transition hover:opacity-90">Open <ExternalLink className="size-3.5" /></a></li>; })}</ul>}
+          </section>
+        </div>
       </div>
     </main>
-  );
 }
 
 function FeeSummary({ session }: { session: Session }) {
@@ -956,7 +894,7 @@ function FeeSummary({ session }: { session: Session }) {
     new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 }).format(n);
 
   return (
-    <section className="mt-8 rounded-2xl border border-border bg-card p-5 shadow-[var(--shadow-soft)]">
+    <section id="fee-summary" className="scroll-mt-24 mt-8 rounded-2xl border border-border bg-card p-5 shadow-[var(--shadow-soft)]">
       <div className="flex items-center justify-between gap-3">
         <h2 className="font-display text-lg font-semibold">Fee Summary</h2>
         <span className="text-xs text-muted-foreground truncate">{session.name}</span>
