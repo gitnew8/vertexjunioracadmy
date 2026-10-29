@@ -507,6 +507,7 @@ export interface FileRouteTypes {
     | '/teacher/dashboard'
     | '/teacher/exam-security'
     | '/teacher/fees'
+    | '/teacher/announcements'
     | '/teacher/live'
     | '/teacher/materials'
     | '/teacher/new'
