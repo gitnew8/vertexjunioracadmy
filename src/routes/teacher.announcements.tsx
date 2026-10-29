@@ -1,6 +1,19 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
+
+const ADMIN_SESSION_KEY = "admin_ok_v1";
+async function adminRequest(payload: Record<string, unknown>) {
+  const token = sessionStorage.getItem(ADMIN_SESSION_KEY);
+  if (!token || token === "1") throw new Error("Admin session missing. Please log in again.");
+  const { data, error } = await supabase.functions.invoke("announcements-admin", {
+    body: payload,
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  if (error) throw new Error(data?.error || error.message);
+  if (data?.error) throw new Error(data.error);
+  return data;
+}
 import { toast } from "sonner";
 import { Bell, CalendarDays, Eye, EyeOff, Image, Megaphone, Pencil, Plus, Save, Trash2, X } from "lucide-react";
 
@@ -76,17 +89,16 @@ function AnnouncementsPage() {
 
   async function loadItems() {
     setLoading(true);
-    const { data, error } = await supabase
-      .from("school_announcements")
-      .select("*")
-      .order("created_at", { ascending: false });
-    if (error) {
-      toast.error(error.message.includes("school_announcements") ? "Announcements table missing. Apply the new Supabase migration first." : error.message);
+    try {
+      const result = await adminRequest({ action: "list" });
+      setItems((result?.data || []) as Announcement[]);
+    } catch (error) {
+      const message = error instanceof Error ? error.message : "Could not load announcements";
+      toast.error(message);
       setItems([]);
-    } else {
-      setItems((data || []) as Announcement[]);
+    } finally {
+      setLoading(false);
     }
-    setLoading(false);
   }
 
   useEffect(() => { void loadItems(); }, []);
@@ -134,11 +146,15 @@ function AnnouncementsPage() {
       ends_at: toIso(draft.ends_at),
       is_published: draft.is_published,
     };
-    const result = editingId
-      ? await supabase.from("school_announcements").update(payload).eq("id", editingId)
-      : await supabase.from("school_announcements").insert(payload);
+    try {
+      await adminRequest(editingId
+        ? { action: "update", id: editingId, record: payload }
+        : { action: "create", record: payload });
+    } catch (error) {
+      setSaving(false);
+      return toast.error(error instanceof Error ? error.message : "Could not save announcement");
+    }
     setSaving(false);
-    if (result.error) return toast.error(result.error.message);
     toast.success(editingId ? "Updated successfully" : "Created successfully");
     setShowForm(false);
     setEditingId(null);
@@ -147,18 +163,24 @@ function AnnouncementsPage() {
   }
 
   async function togglePublished(item: Announcement) {
-    const { error } = await supabase.from("school_announcements").update({ is_published: !item.is_published }).eq("id", item.id);
-    if (error) return toast.error(error.message);
-    toast.success(item.is_published ? "Unpublished" : "Published");
-    await loadItems();
+    try {
+      await adminRequest({ action: "update", id: item.id, record: { is_published: !item.is_published } });
+      toast.success(item.is_published ? "Unpublished" : "Published");
+      await loadItems();
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Could not change publish status");
+    }
   }
 
   async function remove(item: Announcement) {
     if (!window.confirm('Delete "' + item.title + '" permanently?')) return;
-    const { error } = await supabase.from("school_announcements").delete().eq("id", item.id);
-    if (error) return toast.error(error.message);
-    toast.success("Deleted");
-    await loadItems();
+    try {
+      await adminRequest({ action: "delete", id: item.id });
+      toast.success("Deleted");
+      await loadItems();
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Could not delete announcement");
+    }
   }
 
   const liveCount = items.filter((item) => item.is_published && (!item.starts_at || new Date(item.starts_at) <= new Date()) && (!item.ends_at || new Date(item.ends_at) >= new Date())).length;
