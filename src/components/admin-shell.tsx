@@ -20,6 +20,7 @@ import {
   Shield,
   Shapes,
   Palette,
+  Megaphone,
 } from "lucide-react";
 import { useState } from "react";
 import { ThemeProvider, useTheme } from "@/components/theme-provider";
@@ -47,6 +48,7 @@ const NAV = [
   { to: "/teacher/classes", label: "Live Classes", icon: Video },
   { to: "/teacher/live", label: "Live Now", icon: Activity },
   { to: "/teacher/themes", label: "Themes", icon: Palette },
+  { to: "/teacher/announcements", label: "Festival & Notices", icon: Megaphone },
   { to: "/teacher/reports", label: "Reports", icon: FileText },
 ] as const;
 
