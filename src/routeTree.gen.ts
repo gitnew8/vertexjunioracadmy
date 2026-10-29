@@ -312,8 +312,6 @@ export interface FileRoutesByFullPath {
   '/teacher/exam-security': typeof TeacherExamSecurityRoute
   '/teacher/fees': typeof TeacherFeesRoute
   '/teacher/announcements': typeof TeacherAnnouncementsRoute
-  '/teacher/announcements': typeof TeacherAnnouncementsRoute
-  '/teacher/announcements': typeof TeacherAnnouncementsRoute
   '/teacher/live': typeof TeacherLiveRoute
   '/teacher/materials': typeof TeacherMaterialsRoute
   '/teacher/new': typeof TeacherNewRoute
@@ -361,6 +359,7 @@ export interface FileRoutesByTo {
   '/teacher/dashboard': typeof TeacherDashboardRoute
   '/teacher/exam-security': typeof TeacherExamSecurityRoute
   '/teacher/fees': typeof TeacherFeesRoute
+  '/teacher/announcements': typeof TeacherAnnouncementsRoute
   '/teacher/live': typeof TeacherLiveRoute
   '/teacher/materials': typeof TeacherMaterialsRoute
   '/teacher/new': typeof TeacherNewRoute
@@ -409,6 +408,7 @@ export interface FileRoutesById {
   '/teacher/dashboard': typeof TeacherDashboardRoute
   '/teacher/exam-security': typeof TeacherExamSecurityRoute
   '/teacher/fees': typeof TeacherFeesRoute
+  '/teacher/announcements': typeof TeacherAnnouncementsRoute
   '/teacher/live': typeof TeacherLiveRoute
   '/teacher/materials': typeof TeacherMaterialsRoute
   '/teacher/new': typeof TeacherNewRoute
