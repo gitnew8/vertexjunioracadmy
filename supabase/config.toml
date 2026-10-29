@@ -1,4 +1,1 @@
 project_id = "bfhrytjatpvngmagpwjg"
-
-[functions.announcements-admin]
-verify_jwt = false
