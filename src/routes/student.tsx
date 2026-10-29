@@ -853,6 +853,7 @@ function StudentReports({ session }: { session: Session }) {
         </div>
       </div>
     </main>
+  );
 }
 
 function FeeSummary({ session }: { session: Session }) {
