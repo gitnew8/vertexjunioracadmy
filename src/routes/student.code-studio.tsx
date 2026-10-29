@@ -57,9 +57,9 @@ export function CodeStudioPage() {
 
   const source = useMemo(() => `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${escapeHtml(projectName || "Code Studio")}</title><style>${css.replace(/<\\/style/gi, "<\\/style")}</style></head>
+<title>${escapeHtml(projectName || "Code Studio")}</title><style>${css}</style></head>
 <body>${html}
-<script>try { ${js.replace(/<\\/script/gi, "<\\/script")} } catch (error) { document.body.insertAdjacentHTML("beforeend", '<pre style="color:#b91c1c;padding:12px">JavaScript error: ' + String(error) + '</pre>'); }<\\/script>
+<script>try { ${js} } catch (error) { document.body.insertAdjacentHTML("beforeend", '<pre style="color:#b91c1c;padding:12px">JavaScript error: ' + String(error) + '</pre>'); }</script>
 </body></html>`, [html, css, js, projectName]);
 
   function saveDraft() {
