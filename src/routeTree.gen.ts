@@ -25,6 +25,7 @@ import { Route as TeacherCurriculumRouteImport } from './routes/teacher.curricul
 import { Route as TeacherDashboardRouteImport } from './routes/teacher.dashboard'
 import { Route as TeacherExamSecurityRouteImport } from './routes/teacher.exam-security'
 import { Route as TeacherFeesRouteImport } from './routes/teacher.fees'
+import { Route as TeacherAnnouncementsRouteImport } from './routes/teacher.announcements'
 import { Route as TeacherLiveRouteImport } from './routes/teacher.live'
 import { Route as TeacherMaterialsRouteImport } from './routes/teacher.materials'
 import { Route as TeacherNewRouteImport } from './routes/teacher.new'
@@ -134,6 +135,11 @@ const TeacherExamSecurityRoute = TeacherExamSecurityRouteImport.update({
 const TeacherFeesRoute = TeacherFeesRouteImport.update({
   id: '/fees',
   path: '/fees',
+  getParentRoute: () => TeacherRoute,
+} as any)
+const TeacherAnnouncementsRoute = TeacherAnnouncementsRouteImport.update({
+  id: '/announcements',
+  path: '/announcements',
   getParentRoute: () => TeacherRoute,
 } as any)
 const TeacherLiveRoute = TeacherLiveRouteImport.update({
@@ -305,6 +311,9 @@ export interface FileRoutesByFullPath {
   '/teacher/dashboard': typeof TeacherDashboardRoute
   '/teacher/exam-security': typeof TeacherExamSecurityRoute
   '/teacher/fees': typeof TeacherFeesRoute
+  '/teacher/announcements': typeof TeacherAnnouncementsRoute
+  '/teacher/announcements': typeof TeacherAnnouncementsRoute
+  '/teacher/announcements': typeof TeacherAnnouncementsRoute
   '/teacher/live': typeof TeacherLiveRoute
   '/teacher/materials': typeof TeacherMaterialsRoute
   '/teacher/new': typeof TeacherNewRoute
@@ -450,6 +459,8 @@ export interface FileRouteTypes {
     | '/teacher/dashboard'
     | '/teacher/exam-security'
     | '/teacher/fees'
+    | '/teacher/announcements'
+    | '/teacher/announcements'
     | '/teacher/live'
     | '/teacher/materials'
     | '/teacher/new'
@@ -712,6 +723,13 @@ declare module '@tanstack/react-router' {
       path: '/fees'
       fullPath: '/teacher/fees'
       preLoaderRoute: typeof TeacherFeesRouteImport
+      parentRoute: typeof TeacherRoute
+    }
+    '/teacher/announcements': {
+      id: '/teacher/announcements'
+      path: '/announcements'
+      fullPath: '/teacher/announcements'
+      preLoaderRoute: typeof TeacherAnnouncementsRouteImport
       parentRoute: typeof TeacherRoute
     }
     '/teacher/live': {
@@ -982,6 +1000,7 @@ interface TeacherRouteChildren {
   TeacherDashboardRoute: typeof TeacherDashboardRoute
   TeacherExamSecurityRoute: typeof TeacherExamSecurityRoute
   TeacherFeesRoute: typeof TeacherFeesRoute
+  TeacherAnnouncementsRoute: typeof TeacherAnnouncementsRoute
   TeacherLiveRoute: typeof TeacherLiveRoute
   TeacherMaterialsRoute: typeof TeacherMaterialsRoute
   TeacherNewRoute: typeof TeacherNewRoute
@@ -1001,6 +1020,7 @@ const TeacherRouteChildren: TeacherRouteChildren = {
   TeacherDashboardRoute: TeacherDashboardRoute,
   TeacherExamSecurityRoute: TeacherExamSecurityRoute,
   TeacherFeesRoute: TeacherFeesRoute,
+  TeacherAnnouncementsRoute: TeacherAnnouncementsRoute,
   TeacherLiveRoute: TeacherLiveRoute,
   TeacherMaterialsRoute: TeacherMaterialsRoute,
   TeacherNewRoute: TeacherNewRoute,
