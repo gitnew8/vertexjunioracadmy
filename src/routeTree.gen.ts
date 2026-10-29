@@ -460,7 +460,6 @@ export interface FileRouteTypes {
     | '/teacher/exam-security'
     | '/teacher/fees'
     | '/teacher/announcements'
-    | '/teacher/announcements'
     | '/teacher/live'
     | '/teacher/materials'
     | '/teacher/new'
