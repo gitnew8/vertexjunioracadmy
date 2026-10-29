@@ -1,5 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
+import { PublicAnnouncements } from "@/components/public-announcements";
 import {
   Sparkles,
   ClipboardCheck,
@@ -197,6 +198,8 @@ function Landing() {
           <ArrowRight className="size-4 shrink-0" />
         </div>
       </a>
+
+      <PublicAnnouncements />
 
       <main>
         {/* Hero */}
