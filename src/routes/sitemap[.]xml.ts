@@ -1,7 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import type {} from "@tanstack/react-start";
-
-const BASE_URL = "https://report-share-buddy.lovable.app";
+import { site } from "@/content/site";
 
 interface SitemapEntry {
   path: string;
@@ -13,36 +12,37 @@ export const Route = createFileRoute("/sitemap.xml")({
   server: {
     handlers: {
       GET: async () => {
+        // Only include public, canonical pages. Student/admin/report pages are private
+        // or user-specific and must never be advertised as indexable content.
         const entries: SitemapEntry[] = [
           { path: "/", changefreq: "weekly", priority: "1.0" },
-          { path: "/leaderboard", changefreq: "daily", priority: "0.8" },
-          { path: "/student", changefreq: "weekly", priority: "0.6" },
-          { path: "/rank-list.html", changefreq: "weekly", priority: "0.6" },
+          { path: "/rank-list.html", changefreq: "weekly", priority: "0.5" },
         ];
 
-        const urls = entries.map((e) =>
+        const urls = entries.map((entry) =>
           [
-            `  <url>`,
-            `    <loc>${BASE_URL}${e.path}</loc>`,
-            e.changefreq ? `    <changefreq>${e.changefreq}</changefreq>` : null,
-            e.priority ? `    <priority>${e.priority}</priority>` : null,
-            `  </url>`,
+            "  <url>",
+            `    <loc>${site.domain}${entry.path}</loc>`,
+            entry.changefreq ? `    <changefreq>${entry.changefreq}</changefreq>` : null,
+            entry.priority ? `    <priority>${entry.priority}</priority>` : null,
+            "  </url>",
           ]
             .filter(Boolean)
             .join("\n"),
         );
 
         const xml = [
-          `<?xml version="1.0" encoding="UTF-8"?>`,
-          `<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">`,
+          '<?xml version="1.0" encoding="UTF-8"?>',
+          '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
           ...urls,
-          `</urlset>`,
+          "</urlset>",
         ].join("\n");
 
         return new Response(xml, {
           headers: {
-            "Content-Type": "application/xml",
+            "Content-Type": "application/xml; charset=utf-8",
             "Cache-Control": "public, max-age=3600",
+            "X-Content-Type-Options": "nosniff",
           },
         });
       },
