@@ -9,7 +9,7 @@ const ADMIN_SESSION_KEY = "admin_ok_v1";
 
 export const Route = createFileRoute("/teacher")({
   component: TeacherLayout,
-  head: () => ({ meta: [{ title: "Admin — Vertex Junior Academy" }] }),
+  head: () => ({ meta: [{ title: "Admin — Vertex Junior Academy" }, { name: "robots", content: "noindex, nofollow" }] }),
 });
 
 function TeacherLayout() {
