@@ -75,15 +75,16 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Weekly Student Report" },
-      { name: "description", content: "Create and share weekly student progress reports as PDF. No login required." },
-      { property: "og:title", content: "Weekly Student Report" },
-      { property: "og:description", content: "Create and share weekly student progress reports as PDF. No login required." },
+      { title: "Vertex Junior Academy | Smart School & Learning Platform" },
+      {
+        name: "description",
+        content:
+          "Vertex Junior Academy offers online tests, study materials, student progress reports and digital learning tools for Indian schools and coaching institutes.",
+      },
+      { name: "robots", content: "index, follow, max-image-preview:large" },
+      { property: "og:site_name", content: "Vertex Junior Academy" },
       { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary" },
-      { name: "twitter:site", content: "@Lovable" },
-      { name: "twitter:title", content: "Weekly Student Report" },
-      { name: "twitter:description", content: "Create and share weekly student progress reports as PDF. No login required." },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
     links: [
       { rel: "stylesheet", href: appCss },
@@ -103,7 +104,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 
 function RootShell({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="en-IN">
       <head>
         <HeadContent />
       </head>
@@ -131,5 +132,3 @@ function RootComponent() {
     </QueryClientProvider>
   );
 }
-
-
