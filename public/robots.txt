@@ -1,10 +1,4 @@
 User-agent: *
 Allow: /
 
-# Private application areas are not search landing pages.
-Disallow: /student
-Disallow: /teacher
-Disallow: /report/
-Disallow: /leaderboard
-
 Sitemap: https://vertexjunioracadmy.lovable.app/sitemap.xml
