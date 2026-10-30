@@ -104,6 +104,7 @@ export const Route = createFileRoute("/")({
 });
 
 const NAV = [
+  { label: "Books & Study", href: "/books" },
   { label: "Features", href: "#features" },
   { label: "Why us", href: "#why" },
   { label: "How it works", href: "#how" },
