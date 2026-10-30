@@ -14,7 +14,7 @@ import { checkAndAwardRewards } from "@/lib/rewards";
 
 export const Route = createFileRoute("/student")({
   component: StudentPage,
-  head: () => ({ meta: [{ title: "Student Login — Vertex Junior Academy" }] }),
+  head: () => ({ meta: [{ title: "Student Login — Vertex Junior Academy" }, { name: "robots", content: "noindex, nofollow" }] }),
 });
 
 const SESSION_KEY = "student_session_v2";
