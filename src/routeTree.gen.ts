@@ -382,6 +382,8 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/books': typeof BooksRoute
+  '/books/class/$classId': typeof BooksClassClassIdRoute
+  '/books/class/$classId/$subjectSlug': typeof BooksClassClassIdSubjectSlugRoute
   '/leaderboard': typeof LeaderboardRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/student': typeof StudentRouteWithChildren
@@ -433,6 +435,8 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/books': typeof BooksRoute
+  '/books/class/$classId': typeof BooksClassClassIdRoute
+  '/books/class/$classId/$subjectSlug': typeof BooksClassClassIdSubjectSlugRoute
   '/leaderboard': typeof LeaderboardRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/student': typeof StudentRouteWithChildren
@@ -541,6 +545,8 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/books'
+    | '/books/class/$classId'
+    | '/books/class/$classId/$subjectSlug'
     | '/leaderboard'
     | '/sitemap.xml'
     | '/student'
@@ -591,6 +597,8 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/books'
+    | '/books/class/$classId'
+    | '/books/class/$classId/$subjectSlug'
     | '/leaderboard'
     | '/sitemap.xml'
     | '/student'
