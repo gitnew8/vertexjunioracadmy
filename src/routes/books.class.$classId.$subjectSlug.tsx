@@ -112,7 +112,7 @@ function SubjectBooksLanding() {
       .catch((reason) => { if (active) setError(reason instanceof Error ? reason.message : "Could not load books."); })
       .finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
-  }, [classId, subjectSlug]);
+  }, [classId, subjectSlug, subject]);
 
   const counts = useMemo(() => ({
     total: books.length,
