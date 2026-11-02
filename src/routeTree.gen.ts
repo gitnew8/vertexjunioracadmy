@@ -11,6 +11,8 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as BooksRouteImport } from './routes/books'
+import { Route as BooksClassClassIdRouteImport } from './routes/books.class.$classId'
+import { Route as BooksClassClassIdSubjectSlugRouteImport } from './routes/books.class.$classId.$subjectSlug'
 import { Route as LeaderboardRouteImport } from './routes/leaderboard'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as StudentRouteImport } from './routes/student'
@@ -68,6 +70,16 @@ const IndexRoute = IndexRouteImport.update({
 const BooksRoute = BooksRouteImport.update({
   id: '/books',
   path: '/books',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BooksClassClassIdRoute = BooksClassClassIdRouteImport.update({
+  id: '/books/class/$classId',
+  path: '/books/class/$classId',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BooksClassClassIdSubjectSlugRoute = BooksClassClassIdSubjectSlugRouteImport.update({
+  id: '/books/class/$classId/$subjectSlug',
+  path: '/books/class/$classId/$subjectSlug',
   getParentRoute: () => rootRouteImport,
 } as any)
 const LeaderboardRoute = LeaderboardRouteImport.update({
@@ -316,6 +328,8 @@ const TeacherVisualIdRoute = TeacherVisualIdRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/books': typeof BooksRoute
+  '/books/class/$classId': typeof BooksClassClassIdRoute
+  '/books/class/$classId/$subjectSlug': typeof BooksClassClassIdSubjectSlugRoute
   '/leaderboard': typeof LeaderboardRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/student': typeof StudentRouteWithChildren
@@ -473,6 +487,8 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/books'
+    | '/books/class/$classId'
+    | '/books/class/$classId/$subjectSlug'
     | '/leaderboard'
     | '/sitemap.xml'
     | '/student'
@@ -628,6 +644,8 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   BooksRoute: typeof BooksRoute
+  BooksClassClassIdRoute: typeof BooksClassClassIdRoute
+  BooksClassClassIdSubjectSlugRoute: typeof BooksClassClassIdSubjectSlugRoute
   LeaderboardRoute: typeof LeaderboardRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   StudentRoute: typeof StudentRouteWithChildren
@@ -664,6 +682,20 @@ declare module '@tanstack/react-router' {
       path: '/books'
       fullPath: '/books'
       preLoaderRoute: typeof BooksRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/books/class/$classId': {
+      id: '/books/class/$classId'
+      path: '/books/class/$classId'
+      fullPath: '/books/class/$classId'
+      preLoaderRoute: typeof BooksClassClassIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/books/class/$classId/$subjectSlug': {
+      id: '/books/class/$classId/$subjectSlug'
+      path: '/books/class/$classId/$subjectSlug'
+      fullPath: '/books/class/$classId/$subjectSlug'
+      preLoaderRoute: typeof BooksClassClassIdSubjectSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/leaderboard': {
@@ -1102,6 +1134,8 @@ const TeacherRouteWithChildren =
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   BooksRoute: BooksRoute,
+  BooksClassClassIdRoute: BooksClassClassIdRoute,
+  BooksClassClassIdSubjectSlugRoute: BooksClassClassIdSubjectSlugRoute,
   LeaderboardRoute: LeaderboardRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   StudentRoute: StudentRouteWithChildren,
