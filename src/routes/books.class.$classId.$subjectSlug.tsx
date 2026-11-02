@@ -7,26 +7,7 @@ type Subject = { slug: string; label: string; sourceSubjects: string[] };
 type ClassIndex = { class: string; subjects: Subject[] };
 type Book = { class: string; subject: string; title: string; pdf_url: string; medium: string };
 const classes = subjectIndex as ClassIndex[];
-const CATALOG_URL = "/data/vertex_ncert_pdf_catalog.csv";
-
-function parseCsv(input: string): string[][] {
-  const rows: string[][] = [];
-  let row: string[] = [];
-  let cell = "";
-  let quoted = false;
-  for (let i = 0; i < input.length; i++) {
-    const ch = input[i];
-    if (ch === '"' && quoted && input[i + 1] === '"') { cell += '"'; i++; }
-    else if (ch === '"') quoted = !quoted;
-    else if (ch === "," && !quoted) { row.push(cell); cell = ""; }
-    else if ((ch === "\n" || ch === "\r") && !quoted) {
-      if (ch === "\r" && input[i + 1] === "\n") i++;
-      row.push(cell); rows.push(row); row = []; cell = "";
-    } else cell += ch;
-  }
-  if (cell.length || row.length) { row.push(cell); rows.push(row); }
-  return rows;
-}
+type CatalogBook = { subject: string; title: string; pdf_url: string };
 
 function mediumFor(title: string, subject: string) {
   const value = `${title} ${subject}`.toLowerCase();
@@ -35,23 +16,6 @@ function mediumFor(title: string, subject: string) {
   return "Medium not identified";
 }
 
-function readBooks(csv: string, classId: string, subject: Subject): Book[] {
-  const rows = parseCsv(csv.replace(/^\uFEFF/, ""));
-  if (!rows.length) return [];
-  const headers = rows[0].map((value) => value.trim().toLowerCase());
-  const get = (row: string[], name: string) => row[headers.indexOf(name)] || "";
-  return rows.slice(1).map((row) => {
-    const title = get(row, "title");
-    const sourceSubject = get(row, "subject");
-    return {
-      class: get(row, "class"),
-      subject: sourceSubject,
-      title,
-      pdf_url: get(row, "pdf_url"),
-      medium: mediumFor(title, sourceSubject),
-    };
-  }).filter((book) => book.class === classId && subject.sourceSubjects.includes(book.subject) && /^https:\/\//i.test(book.pdf_url));
-}
 
 export const Route = createFileRoute("/books/class/$classId/$subjectSlug")({
   component: SubjectBooksLanding,
@@ -105,11 +69,13 @@ function SubjectBooksLanding() {
   useEffect(() => {
     if (!subject) { setLoading(false); return; }
     let active = true;
-    fetch(CATALOG_URL).then((response) => {
-      if (!response.ok) throw new Error("NCERT book catalogue could not be loaded.");
-      return response.text();
-    }).then((csv) => { if (active) setBooks(readBooks(csv, classId, subject)); })
-      .catch((reason) => { if (active) setError(reason instanceof Error ? reason.message : "Could not load books."); })
+    fetch(`/data/ncert-class-${classId}.json`).then((response) => {
+      if (!response.ok) throw new Error("NCERT class book index could not be loaded.");
+      return response.json() as Promise<CatalogBook[]>;
+    }).then((items) => {
+      if (active) setBooks(items.filter((item) => subject.sourceSubjects.includes(item.subject) && /^https:\/\//i.test(item.pdf_url))
+        .map((item) => ({ class: classId, subject: item.subject, title: item.title, pdf_url: item.pdf_url, medium: mediumFor(item.title, item.subject) })));
+    }).catch((reason) => { if (active) setError(reason instanceof Error ? reason.message : "Could not load books."); })
       .finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
   }, [classId, subjectSlug, subject]);
