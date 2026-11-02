@@ -116,6 +116,7 @@ def fetch_candidate(row: dict[str, Any]) -> dict[str, Any]:
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--class", dest="class_id", type=int, choices=range(1, 13), help="Only process one class (1-12)")
+    parser.add_argument("--all", action="store_true", help="Process all 12 classes (the default when --class is omitted)")
     parser.add_argument("--limit", type=int, default=0, help="Maximum new PDFs to inspect per class file (0 = all)")
     parser.add_argument("--workers", type=int, default=3, help="Concurrent downloads (keep low to respect source servers)")
     parser.add_argument("--retry-errors", action="store_true", help="Retry previous failed candidates")
