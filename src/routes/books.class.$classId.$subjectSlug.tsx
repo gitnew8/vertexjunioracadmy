@@ -8,6 +8,7 @@ type ClassIndex = { class: string; subjects: Subject[] };
 type Book = { class: string; subject: string; title: string; pdf_url: string; medium: string };
 const classes = subjectIndex as ClassIndex[];
 type CatalogBook = { subject: string; title: string; pdf_url: string };
+type Chapter = { subjectSlug: string; subjectLabel: string; bookSlug: string; bookTitle: string; chapterNo: number; chapterSlug: string; code: string; pdf_url: string; medium: string };
 
 function mediumFor(title: string, subject: string) {
   const value = `${title} ${subject}`.toLowerCase();
@@ -63,18 +64,21 @@ function SubjectBooksLanding() {
   const { classId, subjectSlug } = Route.useParams();
   const subject = classes.find((item) => item.class === classId)?.subjects.find((item) => item.slug === subjectSlug);
   const [books, setBooks] = useState<Book[]>([]);
+  const [chapters, setChapters] = useState<Chapter[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
   useEffect(() => {
     if (!subject) { setLoading(false); return; }
     let active = true;
-    fetch(`/data/ncert-class-${classId}.json`).then((response) => {
-      if (!response.ok) throw new Error("NCERT class book index could not be loaded.");
-      return response.json() as Promise<CatalogBook[]>;
-    }).then((items) => {
-      if (active) setBooks(items.filter((item) => subject.sourceSubjects.includes(item.subject) && /^https:\/\//i.test(item.pdf_url))
+    Promise.all([
+      fetch(`/data/ncert-class-${classId}.json`).then((response) => { if (!response.ok) throw new Error("NCERT book index could not be loaded."); return response.json() as Promise<CatalogBook[]>; }),
+      fetch(`/data/ncert-chapters-class-${classId}.json`).then((response) => { if (!response.ok) throw new Error("NCERT chapter index could not be loaded."); return response.json() as Promise<Chapter[]>; }),
+    ]).then(([items, chapterItems]) => {
+      if (!active) return;
+      setBooks(items.filter((item) => subject.sourceSubjects.includes(item.subject) && !item.pdf_url.includes("/chapters/") && /^https:\/\//i.test(item.pdf_url))
         .map((item) => ({ class: classId, subject: item.subject, title: item.title, pdf_url: item.pdf_url, medium: mediumFor(item.title, item.subject) })));
+      setChapters(chapterItems.filter((item) => item.subjectSlug === subject.slug));
     }).catch((reason) => { if (active) setError(reason instanceof Error ? reason.message : "Could not load books."); })
       .finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
@@ -92,7 +96,7 @@ function SubjectBooksLanding() {
     <main className="min-h-screen bg-background text-foreground">
       <header className="border-b border-border"><div className="mx-auto flex max-w-6xl items-center justify-between px-5 py-4"><a href="/" className="font-semibold">{site.name}</a><a href={`/books/class/${classId}`} className="text-sm text-primary hover:underline">Class {classId} subjects</a></div></header>
       <section className="border-b border-border bg-gradient-to-br from-primary/10 via-background to-background"><div className="mx-auto max-w-6xl px-5 py-12 md:py-16"><p className="text-sm font-semibold uppercase tracking-wider text-primary">NCERT Digital Library · Class {classId}</p><h1 className="mt-3 text-4xl font-bold tracking-tight sm:text-5xl">NCERT Class {classId} {subject.label} Books PDF</h1><p className="mt-4 max-w-2xl leading-7 text-muted-foreground">Browse available NCERT Class {classId} {subject.label} textbooks. Open the original PDF or read online where the source website supports embedded viewing. Book availability and medium labels are based on the current catalogue.</p><div className="mt-5 flex flex-wrap gap-2 text-sm"><span className="rounded-full border border-border bg-card px-3 py-2">{counts.total} books</span><span className="rounded-full border border-border bg-card px-3 py-2">{counts.hindi} Hindi medium matches</span><span className="rounded-full border border-border bg-card px-3 py-2">{counts.english} English medium matches</span></div></div></section>
-      <section className="mx-auto max-w-6xl px-5 py-10"><h2 className="text-xl font-semibold">Available {subject.label} books</h2>{loading ? <p className="py-10 text-center text-muted-foreground">Loading books…</p> : error ? <p className="py-10 text-center text-destructive">{error}</p> : books.length === 0 ? <p className="py-10 text-center text-muted-foreground">No books are currently listed for this subject.</p> : <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{books.map((book, index) => <article key={book.pdf_url + index} className="flex flex-col rounded-2xl border border-border bg-card p-4"><h3 className="font-semibold">{book.title}</h3><p className="mt-2 text-xs text-muted-foreground">Class {book.class} · {book.subject}</p><p className="mt-2 text-xs font-medium text-primary">{book.medium}</p><a href={book.pdf_url} target="_blank" rel="noreferrer" className="mt-4 inline-flex items-center justify-center rounded-lg bg-primary px-3 py-2.5 text-sm font-semibold text-primary-foreground">Open PDF</a></article>)}</div>}<div className="mt-10 border-t border-border pt-6 flex flex-wrap gap-4"><a href={`/books/class/${classId}`} className="text-sm text-primary hover:underline">← All Class {classId} subjects</a><a href="/books" className="text-sm text-primary hover:underline">NCERT Books Library</a></div></section>
+      <section className="mx-auto max-w-6xl px-5 py-10"><h2 className="text-xl font-semibold">Available {subject.label} books</h2>{loading ? <p className="py-10 text-center text-muted-foreground">Loading books…</p> : error ? <p className="py-10 text-center text-destructive">{error}</p> : books.length === 0 ? <p className="py-10 text-center text-muted-foreground">No books are currently listed for this subject.</p> : <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{books.map((book, index) => <article key={book.pdf_url + index} className="flex flex-col rounded-2xl border border-border bg-card p-4"><h3 className="font-semibold">{book.title}</h3><p className="mt-2 text-xs text-muted-foreground">Class {book.class} · {book.subject}</p><p className="mt-2 text-xs font-medium text-primary">{book.medium}</p><a href={book.pdf_url} target="_blank" rel="noreferrer" className="mt-4 inline-flex items-center justify-center rounded-lg bg-primary px-3 py-2.5 text-sm font-semibold text-primary-foreground">Open PDF</a></article>)}</div>}<div className="mt-10"><h2 className="text-xl font-semibold">Chapter-wise PDFs</h2><p className="mt-1 text-sm text-muted-foreground">Choose a book and open its available chapter PDF. Printed chapter titles are not included in the source catalogue.</p>{chapters.length === 0 ? <p className="mt-4 text-sm text-muted-foreground">No chapter-wise PDFs are listed for this subject.</p> : <div className="mt-4 grid gap-4 md:grid-cols-2">{Object.values(chapters.reduce<Record<string, { bookTitle: string; bookSlug: string; items: Chapter[] }>>((acc, chapter) => { const key = chapter.bookSlug; if (!acc[key]) acc[key] = { bookTitle: chapter.bookTitle, bookSlug: chapter.bookSlug, items: [] }; acc[key].items.push(chapter); return acc; }, {})).map((book) => <article key={book.bookSlug} className="rounded-2xl border border-border bg-card p-4"><h3 className="font-semibold">{book.bookTitle}</h3><div className="mt-3 flex flex-wrap gap-2">{book.items.sort((a,b)=>a.chapterNo-b.chapterNo).map((chapter) => <a key={chapter.chapterSlug} href={`/books/class/${classId}/${subjectSlug}/${book.bookSlug}/${chapter.chapterSlug}`} className="rounded-lg border border-border px-3 py-2 text-xs hover:border-primary/50 hover:bg-primary/5">Chapter {chapter.chapterNo} · {chapter.medium}</a>)}</div></article>)}</div>}</div><div className="mt-10 border-t border-border pt-6 flex flex-wrap gap-4"><a href={`/books/class/${classId}`} className="text-sm text-primary hover:underline">← All Class {classId} subjects</a><a href="/books" className="text-sm text-primary hover:underline">NCERT Books Library</a></div></section>
     </main>
   );
 }
