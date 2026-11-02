@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import type {} from "@tanstack/react-start";
 import { site } from "@/content/site";
 import subjectIndex from "@/data/ncert-subject-index.json";
+import chapterPaths from "@/data/ncert-chapter-sitemap.json";
 
 interface SitemapEntry {
   path: string;
@@ -28,6 +29,11 @@ export const Route = createFileRoute("/sitemap.xml")({
             changefreq: "monthly" as const,
             priority: "0.65",
           }))),
+          ...chapterPaths.map((path) => ({
+            path,
+            changefreq: "monthly" as const,
+            priority: "0.55",
+          })),
         ];
 
         const urls = entries.map((entry) =>
