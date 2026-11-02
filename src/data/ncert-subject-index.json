@@ -1,0 +1,1854 @@
+[
+  {
+    "class": "1",
+    "subjects": [
+      {
+        "slug": "chemistry",
+        "label": "Chemistry",
+        "sourceSubjects": [
+          "Chemistry"
+        ]
+      },
+      {
+        "slug": "english",
+        "label": "English",
+        "sourceSubjects": [
+          "English"
+        ]
+      },
+      {
+        "slug": "english-volii",
+        "label": "English Volii",
+        "sourceSubjects": [
+          "English Volii"
+        ]
+      },
+      {
+        "slug": "hindi",
+        "label": "Hindi",
+        "sourceSubjects": [
+          "Hindi"
+        ]
+      },
+      {
+        "slug": "ict",
+        "label": "ICT",
+        "sourceSubjects": [
+          "Ict 1 M",
+          "Ict 1 T",
+          "Ict  1 K"
+        ]
+      },
+      {
+        "slug": "keralareader-tamil-volii",
+        "label": "Keralareader Tamil Volii",
+        "sourceSubjects": [
+          "Keralareader Tamil Volii"
+        ]
+      },
+      {
+        "slug": "keralareaderarabic-volii",
+        "label": "Keralareaderarabic Volii",
+        "sourceSubjects": [
+          "Keralareaderarabic Volii"
+        ]
+      },
+      {
+        "slug": "keralareaderkannada-volii",
+        "label": "Keralareaderkannada Volii",
+        "sourceSubjects": [
+          "Keralareaderkannada Volii"
+        ]
+      },
+      {
+        "slug": "mathematics",
+        "label": "Mathematics",
+        "sourceSubjects": [
+          "Mathematics",
+          "Maths"
+        ]
+      },
+      {
+        "slug": "mathskannada-volii",
+        "label": "Mathskannada Volii",
+        "sourceSubjects": [
+          "Mathskannada Volii"
+        ]
+      },
+      {
+        "slug": "sanskrit",
+        "label": "Sanskrit",
+        "sourceSubjects": [
+          "Sanskrit"
+        ]
+      },
+      {
+        "slug": "science",
+        "label": "Science",
+        "sourceSubjects": [
+          "Science"
+        ]
+      }
+    ]
+  },
+  {
+    "class": "2",
+    "subjects": [
+      {
+        "slug": "english",
+        "label": "English",
+        "sourceSubjects": [
+          "English"
+        ]
+      },
+      {
+        "slug": "hindi",
+        "label": "Hindi",
+        "sourceSubjects": [
+          "Hindi"
+        ]
+      },
+      {
+        "slug": "mathematics",
+        "label": "Mathematics",
+        "sourceSubjects": [
+          "Mathematics"
+        ]
+      }
+    ]
+  },
+  {
+    "class": "3",
+    "subjects": [
+      {
+        "slug": "arts-and-art-education",
+        "label": "Arts & Art Education",
+        "sourceSubjects": [
+          "Arts"
+        ]
+      },
+      {
+        "slug": "english",
+        "label": "English",
+        "sourceSubjects": [
+          "English",
+          "Eng Vol Ii"
+        ]
+      },
+      {
+        "slug": "evs-english",
+        "label": "EVS English",
+        "sourceSubjects": [
+          "Evs English Volii"
+        ]
+      },
+      {
+        "slug": "evs-hindi",
+        "label": "EVS Hindi",
+        "sourceSubjects": [
+          "Evs M Vol Ii"
+        ]
+      },
+      {
+        "slug": "evs-kannada",
+        "label": "EVS Kannada",
+        "sourceSubjects": [
+          "Evs Kannada Volii"
+        ]
+      },
+      {
+        "slug": "evs-tamil",
+        "label": "EVS Tamil",
+        "sourceSubjects": [
+          "Evs Tamil Volii"
+        ]
+      },
+      {
+        "slug": "hindi",
+        "label": "Hindi",
+        "sourceSubjects": [
+          "Hindi"
+        ]
+      },
+      {
+        "slug": "ict",
+        "label": "ICT",
+        "sourceSubjects": [
+          "Ict 3 M",
+          "Ict 3 E",
+          "Ict 3 T",
+          "Ict  3 K"
+        ]
+      },
+      {
+        "slug": "keralareaderarabic",
+        "label": "Keralareaderarabic",
+        "sourceSubjects": [
+          "Keralareaderarabic"
+        ]
+      },
+      {
+        "slug": "keralareaderkannada-volii",
+        "label": "Keralareaderkannada Volii",
+        "sourceSubjects": [
+          "Keralareaderkannada Volii"
+        ]
+      },
+      {
+        "slug": "keralareadertamil-volii",
+        "label": "Keralareadertamil Volii",
+        "sourceSubjects": [
+          "Keralareadertamil Volii"
+        ]
+      },
+      {
+        "slug": "mal-reader-vol-ii",
+        "label": "Mal Reader Vol Ii",
+        "sourceSubjects": [
+          "Mal Reader Vol Ii"
+        ]
+      },
+      {
+        "slug": "mathematics",
+        "label": "Mathematics",
+        "sourceSubjects": [
+          "Mathematics"
+        ]
+      },
+      {
+        "slug": "maths-eng-vol-ii",
+        "label": "Maths Eng Vol Ii",
+        "sourceSubjects": [
+          "Maths Eng Vol Ii"
+        ]
+      },
+      {
+        "slug": "maths-malayalam-vol-ii",
+        "label": "Maths Malayalam Vol Ii",
+        "sourceSubjects": [
+          "Maths Malayalam Vol Ii"
+        ]
+      },
+      {
+        "slug": "mathskannada-volii",
+        "label": "Mathskannada Volii",
+        "sourceSubjects": [
+          "Mathskannada Volii"
+        ]
+      },
+      {
+        "slug": "mathstamil-volii",
+        "label": "Mathstamil Volii",
+        "sourceSubjects": [
+          "Mathstamil Volii"
+        ]
+      },
+      {
+        "slug": "physical-education-and-well-being",
+        "label": "Physical Education And Well Being",
+        "sourceSubjects": [
+          "Physical Education And Well Being"
+        ]
+      },
+      {
+        "slug": "readersanacrit",
+        "label": "Readersanacrit",
+        "sourceSubjects": [
+          "Readersanacrit"
+        ]
+      },
+      {
+        "slug": "the-world-around-us",
+        "label": "The World Around Us",
+        "sourceSubjects": [
+          "The World Around Us"
+        ]
+      }
+    ]
+  },
+  {
+    "class": "4",
+    "subjects": [
+      {
+        "slug": "arts-and-art-education",
+        "label": "Arts & Art Education",
+        "sourceSubjects": [
+          "Arts"
+        ]
+      },
+      {
+        "slug": "english",
+        "label": "English",
+        "sourceSubjects": [
+          "English"
+        ]
+      },
+      {
+        "slug": "hindi",
+        "label": "Hindi",
+        "sourceSubjects": [
+          "Hindi"
+        ]
+      },
+      {
+        "slug": "mathematics",
+        "label": "Mathematics",
+        "sourceSubjects": [
+          "Mathematics"
+        ]
+      },
+      {
+        "slug": "physical-education-and-well-being",
+        "label": "Physical Education And Well Being",
+        "sourceSubjects": [
+          "Physical Education And Well Being"
+        ]
+      },
+      {
+        "slug": "the-world-around-us",
+        "label": "The World Around Us",
+        "sourceSubjects": [
+          "The World Around Us"
+        ]
+      }
+    ]
+  },
+  {
+    "class": "5",
+    "subjects": [
+      {
+        "slug": "arabicreaderoriental",
+        "label": "Arabicreaderoriental",
+        "sourceSubjects": [
+          "Arabicreaderoriental"
+        ]
+      },
+      {
+        "slug": "art",
+        "label": "Art",
+        "sourceSubjects": [
+          "Art"
+        ]
+      },
+      {
+        "slug": "arts-and-art-education",
+        "label": "Arts & Art Education",
+        "sourceSubjects": [
+          "Arts"
+        ]
+      },
+      {
+        "slug": "basic-science-e-vol-ii",
+        "label": "Basic Science E Vol Ii",
+        "sourceSubjects": [
+          "Basic Science E Vol Ii"
+        ]
+      },
+      {
+        "slug": "basic-science-m-vol-ii",
+        "label": "Basic Science M Vol Ii",
+        "sourceSubjects": [
+          "Basic Science M Vol Ii"
+        ]
+      },
+      {
+        "slug": "basicsciencetamil-volii",
+        "label": "Basicsciencetamil Volii",
+        "sourceSubjects": [
+          "Basicsciencetamil Volii"
+        ]
+      },
+      {
+        "slug": "english",
+        "label": "English",
+        "sourceSubjects": [
+          "English"
+        ]
+      },
+      {
+        "slug": "english-vol-ii",
+        "label": "English Vol Ii",
+        "sourceSubjects": [
+          "English Vol Ii"
+        ]
+      },
+      {
+        "slug": "health-and-physical-education",
+        "label": "Health And Physical Education",
+        "sourceSubjects": [
+          "Health And Physical Education"
+        ]
+      },
+      {
+        "slug": "hindi",
+        "label": "Hindi",
+        "sourceSubjects": [
+          "Hindi"
+        ]
+      },
+      {
+        "slug": "it-5-e",
+        "label": "It 5 E",
+        "sourceSubjects": [
+          "It 5 E"
+        ]
+      },
+      {
+        "slug": "it-5-k",
+        "label": "It 5 K",
+        "sourceSubjects": [
+          "It 5 K"
+        ]
+      },
+      {
+        "slug": "it-5-m",
+        "label": "It 5 M",
+        "sourceSubjects": [
+          "It 5 M"
+        ]
+      },
+      {
+        "slug": "it-5-t",
+        "label": "It 5 T",
+        "sourceSubjects": [
+          "It 5 T"
+        ]
+      },
+      {
+        "slug": "keralareaderkannada-at",
+        "label": "Keralareaderkannada At",
+        "sourceSubjects": [
+          "Keralareaderkannada At"
+        ]
+      },
+      {
+        "slug": "keralareaderkannada-bt",
+        "label": "Keralareaderkannada Bt",
+        "sourceSubjects": [
+          "Keralareaderkannada Bt"
+        ]
+      },
+      {
+        "slug": "keralareadertamil-at",
+        "label": "Keralareadertamil At",
+        "sourceSubjects": [
+          "Keralareadertamil At"
+        ]
+      },
+      {
+        "slug": "keralareadertamil-bt",
+        "label": "Keralareadertamil Bt",
+        "sourceSubjects": [
+          "Keralareadertamil Bt"
+        ]
+      },
+      {
+        "slug": "malayalam-at-vol",
+        "label": "Malayalam At Vol",
+        "sourceSubjects": [
+          "Malayalam At Vol"
+        ]
+      },
+      {
+        "slug": "malayalam-bt-vol",
+        "label": "Malayalam Bt Vol",
+        "sourceSubjects": [
+          "Malayalam Bt Vol"
+        ]
+      },
+      {
+        "slug": "mathematics",
+        "label": "Mathematics",
+        "sourceSubjects": [
+          "Mathematics"
+        ]
+      },
+      {
+        "slug": "maths-eng-vol-ii",
+        "label": "Maths Eng Vol Ii",
+        "sourceSubjects": [
+          "Maths Eng Vol Ii"
+        ]
+      },
+      {
+        "slug": "maths-vol-ii",
+        "label": "Maths Vol Ii",
+        "sourceSubjects": [
+          "Maths Vol Ii"
+        ]
+      },
+      {
+        "slug": "mathskannada-volii",
+        "label": "Mathskannada Volii",
+        "sourceSubjects": [
+          "Mathskannada Volii"
+        ]
+      },
+      {
+        "slug": "mathstamil-volii",
+        "label": "Mathstamil Volii",
+        "sourceSubjects": [
+          "Mathstamil Volii"
+        ]
+      },
+      {
+        "slug": "physical-education-and-well-being",
+        "label": "Physical Education And Well Being",
+        "sourceSubjects": [
+          "Physical Education And Well Being"
+        ]
+      },
+      {
+        "slug": "sanscritreaderacademic",
+        "label": "Sanscritreaderacademic",
+        "sourceSubjects": [
+          "Sanscritreaderacademic"
+        ]
+      },
+      {
+        "slug": "sanscritreaderoriental",
+        "label": "Sanscritreaderoriental",
+        "sourceSubjects": [
+          "Sanscritreaderoriental"
+        ]
+      },
+      {
+        "slug": "social-science-e-vol-ii",
+        "label": "Social Science E Vol Ii",
+        "sourceSubjects": [
+          "Social Science E Vol Ii"
+        ]
+      },
+      {
+        "slug": "social-science-m-vol-ii",
+        "label": "Social Science M Vol Ii",
+        "sourceSubjects": [
+          "Social Science M Vol Ii"
+        ]
+      },
+      {
+        "slug": "socialsciencekannada-volii",
+        "label": "Socialsciencekannada Volii",
+        "sourceSubjects": [
+          "Socialsciencekannada Volii"
+        ]
+      },
+      {
+        "slug": "socialsicencetamil-volii",
+        "label": "Socialsicencetamil Volii",
+        "sourceSubjects": [
+          "Socialsicencetamil Volii"
+        ]
+      },
+      {
+        "slug": "the-world-around-us",
+        "label": "The World Around Us",
+        "sourceSubjects": [
+          "The World Around Us"
+        ]
+      },
+      {
+        "slug": "urudureader",
+        "label": "Urudureader",
+        "sourceSubjects": [
+          "Urudureader"
+        ]
+      }
+    ]
+  },
+  {
+    "class": "6",
+    "subjects": [
+      {
+        "slug": "arts-and-art-education",
+        "label": "Arts & Art Education",
+        "sourceSubjects": [
+          "Arts"
+        ]
+      },
+      {
+        "slug": "english",
+        "label": "English",
+        "sourceSubjects": [
+          "English"
+        ]
+      },
+      {
+        "slug": "hindi",
+        "label": "Hindi",
+        "sourceSubjects": [
+          "Hindi"
+        ]
+      },
+      {
+        "slug": "history",
+        "label": "History",
+        "sourceSubjects": [
+          "History"
+        ]
+      },
+      {
+        "slug": "mathematics",
+        "label": "Mathematics",
+        "sourceSubjects": [
+          "Mathematics"
+        ]
+      },
+      {
+        "slug": "physical-education-and-well-being",
+        "label": "Physical Education And Well Being",
+        "sourceSubjects": [
+          "Physical Education And Well Being"
+        ]
+      },
+      {
+        "slug": "sanskrit",
+        "label": "Sanskrit",
+        "sourceSubjects": [
+          "Sanskrit"
+        ]
+      },
+      {
+        "slug": "science",
+        "label": "Science",
+        "sourceSubjects": [
+          "Science"
+        ]
+      },
+      {
+        "slug": "social-science",
+        "label": "Social Science",
+        "sourceSubjects": [
+          "Social Science"
+        ]
+      },
+      {
+        "slug": "vocational-education",
+        "label": "Vocational Education",
+        "sourceSubjects": [
+          "Vocational Education"
+        ]
+      }
+    ]
+  },
+  {
+    "class": "7",
+    "subjects": [
+      {
+        "slug": "art",
+        "label": "Art",
+        "sourceSubjects": [
+          "Art"
+        ]
+      },
+      {
+        "slug": "arts-and-art-education",
+        "label": "Arts & Art Education",
+        "sourceSubjects": [
+          "Arts"
+        ]
+      },
+      {
+        "slug": "basic-science-e-vol-ii",
+        "label": "Basic Science E Vol Ii",
+        "sourceSubjects": [
+          "Basic Science E Vol Ii"
+        ]
+      },
+      {
+        "slug": "basic-science-m-vol-ii",
+        "label": "Basic Science M Vol Ii",
+        "sourceSubjects": [
+          "Basic Science M Vol Ii"
+        ]
+      },
+      {
+        "slug": "basicsciencetamil-volii",
+        "label": "Basicsciencetamil Volii",
+        "sourceSubjects": [
+          "Basicsciencetamil Volii"
+        ]
+      },
+      {
+        "slug": "english",
+        "label": "English",
+        "sourceSubjects": [
+          "English"
+        ]
+      },
+      {
+        "slug": "english-vol-ii",
+        "label": "English Vol Ii",
+        "sourceSubjects": [
+          "English Vol Ii"
+        ]
+      },
+      {
+        "slug": "health-and-physicaledtn-std-vii-mal",
+        "label": "Health&Physicaledtn Std Vii Mal",
+        "sourceSubjects": [
+          "Health&Physicaledtn Std Vii Mal"
+        ]
+      },
+      {
+        "slug": "hindi",
+        "label": "Hindi",
+        "sourceSubjects": [
+          "Hindi"
+        ]
+      },
+      {
+        "slug": "it-7-e",
+        "label": "It 7 E",
+        "sourceSubjects": [
+          "It 7 E"
+        ]
+      },
+      {
+        "slug": "it-7-k",
+        "label": "It 7 K",
+        "sourceSubjects": [
+          "It 7 K"
+        ]
+      },
+      {
+        "slug": "it-7-m",
+        "label": "It 7 M",
+        "sourceSubjects": [
+          "It 7 M"
+        ]
+      },
+      {
+        "slug": "it-7-t",
+        "label": "It 7 T",
+        "sourceSubjects": [
+          "It 7 T"
+        ]
+      },
+      {
+        "slug": "keralareaderkannada-at",
+        "label": "Keralareaderkannada At",
+        "sourceSubjects": [
+          "Keralareaderkannada At"
+        ]
+      },
+      {
+        "slug": "keralareadertamil-at",
+        "label": "Keralareadertamil At",
+        "sourceSubjects": [
+          "Keralareadertamil At"
+        ]
+      },
+      {
+        "slug": "keralareadertamil-bt",
+        "label": "Keralareadertamil Bt",
+        "sourceSubjects": [
+          "Keralareadertamil Bt"
+        ]
+      },
+      {
+        "slug": "keralarederkannada-bt",
+        "label": "Keralarederkannada Bt",
+        "sourceSubjects": [
+          "Keralarederkannada Bt"
+        ]
+      },
+      {
+        "slug": "malayalam-at",
+        "label": "Malayalam At",
+        "sourceSubjects": [
+          "Malayalam At"
+        ]
+      },
+      {
+        "slug": "malayalam-bt",
+        "label": "Malayalam Bt",
+        "sourceSubjects": [
+          "Malayalam Bt"
+        ]
+      },
+      {
+        "slug": "mathematics",
+        "label": "Mathematics",
+        "sourceSubjects": [
+          "Mathematics"
+        ]
+      },
+      {
+        "slug": "maths-eng-vol-ii",
+        "label": "Maths Eng Vol Ii",
+        "sourceSubjects": [
+          "Maths Eng Vol Ii"
+        ]
+      },
+      {
+        "slug": "maths-vol-ii",
+        "label": "Maths Vol Ii",
+        "sourceSubjects": [
+          "Maths Vol Ii"
+        ]
+      },
+      {
+        "slug": "mathskannada-volii",
+        "label": "Mathskannada Volii",
+        "sourceSubjects": [
+          "Mathskannada Volii"
+        ]
+      },
+      {
+        "slug": "mathstamil-volii",
+        "label": "Mathstamil Volii",
+        "sourceSubjects": [
+          "Mathstamil Volii"
+        ]
+      },
+      {
+        "slug": "physical-education-and-well-being",
+        "label": "Physical Education And Well Being",
+        "sourceSubjects": [
+          "Physical Education And Well Being"
+        ]
+      },
+      {
+        "slug": "sanscritreaderacademic",
+        "label": "Sanscritreaderacademic",
+        "sourceSubjects": [
+          "Sanscritreaderacademic"
+        ]
+      },
+      {
+        "slug": "sanscritreaderoriental",
+        "label": "Sanscritreaderoriental",
+        "sourceSubjects": [
+          "Sanscritreaderoriental"
+        ]
+      },
+      {
+        "slug": "sanskrit",
+        "label": "Sanskrit",
+        "sourceSubjects": [
+          "Sanskrit"
+        ]
+      },
+      {
+        "slug": "science",
+        "label": "Science",
+        "sourceSubjects": [
+          "Science"
+        ]
+      },
+      {
+        "slug": "social-science",
+        "label": "Social Science",
+        "sourceSubjects": [
+          "Social Science"
+        ]
+      },
+      {
+        "slug": "social-science-e-vol-ii",
+        "label": "Social Science E Vol Ii",
+        "sourceSubjects": [
+          "Social Science E Vol Ii"
+        ]
+      },
+      {
+        "slug": "social-science-m-vol-ii",
+        "label": "Social Science M Vol Ii",
+        "sourceSubjects": [
+          "Social Science M Vol Ii"
+        ]
+      },
+      {
+        "slug": "socialsciencekannada-volii",
+        "label": "Socialsciencekannada Volii",
+        "sourceSubjects": [
+          "Socialsciencekannada Volii"
+        ]
+      },
+      {
+        "slug": "socialsciencetamil-volii",
+        "label": "Socialsciencetamil Volii",
+        "sourceSubjects": [
+          "Socialsciencetamil Volii"
+        ]
+      },
+      {
+        "slug": "urudureader",
+        "label": "Urudureader",
+        "sourceSubjects": [
+          "Urudureader"
+        ]
+      },
+      {
+        "slug": "vocational-education",
+        "label": "Vocational Education",
+        "sourceSubjects": [
+          "Vocational Education"
+        ]
+      }
+    ]
+  },
+  {
+    "class": "8",
+    "subjects": [
+      {
+        "slug": "arts-and-art-education",
+        "label": "Arts & Art Education",
+        "sourceSubjects": [
+          "Arts"
+        ]
+      },
+      {
+        "slug": "english",
+        "label": "English",
+        "sourceSubjects": [
+          "English"
+        ]
+      },
+      {
+        "slug": "hindi",
+        "label": "Hindi",
+        "sourceSubjects": [
+          "Hindi"
+        ]
+      },
+      {
+        "slug": "mathematics",
+        "label": "Mathematics",
+        "sourceSubjects": [
+          "Mathematics"
+        ]
+      },
+      {
+        "slug": "physical-education-and-well-being",
+        "label": "Physical Education And Well Being",
+        "sourceSubjects": [
+          "Physical Education And Well Being"
+        ]
+      },
+      {
+        "slug": "sanskrit",
+        "label": "Sanskrit",
+        "sourceSubjects": [
+          "Sanskrit"
+        ]
+      },
+      {
+        "slug": "science",
+        "label": "Science",
+        "sourceSubjects": [
+          "Science"
+        ]
+      },
+      {
+        "slug": "social-science",
+        "label": "Social Science",
+        "sourceSubjects": [
+          "Social Science"
+        ]
+      },
+      {
+        "slug": "urdu",
+        "label": "Urdu",
+        "sourceSubjects": [
+          "Urdu"
+        ]
+      },
+      {
+        "slug": "vocational-education",
+        "label": "Vocational Education",
+        "sourceSubjects": [
+          "Vocational Education"
+        ]
+      }
+    ]
+  },
+  {
+    "class": "9",
+    "subjects": [
+      {
+        "slug": "arts-and-art-education",
+        "label": "Arts & Art Education",
+        "sourceSubjects": [
+          "Arts"
+        ]
+      },
+      {
+        "slug": "english",
+        "label": "English",
+        "sourceSubjects": [
+          "English"
+        ]
+      },
+      {
+        "slug": "hindi",
+        "label": "Hindi",
+        "sourceSubjects": [
+          "Hindi"
+        ]
+      },
+      {
+        "slug": "mathematics",
+        "label": "Mathematics",
+        "sourceSubjects": [
+          "Mathematics"
+        ]
+      },
+      {
+        "slug": "physical-education-and-well-being",
+        "label": "Physical Education And Well Being",
+        "sourceSubjects": [
+          "Physical Education And Well Being"
+        ]
+      },
+      {
+        "slug": "sanskrit",
+        "label": "Sanskrit",
+        "sourceSubjects": [
+          "Sanskrit"
+        ]
+      },
+      {
+        "slug": "science",
+        "label": "Science",
+        "sourceSubjects": [
+          "Science"
+        ]
+      },
+      {
+        "slug": "skill-education",
+        "label": "Skill Education",
+        "sourceSubjects": [
+          "Skill Education"
+        ]
+      },
+      {
+        "slug": "social-science",
+        "label": "Social Science",
+        "sourceSubjects": [
+          "Social Science"
+        ]
+      },
+      {
+        "slug": "urdu",
+        "label": "Urdu",
+        "sourceSubjects": [
+          "Urdu"
+        ]
+      }
+    ]
+  },
+  {
+    "class": "10",
+    "subjects": [
+      {
+        "slug": "english",
+        "label": "English",
+        "sourceSubjects": [
+          "English"
+        ]
+      },
+      {
+        "slug": "health-and-physical-education",
+        "label": "Health And Physical Education",
+        "sourceSubjects": [
+          "Health And Physical Education"
+        ]
+      },
+      {
+        "slug": "hindi",
+        "label": "Hindi",
+        "sourceSubjects": [
+          "Hindi"
+        ]
+      },
+      {
+        "slug": "mathematics",
+        "label": "Mathematics",
+        "sourceSubjects": [
+          "Mathematics"
+        ]
+      },
+      {
+        "slug": "sanskrit",
+        "label": "Sanskrit",
+        "sourceSubjects": [
+          "Sanskrit"
+        ]
+      },
+      {
+        "slug": "science",
+        "label": "Science",
+        "sourceSubjects": [
+          "Science"
+        ]
+      },
+      {
+        "slug": "social-science",
+        "label": "Social Science",
+        "sourceSubjects": [
+          "Social Science"
+        ]
+      },
+      {
+        "slug": "urdu",
+        "label": "Urdu",
+        "sourceSubjects": [
+          "Urdu"
+        ]
+      }
+    ]
+  },
+  {
+    "class": "11",
+    "subjects": [
+      {
+        "slug": "accountancy",
+        "label": "Accountancy",
+        "sourceSubjects": [
+          "Accountancy"
+        ]
+      },
+      {
+        "slug": "anthropologyfinal",
+        "label": "Anthropologyfinal",
+        "sourceSubjects": [
+          "Anthropologyfinal"
+        ]
+      },
+      {
+        "slug": "biology",
+        "label": "Biology",
+        "sourceSubjects": [
+          "Biology"
+        ]
+      },
+      {
+        "slug": "biotechnology",
+        "label": "Biotechnology",
+        "sourceSubjects": [
+          "Biotechnology"
+        ]
+      },
+      {
+        "slug": "business-studies",
+        "label": "Business Studies",
+        "sourceSubjects": [
+          "Business Studies"
+        ]
+      },
+      {
+        "slug": "businessstudies",
+        "label": "Businessstudies",
+        "sourceSubjects": [
+          "Businessstudies"
+        ]
+      },
+      {
+        "slug": "chemistry",
+        "label": "Chemistry",
+        "sourceSubjects": [
+          "Chemistry"
+        ]
+      },
+      {
+        "slug": "compsciencepart1",
+        "label": "Compsciencepart1",
+        "sourceSubjects": [
+          "Compsciencepart1"
+        ]
+      },
+      {
+        "slug": "computer-science",
+        "label": "Computer Science",
+        "sourceSubjects": [
+          "Computer Science"
+        ]
+      },
+      {
+        "slug": "computerapplicationcommerce",
+        "label": "Computerapplicationcommerce",
+        "sourceSubjects": [
+          "Computerapplicationcommerce"
+        ]
+      },
+      {
+        "slug": "computerapplnhumanitics",
+        "label": "Computerapplnhumanitics",
+        "sourceSubjects": [
+          "Computerapplnhumanitics"
+        ]
+      },
+      {
+        "slug": "creative-writing-and-translation",
+        "label": "Creative Writing And Translation",
+        "sourceSubjects": [
+          "Creative Writing And Translation"
+        ]
+      },
+      {
+        "slug": "economics",
+        "label": "Economics",
+        "sourceSubjects": [
+          "Economics"
+        ]
+      },
+      {
+        "slug": "electronics",
+        "label": "Electronics",
+        "sourceSubjects": [
+          "Electronics"
+        ]
+      },
+      {
+        "slug": "english",
+        "label": "English",
+        "sourceSubjects": [
+          "English"
+        ]
+      },
+      {
+        "slug": "fine-art",
+        "label": "Fine Art",
+        "sourceSubjects": [
+          "Fine Art"
+        ]
+      },
+      {
+        "slug": "gandhianstudies",
+        "label": "Gandhianstudies",
+        "sourceSubjects": [
+          "Gandhianstudies"
+        ]
+      },
+      {
+        "slug": "geography",
+        "label": "Geography",
+        "sourceSubjects": [
+          "Geography"
+        ]
+      },
+      {
+        "slug": "geology",
+        "label": "Geology",
+        "sourceSubjects": [
+          "Geology"
+        ]
+      },
+      {
+        "slug": "health-and-physical-education",
+        "label": "Health And Physical Education",
+        "sourceSubjects": [
+          "Health And Physical Education"
+        ]
+      },
+      {
+        "slug": "hindi",
+        "label": "Hindi",
+        "sourceSubjects": [
+          "Hindi"
+        ]
+      },
+      {
+        "slug": "history",
+        "label": "History",
+        "sourceSubjects": [
+          "History"
+        ]
+      },
+      {
+        "slug": "home-science",
+        "label": "Home Science",
+        "sourceSubjects": [
+          "Home Science"
+        ]
+      },
+      {
+        "slug": "homescience",
+        "label": "Homescience",
+        "sourceSubjects": [
+          "Homescience"
+        ]
+      },
+      {
+        "slug": "informatics-practices",
+        "label": "Informatics Practices",
+        "sourceSubjects": [
+          "Informatics Practices"
+        ]
+      },
+      {
+        "slug": "islamichistory",
+        "label": "Islamichistory",
+        "sourceSubjects": [
+          "Islamichistory"
+        ]
+      },
+      {
+        "slug": "kannada",
+        "label": "Kannada",
+        "sourceSubjects": [
+          "Kannada"
+        ]
+      },
+      {
+        "slug": "kannadaoptional",
+        "label": "Kannadaoptional",
+        "sourceSubjects": [
+          "Kannadaoptional"
+        ]
+      },
+      {
+        "slug": "knowledge-traditions-practices-of-india",
+        "label": "Knowledge Traditions Practices Of India",
+        "sourceSubjects": [
+          "Knowledge Traditions Practices Of India"
+        ]
+      },
+      {
+        "slug": "malayalam",
+        "label": "Malayalam",
+        "sourceSubjects": [
+          "Malayalam"
+        ]
+      },
+      {
+        "slug": "malayalamoptional",
+        "label": "Malayalamoptional",
+        "sourceSubjects": [
+          "Malayalamoptional"
+        ]
+      },
+      {
+        "slug": "mathematics",
+        "label": "Mathematics",
+        "sourceSubjects": [
+          "Mathematics"
+        ]
+      },
+      {
+        "slug": "music",
+        "label": "Music",
+        "sourceSubjects": [
+          "Music"
+        ]
+      },
+      {
+        "slug": "physics",
+        "label": "Physics",
+        "sourceSubjects": [
+          "Physics"
+        ]
+      },
+      {
+        "slug": "political-science",
+        "label": "Political Science",
+        "sourceSubjects": [
+          "Political Science"
+        ]
+      },
+      {
+        "slug": "politicalscience",
+        "label": "Politicalscience",
+        "sourceSubjects": [
+          "Politicalscience"
+        ]
+      },
+      {
+        "slug": "psychology",
+        "label": "Psychology",
+        "sourceSubjects": [
+          "Psychology"
+        ]
+      },
+      {
+        "slug": "sangeet",
+        "label": "Sangeet",
+        "sourceSubjects": [
+          "Sangeet"
+        ]
+      },
+      {
+        "slug": "sanskrit",
+        "label": "Sanskrit",
+        "sourceSubjects": [
+          "Sanskrit"
+        ]
+      },
+      {
+        "slug": "sanskritiilang",
+        "label": "Sanskritiilang",
+        "sourceSubjects": [
+          "Sanskritiilang"
+        ]
+      },
+      {
+        "slug": "socialwork",
+        "label": "Socialwork",
+        "sourceSubjects": [
+          "Socialwork"
+        ]
+      },
+      {
+        "slug": "sociology",
+        "label": "Sociology",
+        "sourceSubjects": [
+          "Sociology"
+        ]
+      },
+      {
+        "slug": "statistics",
+        "label": "Statistics",
+        "sourceSubjects": [
+          "Statistics"
+        ]
+      },
+      {
+        "slug": "syriaceastfinal",
+        "label": "Syriaceastfinal",
+        "sourceSubjects": [
+          "Syriaceastfinal"
+        ]
+      },
+      {
+        "slug": "syriacwest",
+        "label": "Syriacwest",
+        "sourceSubjects": [
+          "Syriacwest"
+        ]
+      },
+      {
+        "slug": "urdu",
+        "label": "Urdu",
+        "sourceSubjects": [
+          "Urdu"
+        ]
+      }
+    ]
+  },
+  {
+    "class": "12",
+    "subjects": [
+      {
+        "slug": "accountancy",
+        "label": "Accountancy",
+        "sourceSubjects": [
+          "Accountancy"
+        ]
+      },
+      {
+        "slug": "anthropology",
+        "label": "Anthropology",
+        "sourceSubjects": [
+          "Anthropology"
+        ]
+      },
+      {
+        "slug": "arabic",
+        "label": "Arabic",
+        "sourceSubjects": [
+          "Arabic"
+        ]
+      },
+      {
+        "slug": "arabicoptional",
+        "label": "Arabicoptional",
+        "sourceSubjects": [
+          "Arabicoptional"
+        ]
+      },
+      {
+        "slug": "biology",
+        "label": "Biology",
+        "sourceSubjects": [
+          "Biology"
+        ]
+      },
+      {
+        "slug": "biotechnology",
+        "label": "Biotechnology",
+        "sourceSubjects": [
+          "Biotechnology"
+        ]
+      },
+      {
+        "slug": "business-studies",
+        "label": "Business Studies",
+        "sourceSubjects": [
+          "Business Studies"
+        ]
+      },
+      {
+        "slug": "chemistry",
+        "label": "Chemistry",
+        "sourceSubjects": [
+          "Chemistry"
+        ]
+      },
+      {
+        "slug": "communicativeenglish",
+        "label": "Communicativeenglish",
+        "sourceSubjects": [
+          "Communicativeenglish"
+        ]
+      },
+      {
+        "slug": "computer-science",
+        "label": "Computer Science",
+        "sourceSubjects": [
+          "Computer Science"
+        ]
+      },
+      {
+        "slug": "computerapplication-commerce",
+        "label": "Computerapplication(Commerce)",
+        "sourceSubjects": [
+          "Computerapplication(Commerce)"
+        ]
+      },
+      {
+        "slug": "computerapplicaton-humanities",
+        "label": "Computerapplicaton(Humanities)",
+        "sourceSubjects": [
+          "Computerapplicaton(Humanities)"
+        ]
+      },
+      {
+        "slug": "computersciencepart1",
+        "label": "Computersciencepart1",
+        "sourceSubjects": [
+          "Computersciencepart1"
+        ]
+      },
+      {
+        "slug": "computersciencepart2",
+        "label": "Computersciencepart2",
+        "sourceSubjects": [
+          "Computersciencepart2"
+        ]
+      },
+      {
+        "slug": "creative-writing-translation",
+        "label": "Creative Writing Translation",
+        "sourceSubjects": [
+          "Creative Writing Translation"
+        ]
+      },
+      {
+        "slug": "economics",
+        "label": "Economics",
+        "sourceSubjects": [
+          "Economics"
+        ]
+      },
+      {
+        "slug": "english",
+        "label": "English",
+        "sourceSubjects": [
+          "English"
+        ]
+      },
+      {
+        "slug": "englishliterature",
+        "label": "Englishliterature",
+        "sourceSubjects": [
+          "Englishliterature"
+        ]
+      },
+      {
+        "slug": "englishpart1",
+        "label": "Englishpart1",
+        "sourceSubjects": [
+          "Englishpart1"
+        ]
+      },
+      {
+        "slug": "fine-art",
+        "label": "Fine Art",
+        "sourceSubjects": [
+          "Fine Art"
+        ]
+      },
+      {
+        "slug": "french",
+        "label": "French",
+        "sourceSubjects": [
+          "French"
+        ]
+      },
+      {
+        "slug": "gandhianstudies",
+        "label": "Gandhianstudies",
+        "sourceSubjects": [
+          "Gandhianstudies"
+        ]
+      },
+      {
+        "slug": "geography",
+        "label": "Geography",
+        "sourceSubjects": [
+          "Geography"
+        ]
+      },
+      {
+        "slug": "geology",
+        "label": "Geology",
+        "sourceSubjects": [
+          "Geology"
+        ]
+      },
+      {
+        "slug": "german",
+        "label": "German",
+        "sourceSubjects": [
+          "German"
+        ]
+      },
+      {
+        "slug": "hindi",
+        "label": "Hindi",
+        "sourceSubjects": [
+          "Hindi"
+        ]
+      },
+      {
+        "slug": "hindiiilanguage",
+        "label": "Hindiiilanguage",
+        "sourceSubjects": [
+          "Hindiiilanguage"
+        ]
+      },
+      {
+        "slug": "hindioptional",
+        "label": "Hindioptional",
+        "sourceSubjects": [
+          "Hindioptional"
+        ]
+      },
+      {
+        "slug": "history",
+        "label": "History",
+        "sourceSubjects": [
+          "History"
+        ]
+      },
+      {
+        "slug": "home-science",
+        "label": "Home Science",
+        "sourceSubjects": [
+          "Home Science"
+        ]
+      },
+      {
+        "slug": "homescience",
+        "label": "Homescience",
+        "sourceSubjects": [
+          "Homescience"
+        ]
+      },
+      {
+        "slug": "informatics-practices",
+        "label": "Informatics Practices",
+        "sourceSubjects": [
+          "Informatics Practices"
+        ]
+      },
+      {
+        "slug": "islamichistory",
+        "label": "Islamichistory",
+        "sourceSubjects": [
+          "Islamichistory"
+        ]
+      },
+      {
+        "slug": "journalism",
+        "label": "Journalism",
+        "sourceSubjects": [
+          "Journalism"
+        ]
+      },
+      {
+        "slug": "kannada",
+        "label": "Kannada",
+        "sourceSubjects": [
+          "Kannada"
+        ]
+      },
+      {
+        "slug": "kannadaiilanguage",
+        "label": "Kannadaiilanguage",
+        "sourceSubjects": [
+          "Kannadaiilanguage"
+        ]
+      },
+      {
+        "slug": "latin",
+        "label": "Latin",
+        "sourceSubjects": [
+          "Latin"
+        ]
+      },
+      {
+        "slug": "mal-med",
+        "label": "Mal Med",
+        "sourceSubjects": [
+          "Mal Med"
+        ]
+      },
+      {
+        "slug": "malayalam2",
+        "label": "Malayalam2",
+        "sourceSubjects": [
+          "Malayalam2"
+        ]
+      },
+      {
+        "slug": "malayalamoptional",
+        "label": "Malayalamoptional",
+        "sourceSubjects": [
+          "Malayalamoptional"
+        ]
+      },
+      {
+        "slug": "mathematics",
+        "label": "Mathematics",
+        "sourceSubjects": [
+          "Mathematics"
+        ]
+      },
+      {
+        "slug": "music",
+        "label": "Music",
+        "sourceSubjects": [
+          "Music"
+        ]
+      },
+      {
+        "slug": "philosaphy",
+        "label": "Philosaphy",
+        "sourceSubjects": [
+          "Philosaphy"
+        ]
+      },
+      {
+        "slug": "physics",
+        "label": "Physics",
+        "sourceSubjects": [
+          "Physics"
+        ]
+      },
+      {
+        "slug": "political-science",
+        "label": "Political Science",
+        "sourceSubjects": [
+          "Political Science"
+        ]
+      },
+      {
+        "slug": "politicalscience",
+        "label": "Politicalscience",
+        "sourceSubjects": [
+          "Politicalscience"
+        ]
+      },
+      {
+        "slug": "psychology",
+        "label": "Psychology",
+        "sourceSubjects": [
+          "Psychology"
+        ]
+      },
+      {
+        "slug": "russian",
+        "label": "Russian",
+        "sourceSubjects": [
+          "Russian"
+        ]
+      },
+      {
+        "slug": "sanskrit",
+        "label": "Sanskrit",
+        "sourceSubjects": [
+          "Sanskrit"
+        ]
+      },
+      {
+        "slug": "sanskritsahithya",
+        "label": "Sanskritsahithya",
+        "sourceSubjects": [
+          "Sanskritsahithya"
+        ]
+      },
+      {
+        "slug": "sanskritsasthra",
+        "label": "Sanskritsasthra",
+        "sourceSubjects": [
+          "Sanskritsasthra"
+        ]
+      },
+      {
+        "slug": "socialwork",
+        "label": "Socialwork",
+        "sourceSubjects": [
+          "Socialwork"
+        ]
+      },
+      {
+        "slug": "sociology",
+        "label": "Sociology",
+        "sourceSubjects": [
+          "Sociology"
+        ]
+      },
+      {
+        "slug": "statistics",
+        "label": "Statistics",
+        "sourceSubjects": [
+          "Statistics"
+        ]
+      },
+      {
+        "slug": "syriaceast",
+        "label": "Syriaceast",
+        "sourceSubjects": [
+          "Syriaceast"
+        ]
+      },
+      {
+        "slug": "tamiliilang",
+        "label": "Tamiliilang",
+        "sourceSubjects": [
+          "Tamiliilang"
+        ]
+      },
+      {
+        "slug": "tamiloptional",
+        "label": "Tamiloptional",
+        "sourceSubjects": [
+          "Tamiloptional"
+        ]
+      },
+      {
+        "slug": "urdu",
+        "label": "Urdu",
+        "sourceSubjects": [
+          "Urdu"
+        ]
+      },
+      {
+        "slug": "urduiilanguage",
+        "label": "Urduiilanguage",
+        "sourceSubjects": [
+          "Urduiilanguage"
+        ]
+      },
+      {
+        "slug": "uruduoptional",
+        "label": "Uruduoptional",
+        "sourceSubjects": [
+          "Uruduoptional"
+        ]
+      }
+    ]
+  }
+]
