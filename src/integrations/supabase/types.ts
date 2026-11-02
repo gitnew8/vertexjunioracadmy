@@ -825,6 +825,51 @@ export type Database = {
         }
         Relationships: []
       }
+      school_announcements: {
+        Row: {
+          audience: string
+          banner_color: string
+          body: string
+          created_at: string
+          ends_at: string | null
+          id: string
+          is_published: boolean
+          kind: string
+          starts_at: string | null
+          student_class: string | null
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          audience?: string
+          banner_color?: string
+          body?: string
+          created_at?: string
+          ends_at?: string | null
+          id?: string
+          is_published?: boolean
+          kind?: string
+          starts_at?: string | null
+          student_class?: string | null
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          audience?: string
+          banner_color?: string
+          body?: string
+          created_at?: string
+          ends_at?: string | null
+          id?: string
+          is_published?: boolean
+          kind?: string
+          starts_at?: string | null
+          student_class?: string | null
+          title?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       site_themes: {
         Row: {
           active: boolean
