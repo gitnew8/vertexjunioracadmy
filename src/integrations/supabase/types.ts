@@ -1116,6 +1116,39 @@ export type Database = {
         }
         Relationships: []
       }
+      system_curriculum: {
+        Row: {
+          chapter: string
+          created_at: string
+          id: string
+          is_active: boolean
+          student_class: string
+          subject: string
+          topics: string[]
+          updated_at: string
+        }
+        Insert: {
+          chapter: string
+          created_at?: string
+          id?: string
+          is_active?: boolean
+          student_class: string
+          subject: string
+          topics?: string[]
+          updated_at?: string
+        }
+        Update: {
+          chapter?: string
+          created_at?: string
+          id?: string
+          is_active?: boolean
+          student_class?: string
+          subject?: string
+          topics?: string[]
+          updated_at?: string
+        }
+        Relationships: []
+      }
       test_attempts: {
         Row: {
           answers: Json
