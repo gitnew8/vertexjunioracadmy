@@ -15,6 +15,20 @@
       "when": 1791347674731,
       "tag": "0001_archive_completed_test_results",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1793604616352,
+      "tag": "0002_school_announcements_access",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1793604719729,
+      "tag": "0003_system_curriculum",
+      "breakpoints": true
     }
   ]
 }

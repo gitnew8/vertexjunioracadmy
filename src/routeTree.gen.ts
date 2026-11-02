@@ -17,16 +17,17 @@ import { Route as StudentRouteImport } from './routes/student'
 import { Route as TeacherRouteImport } from './routes/teacher'
 import { Route as ReportCodeRouteImport } from './routes/report.$code'
 import { Route as StudentAiRouteImport } from './routes/student.ai'
+import { Route as StudentCodeStudioRouteImport } from './routes/student.code-studio'
 import { Route as StudentImagineRouteImport } from './routes/student.imagine'
 import { Route as StudentReadingRouteImport } from './routes/student.reading'
 import { Route as StudentReadingPracticeRouteImport } from './routes/student.reading-practice'
 import { Route as TeacherIndexRouteImport } from './routes/teacher.index'
+import { Route as TeacherAnnouncementsRouteImport } from './routes/teacher.announcements'
 import { Route as TeacherClassesRouteImport } from './routes/teacher.classes'
 import { Route as TeacherCurriculumRouteImport } from './routes/teacher.curriculum'
 import { Route as TeacherDashboardRouteImport } from './routes/teacher.dashboard'
 import { Route as TeacherExamSecurityRouteImport } from './routes/teacher.exam-security'
 import { Route as TeacherFeesRouteImport } from './routes/teacher.fees'
-import { Route as TeacherAnnouncementsRouteImport } from './routes/teacher.announcements'
 import { Route as TeacherLiveRouteImport } from './routes/teacher.live'
 import { Route as TeacherMaterialsRouteImport } from './routes/teacher.materials'
 import { Route as TeacherNewRouteImport } from './routes/teacher.new'
@@ -44,6 +45,7 @@ import { Route as ApiPublicAnalyzeReadingRouteImport } from './routes/api/public
 import { Route as ApiPublicDailyRoomRouteImport } from './routes/api/public/daily-room'
 import { Route as ApiPublicGenerateImageRouteImport } from './routes/api/public/generate-image'
 import { Route as ApiPublicGenerateQuestionsRouteImport } from './routes/api/public/generate-questions'
+import { Route as ApiPublicReadingOcrRouteImport } from './routes/api/public/reading-ocr'
 import { Route as ApiPublicReadingQuizRouteImport } from './routes/api/public/reading-quiz'
 import { Route as ApiPublicResultAnalysisRouteImport } from './routes/api/public/result-analysis'
 import { Route as ApiPublicSarvamSttRouteImport } from './routes/api/public/sarvam-stt'
@@ -98,6 +100,11 @@ const StudentAiRoute = StudentAiRouteImport.update({
   path: '/ai',
   getParentRoute: () => StudentRoute,
 } as any)
+const StudentCodeStudioRoute = StudentCodeStudioRouteImport.update({
+  id: '/code-studio',
+  path: '/code-studio',
+  getParentRoute: () => StudentRoute,
+} as any)
 const StudentImagineRoute = StudentImagineRouteImport.update({
   id: '/imagine',
   path: '/imagine',
@@ -116,6 +123,11 @@ const StudentReadingPracticeRoute = StudentReadingPracticeRouteImport.update({
 const TeacherIndexRoute = TeacherIndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => TeacherRoute,
+} as any)
+const TeacherAnnouncementsRoute = TeacherAnnouncementsRouteImport.update({
+  id: '/announcements',
+  path: '/announcements',
   getParentRoute: () => TeacherRoute,
 } as any)
 const TeacherClassesRoute = TeacherClassesRouteImport.update({
@@ -141,11 +153,6 @@ const TeacherExamSecurityRoute = TeacherExamSecurityRouteImport.update({
 const TeacherFeesRoute = TeacherFeesRouteImport.update({
   id: '/fees',
   path: '/fees',
-  getParentRoute: () => TeacherRoute,
-} as any)
-const TeacherAnnouncementsRoute = TeacherAnnouncementsRouteImport.update({
-  id: '/announcements',
-  path: '/announcements',
   getParentRoute: () => TeacherRoute,
 } as any)
 const TeacherLiveRoute = TeacherLiveRouteImport.update({
@@ -234,6 +241,11 @@ const ApiPublicGenerateQuestionsRoute =
     path: '/api/public/generate-questions',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiPublicReadingOcrRoute = ApiPublicReadingOcrRouteImport.update({
+  id: '/api/public/reading-ocr',
+  path: '/api/public/reading-ocr',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicReadingQuizRoute = ApiPublicReadingQuizRouteImport.update({
   id: '/api/public/reading-quiz',
   path: '/api/public/reading-quiz',
@@ -310,15 +322,16 @@ export interface FileRoutesByFullPath {
   '/teacher': typeof TeacherRouteWithChildren
   '/report/$code': typeof ReportCodeRoute
   '/student/ai': typeof StudentAiRoute
+  '/student/code-studio': typeof StudentCodeStudioRoute
   '/student/imagine': typeof StudentImagineRoute
   '/student/reading': typeof StudentReadingRoute
   '/student/reading-practice': typeof StudentReadingPracticeRoute
+  '/teacher/announcements': typeof TeacherAnnouncementsRoute
   '/teacher/classes': typeof TeacherClassesRoute
   '/teacher/curriculum': typeof TeacherCurriculumRoute
   '/teacher/dashboard': typeof TeacherDashboardRoute
   '/teacher/exam-security': typeof TeacherExamSecurityRoute
   '/teacher/fees': typeof TeacherFeesRoute
-  '/teacher/announcements': typeof TeacherAnnouncementsRoute
   '/teacher/live': typeof TeacherLiveRoute
   '/teacher/materials': typeof TeacherMaterialsRoute
   '/teacher/new': typeof TeacherNewRoute
@@ -337,6 +350,7 @@ export interface FileRoutesByFullPath {
   '/api/public/daily-room': typeof ApiPublicDailyRoomRoute
   '/api/public/generate-image': typeof ApiPublicGenerateImageRoute
   '/api/public/generate-questions': typeof ApiPublicGenerateQuestionsRoute
+  '/api/public/reading-ocr': typeof ApiPublicReadingOcrRoute
   '/api/public/reading-quiz': typeof ApiPublicReadingQuizRoute
   '/api/public/result-analysis': typeof ApiPublicResultAnalysisRoute
   '/api/public/sarvam-stt': typeof ApiPublicSarvamSttRoute
@@ -359,15 +373,16 @@ export interface FileRoutesByTo {
   '/student': typeof StudentRouteWithChildren
   '/report/$code': typeof ReportCodeRoute
   '/student/ai': typeof StudentAiRoute
+  '/student/code-studio': typeof StudentCodeStudioRoute
   '/student/imagine': typeof StudentImagineRoute
   '/student/reading': typeof StudentReadingRoute
   '/student/reading-practice': typeof StudentReadingPracticeRoute
+  '/teacher/announcements': typeof TeacherAnnouncementsRoute
   '/teacher/classes': typeof TeacherClassesRoute
   '/teacher/curriculum': typeof TeacherCurriculumRoute
   '/teacher/dashboard': typeof TeacherDashboardRoute
   '/teacher/exam-security': typeof TeacherExamSecurityRoute
   '/teacher/fees': typeof TeacherFeesRoute
-  '/teacher/announcements': typeof TeacherAnnouncementsRoute
   '/teacher/live': typeof TeacherLiveRoute
   '/teacher/materials': typeof TeacherMaterialsRoute
   '/teacher/new': typeof TeacherNewRoute
@@ -385,6 +400,7 @@ export interface FileRoutesByTo {
   '/api/public/daily-room': typeof ApiPublicDailyRoomRoute
   '/api/public/generate-image': typeof ApiPublicGenerateImageRoute
   '/api/public/generate-questions': typeof ApiPublicGenerateQuestionsRoute
+  '/api/public/reading-ocr': typeof ApiPublicReadingOcrRoute
   '/api/public/reading-quiz': typeof ApiPublicReadingQuizRoute
   '/api/public/result-analysis': typeof ApiPublicResultAnalysisRoute
   '/api/public/sarvam-stt': typeof ApiPublicSarvamSttRoute
@@ -409,15 +425,16 @@ export interface FileRoutesById {
   '/teacher': typeof TeacherRouteWithChildren
   '/report/$code': typeof ReportCodeRoute
   '/student/ai': typeof StudentAiRoute
+  '/student/code-studio': typeof StudentCodeStudioRoute
   '/student/imagine': typeof StudentImagineRoute
   '/student/reading': typeof StudentReadingRoute
   '/student/reading-practice': typeof StudentReadingPracticeRoute
+  '/teacher/announcements': typeof TeacherAnnouncementsRoute
   '/teacher/classes': typeof TeacherClassesRoute
   '/teacher/curriculum': typeof TeacherCurriculumRoute
   '/teacher/dashboard': typeof TeacherDashboardRoute
   '/teacher/exam-security': typeof TeacherExamSecurityRoute
   '/teacher/fees': typeof TeacherFeesRoute
-  '/teacher/announcements': typeof TeacherAnnouncementsRoute
   '/teacher/live': typeof TeacherLiveRoute
   '/teacher/materials': typeof TeacherMaterialsRoute
   '/teacher/new': typeof TeacherNewRoute
@@ -436,6 +453,7 @@ export interface FileRoutesById {
   '/api/public/daily-room': typeof ApiPublicDailyRoomRoute
   '/api/public/generate-image': typeof ApiPublicGenerateImageRoute
   '/api/public/generate-questions': typeof ApiPublicGenerateQuestionsRoute
+  '/api/public/reading-ocr': typeof ApiPublicReadingOcrRoute
   '/api/public/reading-quiz': typeof ApiPublicReadingQuizRoute
   '/api/public/result-analysis': typeof ApiPublicResultAnalysisRoute
   '/api/public/sarvam-stt': typeof ApiPublicSarvamSttRoute
@@ -461,15 +479,16 @@ export interface FileRouteTypes {
     | '/teacher'
     | '/report/$code'
     | '/student/ai'
+    | '/student/code-studio'
     | '/student/imagine'
     | '/student/reading'
     | '/student/reading-practice'
+    | '/teacher/announcements'
     | '/teacher/classes'
     | '/teacher/curriculum'
     | '/teacher/dashboard'
     | '/teacher/exam-security'
     | '/teacher/fees'
-    | '/teacher/announcements'
     | '/teacher/live'
     | '/teacher/materials'
     | '/teacher/new'
@@ -488,6 +507,7 @@ export interface FileRouteTypes {
     | '/api/public/daily-room'
     | '/api/public/generate-image'
     | '/api/public/generate-questions'
+    | '/api/public/reading-ocr'
     | '/api/public/reading-quiz'
     | '/api/public/result-analysis'
     | '/api/public/sarvam-stt'
@@ -504,20 +524,22 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/books'
     | '/leaderboard'
     | '/sitemap.xml'
     | '/student'
     | '/report/$code'
     | '/student/ai'
+    | '/student/code-studio'
     | '/student/imagine'
     | '/student/reading'
     | '/student/reading-practice'
+    | '/teacher/announcements'
     | '/teacher/classes'
     | '/teacher/curriculum'
     | '/teacher/dashboard'
     | '/teacher/exam-security'
     | '/teacher/fees'
-    | '/teacher/announcements'
     | '/teacher/live'
     | '/teacher/materials'
     | '/teacher/new'
@@ -535,6 +557,7 @@ export interface FileRouteTypes {
     | '/api/public/daily-room'
     | '/api/public/generate-image'
     | '/api/public/generate-questions'
+    | '/api/public/reading-ocr'
     | '/api/public/reading-quiz'
     | '/api/public/result-analysis'
     | '/api/public/sarvam-stt'
@@ -551,15 +574,18 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/'
+    | '/books'
     | '/leaderboard'
     | '/sitemap.xml'
     | '/student'
     | '/teacher'
     | '/report/$code'
     | '/student/ai'
+    | '/student/code-studio'
     | '/student/imagine'
     | '/student/reading'
     | '/student/reading-practice'
+    | '/teacher/announcements'
     | '/teacher/classes'
     | '/teacher/curriculum'
     | '/teacher/dashboard'
@@ -583,6 +609,7 @@ export interface FileRouteTypes {
     | '/api/public/daily-room'
     | '/api/public/generate-image'
     | '/api/public/generate-questions'
+    | '/api/public/reading-ocr'
     | '/api/public/reading-quiz'
     | '/api/public/result-analysis'
     | '/api/public/sarvam-stt'
@@ -613,6 +640,7 @@ export interface RootRouteChildren {
   ApiPublicDailyRoomRoute: typeof ApiPublicDailyRoomRoute
   ApiPublicGenerateImageRoute: typeof ApiPublicGenerateImageRoute
   ApiPublicGenerateQuestionsRoute: typeof ApiPublicGenerateQuestionsRoute
+  ApiPublicReadingOcrRoute: typeof ApiPublicReadingOcrRoute
   ApiPublicReadingQuizRoute: typeof ApiPublicReadingQuizRoute
   ApiPublicResultAnalysisRoute: typeof ApiPublicResultAnalysisRoute
   ApiPublicSarvamSttRoute: typeof ApiPublicSarvamSttRoute
@@ -680,6 +708,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof StudentAiRouteImport
       parentRoute: typeof StudentRoute
     }
+    '/student/code-studio': {
+      id: '/student/code-studio'
+      path: '/code-studio'
+      fullPath: '/student/code-studio'
+      preLoaderRoute: typeof StudentCodeStudioRouteImport
+      parentRoute: typeof StudentRoute
+    }
     '/student/imagine': {
       id: '/student/imagine'
       path: '/imagine'
@@ -706,6 +741,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/teacher/'
       preLoaderRoute: typeof TeacherIndexRouteImport
+      parentRoute: typeof TeacherRoute
+    }
+    '/teacher/announcements': {
+      id: '/teacher/announcements'
+      path: '/announcements'
+      fullPath: '/teacher/announcements'
+      preLoaderRoute: typeof TeacherAnnouncementsRouteImport
       parentRoute: typeof TeacherRoute
     }
     '/teacher/classes': {
@@ -741,13 +783,6 @@ declare module '@tanstack/react-router' {
       path: '/fees'
       fullPath: '/teacher/fees'
       preLoaderRoute: typeof TeacherFeesRouteImport
-      parentRoute: typeof TeacherRoute
-    }
-    '/teacher/announcements': {
-      id: '/teacher/announcements'
-      path: '/announcements'
-      fullPath: '/teacher/announcements'
-      preLoaderRoute: typeof TeacherAnnouncementsRouteImport
       parentRoute: typeof TeacherRoute
     }
     '/teacher/live': {
@@ -869,6 +904,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicGenerateQuestionsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/reading-ocr': {
+      id: '/api/public/reading-ocr'
+      path: '/api/public/reading-ocr'
+      fullPath: '/api/public/reading-ocr'
+      preLoaderRoute: typeof ApiPublicReadingOcrRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/reading-quiz': {
       id: '/api/public/reading-quiz'
       path: '/api/public/reading-quiz'
@@ -965,6 +1007,7 @@ declare module '@tanstack/react-router' {
 
 interface StudentRouteChildren {
   StudentAiRoute: typeof StudentAiRoute
+  StudentCodeStudioRoute: typeof StudentCodeStudioRoute
   StudentImagineRoute: typeof StudentImagineRoute
   StudentReadingRoute: typeof StudentReadingRoute
   StudentReadingPracticeRoute: typeof StudentReadingPracticeRoute
@@ -975,6 +1018,7 @@ interface StudentRouteChildren {
 
 const StudentRouteChildren: StudentRouteChildren = {
   StudentAiRoute: StudentAiRoute,
+  StudentCodeStudioRoute: StudentCodeStudioRoute,
   StudentImagineRoute: StudentImagineRoute,
   StudentReadingRoute: StudentReadingRoute,
   StudentReadingPracticeRoute: StudentReadingPracticeRoute,
@@ -1013,12 +1057,12 @@ const TeacherVisualRouteWithChildren = TeacherVisualRoute._addFileChildren(
 )
 
 interface TeacherRouteChildren {
+  TeacherAnnouncementsRoute: typeof TeacherAnnouncementsRoute
   TeacherClassesRoute: typeof TeacherClassesRoute
   TeacherCurriculumRoute: typeof TeacherCurriculumRoute
   TeacherDashboardRoute: typeof TeacherDashboardRoute
   TeacherExamSecurityRoute: typeof TeacherExamSecurityRoute
   TeacherFeesRoute: typeof TeacherFeesRoute
-  TeacherAnnouncementsRoute: typeof TeacherAnnouncementsRoute
   TeacherLiveRoute: typeof TeacherLiveRoute
   TeacherMaterialsRoute: typeof TeacherMaterialsRoute
   TeacherNewRoute: typeof TeacherNewRoute
@@ -1033,12 +1077,12 @@ interface TeacherRouteChildren {
 }
 
 const TeacherRouteChildren: TeacherRouteChildren = {
+  TeacherAnnouncementsRoute: TeacherAnnouncementsRoute,
   TeacherClassesRoute: TeacherClassesRoute,
   TeacherCurriculumRoute: TeacherCurriculumRoute,
   TeacherDashboardRoute: TeacherDashboardRoute,
   TeacherExamSecurityRoute: TeacherExamSecurityRoute,
   TeacherFeesRoute: TeacherFeesRoute,
-  TeacherAnnouncementsRoute: TeacherAnnouncementsRoute,
   TeacherLiveRoute: TeacherLiveRoute,
   TeacherMaterialsRoute: TeacherMaterialsRoute,
   TeacherNewRoute: TeacherNewRoute,
@@ -1070,6 +1114,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicDailyRoomRoute: ApiPublicDailyRoomRoute,
   ApiPublicGenerateImageRoute: ApiPublicGenerateImageRoute,
   ApiPublicGenerateQuestionsRoute: ApiPublicGenerateQuestionsRoute,
+  ApiPublicReadingOcrRoute: ApiPublicReadingOcrRoute,
   ApiPublicReadingQuizRoute: ApiPublicReadingQuizRoute,
   ApiPublicResultAnalysisRoute: ApiPublicResultAnalysisRoute,
   ApiPublicSarvamSttRoute: ApiPublicSarvamSttRoute,
