@@ -13,7 +13,7 @@ type Chapter = { subjectSlug: string; subjectLabel: string; bookSlug: string; bo
 function mediumFor(title: string, subject: string) {
   // NCERT catalogue book codes encode language in the second character:
   // e = English edition, h = Hindi edition (e.g. Aejm1 / Ahjm1).
-  const code = title.match(/\\b[a-z][eh][a-z]{2}\\d+\\s*$/i)?.[0]?.trim().toLowerCase();
+  const code = title.match(/\b[a-z][eh][a-z]{2}\d+\s*$/i)?.[0]?.trim().toLowerCase();
   if (code) return code[1] === "h" ? "Hindi Medium" : "English Medium";
 
   const value = `${title} ${subject}`.toLowerCase();
