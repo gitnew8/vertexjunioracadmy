@@ -1,323 +1,197 @@
 import { createFileRoute } from "@tanstack/react-router";
-import {
-  ArrowRight,
-  BookOpen,
-  ClipboardList,
-  FileQuestion,
-  GraduationCap,
-  LibraryBig,
-  NotebookPen,
-  ShieldCheck,
-} from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
+import { ArrowDownToLine, BookOpen, ExternalLink, FileText, GraduationCap, Search, X } from "lucide-react";
 import { site } from "@/content/site";
 
-const boards = [
-  {
-    id: "ncert",
-    name: "NCERT",
-    detail: "National Council of Educational Research and Training",
-    description:
-      "A central curriculum reference used by many CBSE-affiliated schools and learners across India.",
-  },
-  {
-    id: "bihar",
-    name: "Bihar Board",
-    detail: "Bihar School Examination Board (BSEB)",
-    description:
-      "A dedicated pathway for Bihar state-board classes, textbooks and learning resources.",
-  },
-  {
-    id: "rajasthan",
-    name: "Rajasthan Board",
-    detail: "Board of Secondary Education, Rajasthan (RBSE)",
-    description:
-      "A separate catalogue area for Rajasthan board learners and their class-wise curriculum.",
-  },
-  {
-    id: "up",
-    name: "UP Board",
-    detail: "Uttar Pradesh Madhyamik Shiksha Parishad (UPMSP)",
-    description:
-      "A planned class-wise directory for Uttar Pradesh board study resources.",
-  },
-  {
-    id: "mp",
-    name: "MP Board",
-    detail: "Board of Secondary Education, Madhya Pradesh (MPBSE)",
-    description:
-      "A dedicated space for Madhya Pradesh board books, notes and practice resources.",
-  },
-];
+type BookPdf = {
+  board: string;
+  class: string;
+  subject: string;
+  title: string;
+  source_page: string;
+  pdf_url: string;
+};
 
-const resourceTypes = [
-  {
-    title: "Books and chapters",
-    description:
-      "Find a textbook by board, class and subject, then navigate its verified chapter list.",
-    icon: BookOpen,
-  },
-  {
-    title: "Chapter notes",
-    description:
-      "Read concise topic explanations, definitions and revision notes when published.",
-    icon: NotebookPen,
-  },
-  {
-    title: "Questions and answers",
-    description:
-      "Practise chapter-wise questions with clear answers and explanations.",
-    icon: FileQuestion,
-  },
-  {
-    title: "Online tests",
-    description:
-      "Attempt topic and chapter practice tests with results and progress feedback.",
-    icon: ClipboardList,
-  },
-];
+const CATALOG_URL = "/data/vertex_ncert_pdf_catalog.csv";
 
-const classes = Array.from({ length: 12 }, (_, index) => index + 1);
+function parseCsv(input: string): string[][] {
+  const rows: string[][] = [];
+  let row: string[] = [];
+  let cell = "";
+  let quoted = false;
+  for (let i = 0; i < input.length; i++) {
+    const ch = input[i];
+    if (ch === '"' && quoted && input[i + 1] === '"') {
+      cell += '"'; i++;
+    } else if (ch === '"') {
+      quoted = !quoted;
+    } else if (ch === "," && !quoted) {
+      row.push(cell); cell = "";
+    } else if ((ch === "\n" || ch === "\r") && !quoted) {
+      if (ch === "\r" && input[i + 1] === "\n") i++;
+      row.push(cell); rows.push(row); row = []; cell = "";
+    } else {
+      cell += ch;
+    }
+  }
+  if (cell.length || row.length) { row.push(cell); rows.push(row); }
+  return rows;
+}
+
+function readCatalog(csv: string): BookPdf[] {
+  const rows = parseCsv(csv.replace(/^\uFEFF/, ""));
+  if (!rows.length) return [];
+  const headers = rows[0].map((x) => x.trim().toLowerCase());
+  const index = (name: string) => headers.indexOf(name);
+  return rows.slice(1).map((r) => ({
+    board: r[index("board")] || "NCERT",
+    class: r[index("class")] || "",
+    subject: r[index("subject")] || "Other",
+    title: r[index("title")] || "NCERT PDF",
+    source_page: r[index("source_page")] || "",
+    pdf_url: r[index("pdf_url")] || "",
+  })).filter((x) => /^https:\/\//i.test(x.pdf_url));
+}
 
 export const Route = createFileRoute("/books")({
   component: BooksHub,
   head: () => ({
     meta: [
-      {
-        title:
-          "NCERT & State Board Books, Notes, Questions and Online Tests | Vertex Junior Academy",
-      },
-      {
-        name: "description",
-        content:
-          "Explore the planned class-wise learning directory at Vertex Junior Academy for NCERT, Bihar, Rajasthan, UP and MP boards. Find books, chapters, notes, questions and online tests as verified resources are published.",
-      },
+      { title: "NCERT Books PDF Class 1–12: Read Online & Download | Vertex Junior Academy" },
+      { name: "description", content: "Find NCERT textbook PDFs by class and subject. Read available books online or open the original PDF for download at Vertex Junior Academy." },
       { name: "robots", content: "index, follow, max-image-preview:large" },
-      {
-        property: "og:title",
-        content: "Books & Study Resources | Vertex Junior Academy",
-      },
-      {
-        property: "og:description",
-        content:
-          "A class-wise learning directory for NCERT and five Indian school-board pathways, with books, chapter notes, questions and online tests.",
-      },
+      { property: "og:title", content: "NCERT Books PDF | Vertex Junior Academy" },
+      { property: "og:description", content: "Browse NCERT PDF links by class and subject. Read online or download from the original source." },
       { property: "og:type", content: "website" },
       { property: "og:url", content: `${site.domain}/books` },
       { property: "og:site_name", content: site.name },
-      { name: "twitter:card", content: "summary" },
     ],
     links: [{ rel: "canonical", href: `${site.domain}/books` }],
-    scripts: [
-      {
-        type: "application/ld+json",
-        children: JSON.stringify({
-          "@context": "https://schema.org",
-          "@type": "CollectionPage",
-          name: "Books and Study Resources",
-          description:
-            "A board-wise and class-wise directory for Indian school learning resources.",
-          url: `${site.domain}/books`,
-          isPartOf: { "@type": "WebSite", name: site.name, url: site.domain },
-          about: boards.map((board) => ({
-            "@type": "EducationalOrganization",
-            name: board.name,
-          })),
-          breadcrumb: {
-            "@type": "BreadcrumbList",
-            itemListElement: [
-              {
-                "@type": "ListItem",
-                position: 1,
-                name: "Home",
-                item: `${site.domain}/`,
-              },
-              {
-                "@type": "ListItem",
-                position: 2,
-                name: "Books & Study Resources",
-                item: `${site.domain}/books`,
-              },
-            ],
-          },
-        }),
-      },
-    ],
   }),
 });
 
 function BooksHub() {
+  const [books, setBooks] = useState<BookPdf[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  const [query, setQuery] = useState("");
+  const [classFilter, setClassFilter] = useState("all");
+  const [subjectFilter, setSubjectFilter] = useState("all");
+  const [selected, setSelected] = useState<BookPdf | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    fetch(CATALOG_URL)
+      .then((r) => {
+        if (!r.ok) throw new Error("Catalog file is not installed yet.");
+        return r.text();
+      })
+      .then((csv) => {
+        if (active) setBooks(readCatalog(csv));
+      })
+      .catch((e) => { if (active) setError(e.message || "Could not load the book list."); })
+      .finally(() => { if (active) setLoading(false); });
+    return () => { active = false; };
+  }, []);
+
+  const subjects = useMemo(() =>
+    [...new Set(books.filter((b) => classFilter === "all" || b.class === classFilter).map((b) => b.subject).filter(Boolean))].sort(),
+    [books, classFilter],
+  );
+
+  const filtered = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    return books.filter((b) =>
+      (classFilter === "all" || b.class === classFilter) &&
+      (subjectFilter === "all" || b.subject === subjectFilter) &&
+      (!q || `${b.title} ${b.subject} ${b.class} ${b.board}`.toLowerCase().includes(q)),
+    );
+  }, [books, query, classFilter, subjectFilter]);
+
   return (
     <main className="min-h-screen bg-background text-foreground">
       <header className="border-b border-border bg-background/90">
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-5 py-4">
-          <a href="/" className="flex items-center gap-2 font-semibold">
-            <GraduationCap className="size-6 text-primary" />
-            <span>{site.name}</span>
-          </a>
-          <a
-            href="/"
-            className="rounded-lg border border-border px-4 py-2 text-sm font-medium hover:bg-secondary"
-          >
-            Home
-          </a>
+        <div className="mx-auto flex max-w-7xl items-center justify-between px-5 py-4">
+          <a href="/" className="flex items-center gap-2 font-semibold"><GraduationCap className="size-6 text-primary" />{site.name}</a>
+          <a href="/" className="rounded-lg border border-border px-4 py-2 text-sm hover:bg-secondary">Home</a>
         </div>
       </header>
 
-      <section className="relative overflow-hidden border-b border-border">
-        <div
-          aria-hidden
-          className="pointer-events-none absolute inset-0 opacity-60"
-          style={{
-            background:
-              "radial-gradient(45% 70% at 15% 0%, color-mix(in oklab, var(--primary) 18%, transparent), transparent), radial-gradient(40% 60% at 90% 10%, color-mix(in oklab, var(--accent) 20%, transparent), transparent)",
-          }}
-        />
-        <div className="relative mx-auto max-w-6xl px-5 py-16 md:py-24">
-          <div className="max-w-3xl">
-            <div className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1.5 text-xs font-medium text-muted-foreground">
-              <ShieldCheck className="size-3.5 text-primary" />
-              Board-wise learning directory
-            </div>
-            <h1 className="mt-6 font-display text-4xl font-bold leading-tight sm:text-5xl">
-              School Books, Chapter Notes, Questions & Online Tests
-            </h1>
-            <p className="mt-5 max-w-2xl text-base leading-8 text-muted-foreground sm:text-lg">
-              Explore the Vertex Junior Academy learning directory for NCERT,
-              Bihar, Rajasthan, Uttar Pradesh and Madhya Pradesh board pathways.
-              The directory is organised for Classes 1 to 12 so learners can
-              find the right board, class and subject as verified material is
-              published.
-            </p>
-            <div className="mt-7 flex flex-wrap gap-2">
-              <span className="rounded-full bg-secondary px-3 py-1.5 text-sm">5 board pathways</span>
-              <span className="rounded-full bg-secondary px-3 py-1.5 text-sm">Classes 1–12</span>
-              <span className="rounded-full bg-secondary px-3 py-1.5 text-sm">Hindi & English learning</span>
-            </div>
+      <section className="border-b border-border bg-gradient-to-br from-primary/10 via-background to-background">
+        <div className="mx-auto max-w-7xl px-5 py-12 md:py-16">
+          <div className="flex items-center gap-2 text-sm font-semibold text-primary"><BookOpen className="size-4" /> NCERT DIGITAL LIBRARY</div>
+          <h1 className="mt-3 max-w-3xl font-display text-4xl font-bold tracking-tight sm:text-5xl">NCERT Books PDF</h1>
+          <p className="mt-4 max-w-2xl leading-7 text-muted-foreground">Choose a class and subject, find a textbook, read the PDF online where supported, or open the original PDF to download it.</p>
+          <div className="mt-6 flex flex-wrap gap-2 text-xs font-medium">
+            <span className="rounded-full border border-border bg-card px-3 py-2">Class-wise library</span>
+            <span className="rounded-full border border-border bg-card px-3 py-2">Online PDF reader</span>
+            <span className="rounded-full border border-border bg-card px-3 py-2">Direct source links</span>
           </div>
         </div>
       </section>
 
-      <section className="mx-auto max-w-6xl px-5 py-14">
-        <div className="max-w-2xl">
-          <p className="text-sm font-semibold uppercase tracking-[0.16em] text-primary">
-            Choose your board
-          </p>
-          <h2 className="mt-2 font-display text-3xl font-bold">
-            Board-wise study resources
-          </h2>
-          <p className="mt-3 leading-7 text-muted-foreground">
-            Select the curriculum you follow. Each board is kept separate so
-            textbook editions, chapter names and subject coverage can be
-            checked against the correct official source.
-          </p>
+      <section className="mx-auto max-w-7xl px-5 py-8">
+        <div className="grid gap-3 rounded-2xl border border-border bg-card p-4 md:grid-cols-[1fr_180px_220px]">
+          <label className="relative block">
+            <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+            <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search book, subject..." className="h-11 w-full rounded-xl border border-border bg-background pl-9 pr-3 text-sm outline-none focus:ring-2 focus:ring-primary/30" />
+          </label>
+          <select value={classFilter} onChange={(e) => { setClassFilter(e.target.value); setSubjectFilter("all"); }} className="h-11 rounded-xl border border-border bg-background px-3 text-sm">
+            <option value="all">All classes</option>
+            {Array.from({ length: 12 }, (_, i) => <option key={i + 1} value={String(i + 1)}>Class {i + 1}</option>)}
+            <option value="">Class not identified</option>
+          </select>
+          <select value={subjectFilter} onChange={(e) => setSubjectFilter(e.target.value)} className="h-11 rounded-xl border border-border bg-background px-3 text-sm">
+            <option value="all">All subjects</option>
+            {subjects.map((s) => <option key={s} value={s}>{s}</option>)}
+          </select>
         </div>
 
-        <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {boards.map((board) => (
-            <article
-              key={board.id}
-              className="rounded-2xl border border-border bg-card p-5 shadow-sm"
-            >
-              <div className="flex size-11 items-center justify-center rounded-xl bg-primary/10 text-primary">
-                <LibraryBig className="size-5" />
-              </div>
-              <h3 className="mt-4 text-xl font-semibold">{board.name}</h3>
-              <p className="mt-1 text-xs font-medium text-muted-foreground">
-                {board.detail}
-              </p>
-              <p className="mt-3 text-sm leading-6 text-muted-foreground">
-                {board.description}
-              </p>
-              <div className="mt-4 flex flex-wrap gap-1.5">
-                {classes.map((classNo) => (
-                  <span
-                    key={classNo}
-                    className="rounded-md border border-border px-2 py-1 text-xs text-muted-foreground"
-                  >
-                    Class {classNo}
-                  </span>
-                ))}
-              </div>
-            </article>
-          ))}
+        <div className="my-5 flex items-center justify-between gap-3">
+          <p className="text-sm text-muted-foreground">{loading ? "Loading catalog..." : `${filtered.length.toLocaleString()} PDF links found`}</p>
+          {(query || classFilter !== "all" || subjectFilter !== "all") && <button onClick={() => { setQuery(""); setClassFilter("all"); setSubjectFilter("all"); }} className="inline-flex items-center gap-1 text-sm text-primary"><X className="size-4" /> Clear filters</button>}
         </div>
-      </section>
 
-      <section className="border-y border-border bg-secondary/30">
-        <div className="mx-auto max-w-6xl px-5 py-14">
-          <h2 className="font-display text-3xl font-bold">
-            What you will find in each subject
-          </h2>
-          <p className="mt-3 max-w-2xl leading-7 text-muted-foreground">
-            The planned structure follows a simple path: board → class →
-            subject → book → chapter. Learning material will be published only
-            after its source, class and subject have been checked.
-          </p>
-          <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {resourceTypes.map((item) => {
-              const Icon = item.icon;
-              return (
-                <article
-                  key={item.title}
-                  className="rounded-2xl border border-border bg-card p-5"
-                >
-                  <Icon className="size-6 text-primary" />
-                  <h3 className="mt-4 font-semibold">{item.title}</h3>
-                  <p className="mt-2 text-sm leading-6 text-muted-foreground">
-                    {item.description}
-                  </p>
-                </article>
-              );
-            })}
-          </div>
-        </div>
-      </section>
-
-      <section className="mx-auto max-w-6xl px-5 py-14">
-        <div className="rounded-2xl border border-border bg-card p-6 md:p-8">
-          <h2 className="font-display text-2xl font-bold">
-            How to use this learning directory
-          </h2>
-          <ol className="mt-5 grid gap-4 md:grid-cols-3">
-            {[
-              ["1", "Choose the board", "Start with NCERT or your state board."],
-              ["2", "Select class and subject", "Match the class and subject printed in your textbook."],
-              ["3", "Open a published resource", "Use the book, chapter notes, practice questions or test when available."],
-            ].map(([number, title, description]) => (
-              <li key={number} className="flex gap-3">
-                <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-primary text-sm font-bold text-primary-foreground">
-                  {number}
-                </span>
-                <div>
-                  <h3 className="font-semibold">{title}</h3>
-                  <p className="mt-1 text-sm leading-6 text-muted-foreground">
-                    {description}
-                  </p>
+        {loading ? <div className="rounded-2xl border border-border p-10 text-center text-muted-foreground">Loading NCERT library…</div> :
+          error ? <div className="rounded-2xl border border-dashed border-border bg-card p-8 text-center">
+            <FileText className="mx-auto size-9 text-muted-foreground" />
+            <h2 className="mt-3 text-lg font-semibold">NCERT catalogue file is not connected yet</h2>
+            <p className="mx-auto mt-2 max-w-xl text-sm leading-6 text-muted-foreground">The Books page is ready to read the CSV catalogue. Add the supplied catalogue file at <code>public/data/vertex_ncert_pdf_catalog.csv</code> in the GitHub repository, then redeploy.</p>
+            <p className="mt-2 text-xs text-muted-foreground">No sample books are displayed.</p>
+          </div> :
+          filtered.length === 0 ? <div className="rounded-2xl border border-dashed border-border p-10 text-center text-muted-foreground">No matching books found.</div> :
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {filtered.slice(0, 120).map((book, i) => (
+              <article key={book.pdf_url + i} className="flex min-w-0 flex-col rounded-2xl border border-border bg-card p-4 transition hover:border-primary/40 hover:shadow-md">
+                <div className="flex items-start gap-3">
+                  <div className="grid size-10 shrink-0 place-items-center rounded-xl bg-primary/10 text-primary"><FileText className="size-5" /></div>
+                  <div className="min-w-0 flex-1">
+                    <h2 className="line-clamp-2 font-semibold">{book.title}</h2>
+                    <p className="mt-1 text-xs text-muted-foreground">{book.class ? `Class ${book.class}` : "Class not identified"} · {book.subject}</p>
+                  </div>
                 </div>
-              </li>
+                <div className="mt-auto flex gap-2 pt-4">
+                  <button onClick={() => setSelected(book)} className="inline-flex flex-1 items-center justify-center gap-2 rounded-lg bg-primary px-3 py-2.5 text-sm font-semibold text-primary-foreground hover:opacity-90"><BookOpen className="size-4" /> Read online</button>
+                  <a href={book.pdf_url} target="_blank" rel="noreferrer" className="inline-flex items-center justify-center gap-2 rounded-lg border border-border px-3 py-2.5 text-sm font-semibold hover:bg-secondary" title="Open / download PDF"><ArrowDownToLine className="size-4" /><span className="sr-only">Download PDF</span></a>
+                </div>
+              </article>
             ))}
-          </ol>
-          <p className="mt-6 rounded-xl bg-secondary/70 p-4 text-sm leading-6 text-muted-foreground">
-            <strong className="text-foreground">Content accuracy:</strong>{" "}
-            This directory does not claim that every textbook or chapter is
-            already available. New resources will appear here after the
-            corresponding material has been added and checked.
-          </p>
-          <a
-            href="/"
-            className="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-primary hover:underline"
-          >
-            Return to Vertex Junior Academy <ArrowRight className="size-4" />
-          </a>
-        </div>
+          </div>
+        }
+        {filtered.length > 120 && <p className="mt-5 text-center text-sm text-muted-foreground">Showing first 120 results. Refine your search to find more books.</p>}
+        <p className="mt-8 text-xs leading-5 text-muted-foreground">PDF files are served by their original source websites. Availability, download behavior and online viewing depend on those websites. Vertex Junior Academy links to the source and does not claim ownership of third-party books.</p>
       </section>
 
-      <footer className="border-t border-border">
-        <div className="mx-auto flex max-w-6xl flex-col gap-2 px-5 py-7 text-sm text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
-          <span>© {new Date().getFullYear()} {site.name}</span>
-          <span>Board-wise learning resources for Indian students</span>
+      {selected && <div className="fixed inset-0 z-50 flex flex-col bg-black/80 p-2 sm:p-5" role="dialog" aria-modal="true" aria-label={selected.title}>
+        <div className="mx-auto flex w-full max-w-6xl items-center justify-between gap-3 rounded-t-xl bg-card px-4 py-3">
+          <div className="min-w-0"><h2 className="truncate font-semibold">{selected.title}</h2><p className="text-xs text-muted-foreground">{selected.class ? `Class ${selected.class}` : "NCERT"} · {selected.subject}</p></div>
+          <div className="flex shrink-0 items-center gap-2">
+            <a href={selected.pdf_url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 rounded-lg border border-border px-3 py-2 text-xs font-semibold"><ExternalLink className="size-4" /> Open PDF</a>
+            <button onClick={() => setSelected(null)} className="rounded-lg p-2 hover:bg-secondary" aria-label="Close reader"><X className="size-5" /></button>
+          </div>
         </div>
-      </footer>
+        <iframe title={selected.title} src={selected.pdf_url} className="mx-auto min-h-0 w-full max-w-6xl flex-1 rounded-b-xl bg-white" />
+      </div>}
     </main>
   );
 }
