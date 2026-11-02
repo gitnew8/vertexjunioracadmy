@@ -834,15 +834,24 @@ function StudentReports({ session }: { session: Session }) {
   return (
     <main className="min-h-[calc(100vh-65px)] bg-muted/40 pb-28">
       <div className="mx-auto w-full max-w-3xl px-3 py-4 sm:px-5">
-        {/* App header */}
-        <header className="flex items-center gap-3">
-          <div className="grid size-11 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-primary to-amber-500 text-sm font-extrabold text-primary-foreground shadow-md">{initials}</div>
+                   {/* App header with Clickable Profile & ID Card */}
+        <Link
+          to="/student/profile"
+          className="group flex items-center gap-3 rounded-2xl border border-transparent p-1.5 transition-all hover:border-border hover:bg-card/70 active:scale-[0.98]"
+        >
+          <div className="grid size-11 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-primary to-amber-500 text-sm font-extrabold text-primary-foreground shadow-md transition-transform group-hover:scale-105">
+            {initials}
+          </div>
           <div className="min-w-0 flex-1">
             <p className="text-xs text-muted-foreground">{greet} 👋</p>
-            <h1 className="truncate text-lg font-extrabold tracking-tight">{session.name}</h1>
+            <h1 className="truncate text-lg font-extrabold tracking-tight group-hover:text-primary transition-colors">
+              {session.name}
+            </h1>
           </div>
-          <span className="rounded-full border border-border bg-card px-3 py-1 font-mono text-[11px] font-semibold">ID {session.login_number}</span>
-        </header>
+          <div className="flex items-center gap-1.5 rounded-full border border-amber-500/30 bg-amber-500/10 px-3 py-1 text-[11px] font-bold text-amber-500 shadow-sm transition-colors group-hover:bg-amber-500/20">
+            <span>🪪 ID Card</span>
+          </div>
+        </Link>
 
         {/* Tab content */}
         {tab === "home" && (
