@@ -119,7 +119,11 @@ export function CodeStudioPage() {
           } catch { /* Ignore non-JSON SSE lines. */ }
         }
       }
-      const parsed = JSON.parse(full.trim());
+            let cleanJson = full.trim();
+      const match = cleanJson.match(/\{[\s\S]*\}/);
+      if (match) cleanJson = match[0];
+      const parsed = JSON.parse(cleanJson);
+
       if (typeof parsed.html !== "string" || typeof parsed.css !== "string" || typeof parsed.js !== "string") throw new Error("AI response did not contain html, css and js fields");
       setHtml(parsed.html); setCss(parsed.css); setJs(parsed.js); setTab("html"); setPreviewKey(k => k + 1);
       toast.success("Code generated — review it before publishing");
