@@ -78,8 +78,38 @@ export const Route = createFileRoute("/books")({
       { property: "og:type", content: "website" },
       { property: "og:url", content: `${site.domain}/books` },
       { property: "og:site_name", content: site.name },
+      { name: "twitter:card", content: "summary" },
+      { name: "twitter:title", content: "NCERT Books PDF Class 1–12 | Hindi & English Medium" },
+      { name: "twitter:description", content: "Search NCERT books by class, subject and medium. Read PDFs online or open the source PDF." },
     ],
     links: [{ rel: "canonical", href: `${site.domain}/books` }],
+    scripts: [
+      {
+        type: "application/ld+json",
+        children: JSON.stringify({
+          "@context": "https://schema.org",
+          "@type": "CollectionPage",
+          name: "NCERT Books PDF Class 1–12",
+          description: "Browse NCERT textbook PDF links by class, subject and Hindi or English medium. Read online or open the original PDF.",
+          url: `${site.domain}/books`,
+          inLanguage: ["hi", "en"],
+          isPartOf: { "@type": "WebSite", name: site.name, url: `${site.domain}/` },
+          publisher: { "@type": "Organization", name: site.name, url: `${site.domain}/` },
+          about: [
+            { "@type": "Thing", name: "NCERT textbooks" },
+            { "@type": "Thing", name: "Hindi medium books" },
+            { "@type": "Thing", name: "English medium books" },
+          ],
+          breadcrumb: {
+            "@type": "BreadcrumbList",
+            itemListElement: [
+              { "@type": "ListItem", position: 1, name: "Home", item: `${site.domain}/` },
+              { "@type": "ListItem", position: 2, name: "NCERT Books", item: `${site.domain}/books` },
+            ],
+          },
+        }),
+      },
+    ],
   }),
 });
 
