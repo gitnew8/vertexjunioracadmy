@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import { ArrowDownToLine, BookOpen, ExternalLink, FileText, GraduationCap, Search, X } from "lucide-react";
 import { site } from "@/content/site";
+import subjectIndex from "@/data/ncert-subject-index.json";
 
 type BookPdf = {
   board: string;
@@ -172,6 +173,15 @@ function BooksHub() {
             <span className="rounded-full border border-border bg-card px-3 py-2">Online PDF reader</span>
             <span className="rounded-full border border-border bg-card px-3 py-2">Direct source links</span>
           </div>
+        </div>
+      </section>
+
+      <section className="mx-auto max-w-7xl px-5 pt-8">
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <div><h2 className="text-xl font-semibold">Browse NCERT Books by Class</h2><p className="mt-1 text-sm text-muted-foreground">Open a dedicated class page and explore available subjects.</p></div>
+        </div>
+        <div className="mt-4 grid grid-cols-3 gap-2 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-12">
+          {subjectIndex.map((item) => <a key={item.class} href={`/books/class/${item.class}`} className="rounded-xl border border-border bg-card px-3 py-3 text-center text-sm font-semibold transition hover:border-primary/50 hover:bg-primary/5">Class {item.class}</a>)}
         </div>
       </section>
 
