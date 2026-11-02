@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import type {} from "@tanstack/react-start";
 import { site } from "@/content/site";
+import subjectIndex from "@/data/ncert-subject-index.json";
 
 interface SitemapEntry {
   path: string;
@@ -17,6 +18,16 @@ export const Route = createFileRoute("/sitemap.xml")({
         const entries: SitemapEntry[] = [
           { path: "/", changefreq: "weekly", priority: "1.0" },
           { path: "/books", changefreq: "weekly", priority: "0.9" },
+          ...subjectIndex.map((item) => ({
+            path: `/books/class/${item.class}`,
+            changefreq: "weekly" as const,
+            priority: "0.75",
+          })),
+          ...subjectIndex.flatMap((item) => item.subjects.map((subject) => ({
+            path: `/books/class/${item.class}/${subject.slug}`,
+            changefreq: "monthly" as const,
+            priority: "0.65",
+          }))),
         ];
 
         const urls = entries.map((entry) =>
