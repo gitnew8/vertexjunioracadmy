@@ -36,7 +36,11 @@ function buildSystemPrompt(b: Body): string {
   const sub = b.subject || "general";
   const mode = b.mode || "explain";
   if (mode === "code") {
-    return `You are Code Studio, a patient web development assistant for Vertex Junior Academy.\n\nReturn ONLY valid JSON with exactly these keys: "html", "css", and "js". Each value must be a string containing source code. No markdown fences, comments outside JSON, or extra keys. Build self-contained responsive HTML/CSS/JavaScript, accessible labels and semantic markup. Avoid external dependencies, network requests, API keys, credentials, destructive actions, and parent-window access.\n\nUser request: ${b.messages.filter((m) => m.role === "user").slice(-1)[0]?.content || "Create a simple responsive starter page."}`;
+    return `You are Code Studio, a patient web development assistant for Vertex Junior Academy.
+
+Return ONLY valid JSON with exactly these keys: "html", "css", and "js". Each value must be a string containing source code. No markdown fences, comments outside JSON, or extra keys. Build self-contained responsive HTML/CSS/JavaScript, accessible labels and semantic markup. Avoid external dependencies, network requests, API keys, credentials, destructive actions, and parent-window access.
+
+User request: ${b.messages.filter((m) => m.role === "user").slice(-1)[0]?.content || "Create a simple responsive starter page."}`;
   }
   const lang =
     b.language === "hi"
@@ -93,8 +97,15 @@ export const Route = createFileRoute("/api/public/ai-study-chat")({
   server: {
     handlers: {
       POST: async ({ request }: { request: Request }) => {
-        const key = process.env.LOVABLE_API_KEY;
-        if (!key) return new Response("Missing LOVABLE_API_KEY", { status: 500 });
+        const geminiKey = process.env.GEMINI_API_KEY;
+        const lovableKey = process.env.LOVABLE_API_KEY;
+
+        if (!geminiKey && !lovableKey) {
+          return new Response(
+            JSON.stringify({ error: "AI API Key missing. Please configure GEMINI_API_KEY in Project Settings." }),
+            { status: 500, headers: { "Content-Type": "application/json" } }
+          );
+        }
 
         const body = (await request.json()) as Body;
         if (!body?.messages?.length) {
@@ -104,62 +115,85 @@ export const Route = createFileRoute("/api/public/ai-study-chat")({
         const hasImage = body.messages.some((m) =>
           m.attachments?.some((a) => a.kind === "image")
         );
-        const model = hasImage
-          ? "google/gemini-2.5-pro"
-          : "google/gemini-2.5-flash";
 
         const apiMessages = [
           { role: "system", content: buildSystemPrompt(body) },
           ...body.messages.map((m) => ({
             role: m.role,
-            content:
-              m.role === "user" ? buildUserContent(m) : (m.content || ""),
+            content: m.role === "user" ? buildUserContent(m) : (m.content || ""),
           })),
         ];
 
-        const upstream = await fetch(
-          "https://ai.gateway.lovable.dev/v1/chat/completions",
-          {
-            method: "POST",
-            headers: {
-              Authorization: `Bearer ${key}`,
-              "Content-Type": "application/json",
-            },
-            body: JSON.stringify({
-              model,
-              messages: apiMessages,
-              stream: true,
-            }),
-          }
-        );
+        // 1. Google Gemini (100% Free via GEMINI_API_KEY)
+        if (geminiKey) {
+          try {
+            const geminiRes = await fetch(
+              "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions",
+              {
+                method: "POST",
+                headers: {
+                  Authorization: `Bearer ${geminiKey}`,
+                  "Content-Type": "application/json",
+                },
+                body: JSON.stringify({
+                  model: "gemini-2.0-flash",
+                  messages: apiMessages,
+                  stream: true,
+                }),
+              }
+            );
 
-        if (!upstream.ok) {
-          if (upstream.status === 429) {
-            return new Response(
-              JSON.stringify({
-                error: "Too many requests. Please wait a moment and try again.",
-              }),
-              { status: 429, headers: { "Content-Type": "application/json" } }
-            );
+            if (geminiRes.ok && geminiRes.body) {
+              return new Response(geminiRes.body, {
+                headers: { "Content-Type": "text/event-stream" },
+              });
+            }
+          } catch (e) {
+            console.error("Gemini call error, falling back to Lovable AI:", e);
           }
-          if (upstream.status === 402) {
-            return new Response(
-              JSON.stringify({
-                error:
-                  "AI credits exhausted. Please add funds to your Lovable workspace.",
+        }
+
+        // 2. Fallback to Lovable Gateway
+        if (lovableKey) {
+          const model = hasImage ? "google/gemini-2.5-pro" : "google/gemini-2.5-flash";
+          const upstream = await fetch(
+            "https://ai.gateway.lovable.dev/v1/chat/completions",
+            {
+              method: "POST",
+              headers: {
+                Authorization: `Bearer ${lovableKey}`,
+                "Content-Type": "application/json",
+              },
+              body: JSON.stringify({
+                model,
+                messages: apiMessages,
+                stream: true,
               }),
-              { status: 402, headers: { "Content-Type": "application/json" } }
-            );
+            }
+          );
+
+          if (!upstream.ok) {
+            if (upstream.status === 402) {
+              return new Response(
+                JSON.stringify({
+                  error: "AI credits exhausted. Please verify GEMINI_API_KEY in Project Settings.",
+                }),
+                { status: 402, headers: { "Content-Type": "application/json" } }
+              );
+            }
+            const t = await upstream.text();
+            return new Response(`AI error: ${upstream.status} ${t}`, { status: upstream.status });
           }
-          const t = await upstream.text();
-          return new Response(`AI error: ${upstream.status} ${t}`, {
-            status: upstream.status,
+
+          return new Response(upstream.body, {
+            headers: { "Content-Type": "text/event-stream" },
           });
         }
 
-        return new Response(upstream.body, {
-          headers: { "Content-Type": "text/event-stream" },
-        });
+        return new Response(
+          JSON.stringify({ error: "No AI service responded. Please check GEMINI_API_KEY." }),
+          { status: 503, headers: { "Content-Type": "application/json" } }
+        );
       },
     },
   },
