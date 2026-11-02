@@ -1,0 +1,11 @@
+GRANT SELECT, INSERT, UPDATE, DELETE ON public.school_announcements TO anon, authenticated;
+GRANT ALL ON public.school_announcements TO service_role;
+ALTER TABLE public.school_announcements ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS "Public can read school announcements" ON public.school_announcements;
+CREATE POLICY "Public can read school announcements" ON public.school_announcements FOR SELECT USING (true);
+DROP POLICY IF EXISTS "Admin UI can insert school announcements" ON public.school_announcements;
+CREATE POLICY "Admin UI can insert school announcements" ON public.school_announcements FOR INSERT WITH CHECK (true);
+DROP POLICY IF EXISTS "Admin UI can update school announcements" ON public.school_announcements;
+CREATE POLICY "Admin UI can update school announcements" ON public.school_announcements FOR UPDATE USING (true) WITH CHECK (true);
+DROP POLICY IF EXISTS "Admin UI can delete school announcements" ON public.school_announcements;
+CREATE POLICY "Admin UI can delete school announcements" ON public.school_announcements FOR DELETE USING (true);
