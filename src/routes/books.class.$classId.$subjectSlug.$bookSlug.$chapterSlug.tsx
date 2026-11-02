@@ -90,7 +90,25 @@ function ChapterLanding() {
       <header className="border-b border-border"><div className="mx-auto flex max-w-5xl items-center justify-between px-5 py-4"><a href="/" className="font-semibold">{site.name}</a><a href={`/books/class/${classId}/${subjectSlug}`} className="text-sm text-primary hover:underline">All {subject.label} books</a></div></header>
       <section className="border-b border-border bg-gradient-to-br from-primary/10 via-background to-background"><div className="mx-auto max-w-5xl px-5 py-12"><p className="text-sm font-semibold uppercase tracking-wider text-primary">NCERT Digital Library · Class {classId}</p><h1 className="mt-3 text-3xl font-bold tracking-tight sm:text-4xl">NCERT Class {classId} {subject.label} – Chapter {chapterNo} PDF</h1><p className="mt-3 text-muted-foreground">{humanize(bookSlug.replace(/-[a-z]{2,}\d+$/i, ""))} · {chapter?.medium || "Hindi / English source edition"}</p><p className="mt-3 max-w-2xl leading-7 text-muted-foreground">Open the available chapter PDF from the listed source. Chapter number and source code are taken from the catalogue; the catalogue does not provide the printed chapter title.</p></div></section>
       <section className="mx-auto max-w-5xl px-5 py-10">
-        {loading ? <p className="py-8 text-muted-foreground">Loading chapter…</p> : error ? <p className="py-8 text-destructive">{error}</p> : !chapter ? <p className="py-8 text-muted-foreground">This chapter is not present in the current catalogue.</p> : <article className="rounded-2xl border border-border bg-card p-6"><p className="text-sm text-muted-foreground">Class {classId} · {subject.label} · {chapter.bookTitle}</p><h2 className="mt-2 text-2xl font-semibold">Chapter {chapter.chapterNo}</h2><p className="mt-2 text-sm text-muted-foreground">Source reference: {chapter.code}</p><a href={chapter.pdf_url} target="_blank" rel="noreferrer" className="mt-6 inline-flex items-center justify-center rounded-xl bg-primary px-5 py-3 text-sm font-semibold text-primary-foreground">Open Chapter PDF</a></article>}
+        {loading ? <p className="py-8 text-muted-foreground">Loading chapter…</p> : error ? <p className="py-8 text-destructive">{error}</p> : !chapter ? <p className="py-8 text-muted-foreground">This chapter is not present in the current catalogue.</p> : <>
+          <article className="rounded-2xl border border-border bg-card p-5 sm:p-6">
+            <p className="text-sm text-muted-foreground">Class {classId} · {subject.label} · {chapter.bookTitle} · {chapter.medium} Medium</p>
+            <h2 className="mt-2 text-2xl font-semibold">Chapter {chapter.chapterNo}</h2>
+            <p className="mt-2 text-sm text-muted-foreground">NCERT source code: {chapter.code}. The available catalogue provides chapter numbers and PDF links, but not the printed chapter titles.</p>
+            <div className="mt-5 flex flex-wrap gap-3">
+              <a href={chapter.pdf_url} target="_blank" rel="noreferrer" className="inline-flex items-center justify-center rounded-xl bg-primary px-5 py-3 text-sm font-semibold text-primary-foreground">Open PDF in new tab</a>
+              <a href={chapter.pdf_url} download className="inline-flex items-center justify-center rounded-xl border border-border px-5 py-3 text-sm font-semibold hover:bg-muted">Download PDF</a>
+            </div>
+          </article>
+          <div className="mt-6 overflow-hidden rounded-2xl border border-border bg-muted">
+            <div className="flex items-center justify-between gap-3 border-b border-border bg-card px-4 py-3">
+              <h2 className="font-semibold">Read Chapter Online</h2>
+              <a href={chapter.pdf_url} target="_blank" rel="noreferrer" className="text-sm font-medium text-primary hover:underline">Open separately</a>
+            </div>
+            <iframe title={`NCERT Class ${classId} ${chapter.bookTitle} Chapter ${chapter.chapterNo} PDF`} src={chapter.pdf_url} className="h-[75vh] min-h-[560px] w-full bg-white" loading="lazy" />
+            <p className="border-t border-border bg-card px-4 py-3 text-xs text-muted-foreground">If the PDF does not appear in this viewer, use “Open PDF in new tab” above. Some source servers block embedded viewing.</p>
+          </div>
+        </>}
         {siblings.length > 0 && <div className="mt-10"><h2 className="text-xl font-semibold">More chapters in {humanize(bookSlug.replace(/-[a-z]{2,}\d+$/i, ""))}</h2><div className="mt-4 grid gap-2 sm:grid-cols-2 md:grid-cols-3">{siblings.map((item) => <a key={item.chapterSlug} href={`/books/class/${classId}/${subjectSlug}/${bookSlug}/${item.chapterSlug}`} className={`rounded-xl border px-4 py-3 text-sm transition hover:border-primary/50 ${item.chapterSlug === chapterSlug ? "border-primary bg-primary/5 font-semibold" : "border-border bg-card"}`}>Chapter {item.chapterNo} · {item.medium}</a>)}</div></div>}
         <div className="mt-10 border-t border-border pt-6 flex flex-wrap gap-4"><a href={`/books/class/${classId}/${subjectSlug}`} className="text-sm text-primary hover:underline">← Back to {subject.label}</a><a href={`/books/class/${classId}`} className="text-sm text-primary hover:underline">All Class {classId} subjects</a><a href="/books" className="text-sm text-primary hover:underline">NCERT Books Library</a></div>
       </section>
