@@ -19,7 +19,7 @@ function detectMedium(title: string, subject: string): BookPdf["medium"] {
   if (/\b(hindi|ganit|vigyan|vasant|durva|rimjhim|sarangi|bharat|itihas|bhugol|rajneeti|arthashastra|sanchayan|sparsh|kshitij|kritika|samakaleen|antaral|aroh|vitan|antra|bhaswati|shaswati|manika|manjari)\b/.test(value)) {
     return "Hindi Medium";
   }
-  if (/\b(english|mathematics|maths|science|social science|history|geography|political science|economics|honeycomb|honeysuckle|marigold|blossom|first flight|footprints|flamingo|vistas|moments|beehive|w ज्य)\b/.test(value)) {
+  if (/\b(english|mathematics|maths|science|social science|history|geography|political science|economics|honeycomb|honeysuckle|marigold|blossom|first flight|footprints|flamingo|vistas|moments|beehive)\b/.test(value)) {
     return "English Medium";
   }
   return "Other";
