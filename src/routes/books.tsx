@@ -10,7 +10,19 @@ type BookPdf = {
   title: string;
   source_page: string;
   pdf_url: string;
+  medium: "Hindi Medium" | "English Medium" | "Other";
 };
+
+function detectMedium(title: string, subject: string): BookPdf["medium"] {
+  const value = `${title} ${subject}`.toLowerCase().replace(/[^a-z0-9\s]/g, " ");
+  if (/\b(hindi|ganit|vigyan|vasant|durva|rimjhim|sarangi|bharat|itihas|bhugol|rajneeti|arthashastra|sanchayan|sparsh|kshitij|kritika|samakaleen|antaral|aroh|vitan|antra|bhaswati|shaswati|manika|manjari)\b/.test(value)) {
+    return "Hindi Medium";
+  }
+  if (/\b(english|mathematics|maths|science|social science|history|geography|political science|economics|honeycomb|honeysuckle|marigold|blossom|first flight|footprints|flamingo|vistas|moments|beehive|w ज्य)\b/.test(value)) {
+    return "English Medium";
+  }
+  return "Other";
+}
 
 const CATALOG_URL = "/data/vertex_ncert_pdf_catalog.csv";
 
@@ -50,6 +62,7 @@ function readCatalog(csv: string): BookPdf[] {
     title: r[index("title")] || "NCERT PDF",
     source_page: r[index("source_page")] || "",
     pdf_url: r[index("pdf_url")] || "",
+    medium: detectMedium(r[index("title")] || "", r[index("subject")] || ""),
   })).filter((x) => /^https:\/\//i.test(x.pdf_url));
 }
 
@@ -77,6 +90,7 @@ function BooksHub() {
   const [query, setQuery] = useState("");
   const [classFilter, setClassFilter] = useState("all");
   const [subjectFilter, setSubjectFilter] = useState("all");
+  const [mediumFilter, setMediumFilter] = useState("all");
   const [selected, setSelected] = useState<BookPdf | null>(null);
 
   useEffect(() => {
@@ -104,9 +118,10 @@ function BooksHub() {
     return books.filter((b) =>
       (classFilter === "all" || b.class === classFilter) &&
       (subjectFilter === "all" || b.subject === subjectFilter) &&
-      (!q || `${b.title} ${b.subject} ${b.class} ${b.board}`.toLowerCase().includes(q)),
+      (mediumFilter === "all" || (mediumFilter === "both" ? true : b.medium === mediumFilter)) &&
+      (!q || `${b.title} ${b.subject} ${b.class} ${b.board} ${b.medium}`.toLowerCase().includes(q)),
     );
-  }, [books, query, classFilter, subjectFilter]);
+  }, [books, query, classFilter, subjectFilter, mediumFilter]);
 
   return (
     <main className="min-h-screen bg-background text-foreground">
@@ -131,7 +146,7 @@ function BooksHub() {
       </section>
 
       <section className="mx-auto max-w-7xl px-5 py-8">
-        <div className="grid gap-3 rounded-2xl border border-border bg-card p-4 md:grid-cols-[1fr_180px_220px]">
+        <div className="grid gap-3 rounded-2xl border border-border bg-card p-4 md:grid-cols-[minmax(220px,1fr)_150px_190px_190px]">
           <label className="relative block">
             <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
             <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search book, subject..." className="h-11 w-full rounded-xl border border-border bg-background pl-9 pr-3 text-sm outline-none focus:ring-2 focus:ring-primary/30" />
@@ -145,11 +160,17 @@ function BooksHub() {
             <option value="all">All subjects</option>
             {subjects.map((s) => <option key={s} value={s}>{s}</option>)}
           </select>
+          <select value={mediumFilter} onChange={(e) => setMediumFilter(e.target.value)} className="h-11 rounded-xl border border-border bg-background px-3 text-sm" aria-label="Select book medium">
+            <option value="all">All mediums</option>
+            <option value="Hindi Medium">Hindi Medium</option>
+            <option value="English Medium">English Medium</option>
+            <option value="both">Both mediums</option>
+          </select>
         </div>
 
         <div className="my-5 flex items-center justify-between gap-3">
           <p className="text-sm text-muted-foreground">{loading ? "Loading catalog..." : `${filtered.length.toLocaleString()} PDF links found`}</p>
-          {(query || classFilter !== "all" || subjectFilter !== "all") && <button onClick={() => { setQuery(""); setClassFilter("all"); setSubjectFilter("all"); }} className="inline-flex items-center gap-1 text-sm text-primary"><X className="size-4" /> Clear filters</button>}
+          {(query || classFilter !== "all" || subjectFilter !== "all" || mediumFilter !== "all") && <button onClick={() => { setQuery(""); setClassFilter("all"); setSubjectFilter("all"); setMediumFilter("all"); }} className="inline-flex items-center gap-1 text-sm text-primary"><X className="size-4" /> Clear filters</button>}
         </div>
 
         {loading ? <div className="rounded-2xl border border-border p-10 text-center text-muted-foreground">Loading NCERT library…</div> :
@@ -168,6 +189,7 @@ function BooksHub() {
                   <div className="min-w-0 flex-1">
                     <h2 className="line-clamp-2 font-semibold">{book.title}</h2>
                     <p className="mt-1 text-xs text-muted-foreground">{book.class ? `Class ${book.class}` : "Class not identified"} · {book.subject}</p>
+                    <span className="mt-2 inline-flex rounded-full border border-border bg-secondary/60 px-2.5 py-1 text-[11px] font-medium">{book.medium === "Other" ? "Medium not identified" : book.medium}</span>
                   </div>
                 </div>
                 <div className="mt-auto flex gap-2 pt-4">
