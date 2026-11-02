@@ -16,8 +16,7 @@ export const Route = createFileRoute("/sitemap.xml")({
         // or user-specific and must never be advertised as indexable content.
         const entries: SitemapEntry[] = [
           { path: "/", changefreq: "weekly", priority: "1.0" },
-          { path: "/books", changefreq: "weekly", priority: "0.8" },
-          { path: "/rank-list.html", changefreq: "weekly", priority: "0.5" },
+          { path: "/books", changefreq: "weekly", priority: "0.9" },
         ];
 
         const urls = entries.map((entry) =>
