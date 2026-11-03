@@ -11,6 +11,7 @@ import { toast, Toaster } from "sonner";
 import { RewardProgressCard } from "@/components/reward-progress-card";
 import { TermsModal } from "@/components/terms-modal";
 import { checkAndAwardRewards } from "@/lib/rewards";
+import { downloadTest, getDownloadedIds, getOfflinePack, getPending, syncPending } from "@/lib/offline-tests";
 
 export const Route = createFileRoute("/student")({
   component: StudentPage,
@@ -92,6 +93,22 @@ function MyTests({ session }: { session: Session }) {
   const [loading, setLoading] = useState(true);
   const [tests, setTests] = useState<StudentTest[]>([]);
   const [attemptsById, setAttemptsById] = useState<Record<string, { score: number; total: number }>>({});
+  const [downloadedIds, setDownloadedIds] = useState<string[]>([]);
+  const [pending, setPending] = useState(0);
+  const [busyId, setBusyId] = useState<string | null>(null);
+  const [stuId, setStuId] = useState<string | null>(null);
+
+  useEffect(() => {
+    setDownloadedIds(getDownloadedIds());
+    const run = async () => {
+      const n = await syncPending();
+      if (n > 0) toast.success(`✅ ${n} offline test result school server par bhej diye gaye!`);
+      setPending(getPending().length);
+    };
+    run();
+    window.addEventListener("online", run);
+    return () => window.removeEventListener("online", run);
+  }, []);
 
   useEffect(() => {
     let cancelled = false;
@@ -103,13 +120,21 @@ function MyTests({ session }: { session: Session }) {
         .eq("login_number", session.login_number)
         .maybeSingle();
       if (cancelled) return;
-      const { data: ts } = await supabase
+      if (stu) setStuId(stu.id);
+      const { data: ts, error: tsErr } = await supabase
         .from("tests")
         .select("id, title, subject, chapter, time_limit_min, total_marks, is_free, price, discount_price")
         .eq("student_class", session.student_class)
         .eq("status", "published")
         .order("created_at", { ascending: false });
       if (cancelled) return;
+      if (tsErr || !ts) {
+        // Offline: show downloaded tests from this device
+        const packs = getDownloadedIds().map(getOfflinePack).filter(Boolean) as { test: StudentTest }[];
+        setTests(packs.map((p) => p.test));
+        setLoading(false);
+        return;
+      }
       setTests((ts || []) as StudentTest[]);
       if (stu && ts?.length) {
         const { data: at } = await supabase
@@ -126,9 +151,33 @@ function MyTests({ session }: { session: Session }) {
     return () => { cancelled = true; };
   }, [session.login_number, session.student_class]);
 
+  async function saveOffline(id: string) {
+    if (!stuId) return;
+    setBusyId(id);
+    try {
+      setDownloadedIds(await downloadTest(id, stuId));
+      toast.success("Test saved! Ab bina internet bhi de sakte ho.");
+    } catch (e: any) {
+      toast.error("Save failed: " + (e?.message || "internet check karein"));
+    } finally {
+      setBusyId(null);
+    }
+  }
+
+  const offlineOnly = Object.keys(attemptsById).length === 0 && tests.length === 0;
+  void offlineOnly;
+
   return (
     <section id="my-tests" className="scroll-mt-24 mt-8 rounded-2xl border border-border bg-card p-5 shadow-[var(--shadow-soft)]">
       <h2 className="font-display text-lg font-semibold">My Tests</h2>
+      <p className="mt-1 text-xs text-muted-foreground">
+        📥 "Save Offline" dabao — test phone me save ho jayega, ghar par bina internet hal karo. Internet aate hi result apne aap school pahunch jayega.
+      </p>
+      {pending > 0 && (
+        <div className="mt-3 rounded-xl border border-border bg-muted px-3 py-2 text-xs">
+          ⏳ {pending} offline result internet ka intezaar kar rahe hain — internet aate hi apne aap bhej diye jayenge.
+        </div>
+      )}
       {loading ? (
         <div className="mt-4 text-sm text-muted-foreground">Loading…</div>
       ) : tests.length === 0 ? (
@@ -171,13 +220,27 @@ function MyTests({ session }: { session: Session }) {
                     </Link>
                   </div>
                 ) : (
-                  <Link
-                    to="/student/test/$id"
-                    params={{ id: t.id }}
-                    className="shrink-0 inline-flex items-center gap-1.5 rounded-lg bg-primary text-primary-foreground px-3 py-1.5 text-sm font-medium hover:opacity-90"
-                  >
-                    Start
-                  </Link>
+                  <div className="flex shrink-0 items-center gap-1.5">
+                    {downloadedIds.includes(t.id) ? (
+                      <span className="rounded-md bg-primary/10 px-2 py-1 text-[11px] font-semibold text-primary">📥 Offline Ready</span>
+                    ) : (
+                      <button
+                        type="button"
+                        disabled={!stuId || busyId === t.id}
+                        onClick={() => saveOffline(t.id)}
+                        className="inline-flex items-center gap-1 rounded-lg border border-border px-2.5 py-1.5 text-xs font-medium hover:bg-muted disabled:opacity-50"
+                      >
+                        <Download className="size-3.5" /> {busyId === t.id ? "Saving…" : "Save Offline"}
+                      </button>
+                    )}
+                    <Link
+                      to="/student/test/$id"
+                      params={{ id: t.id }}
+                      className="inline-flex items-center gap-1.5 rounded-lg bg-primary text-primary-foreground px-3 py-1.5 text-sm font-medium hover:opacity-90"
+                    >
+                      Start
+                    </Link>
+                  </div>
                 )}
               </li>
             );
