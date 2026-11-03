@@ -814,6 +814,33 @@ function StudentReports({ session }: { session: Session }) {
     };
   }, [session.name, session.login_number]);
 
+  // Record this visit for the teacher's "Live Now" page, then keep it fresh every 60s
+  useEffect(() => {
+    const KEY = "vja_visit_" + session.login_number;
+    let visitId: string | null = sessionStorage.getItem(KEY);
+    if (visitId === "pending") visitId = null;
+    if (!sessionStorage.getItem(KEY)) {
+      sessionStorage.setItem(KEY, "pending");
+      supabase.from("student_visits").insert({
+        login_number: session.login_number,
+        student_name: session.name,
+        student_class: session.student_class,
+        roll_number: session.roll_number,
+        page: "dashboard",
+      }).select("id").maybeSingle().then(({ data }) => {
+        if (data?.id) sessionStorage.setItem(KEY, data.id);
+        else sessionStorage.removeItem(KEY);
+      });
+    }
+    const beat = setInterval(() => {
+      visitId = sessionStorage.getItem(KEY);
+      if (visitId && visitId !== "pending" && document.visibilityState === "visible") {
+        supabase.from("student_visits").update({ last_seen_at: new Date().toISOString() }).eq("id", visitId).then(() => {});
+      }
+    }, 60000);
+    return () => clearInterval(beat);
+  }, [session.login_number]);
+
   const hour = new Date().getHours();
   const greet = hour < 12 ? "Good morning" : hour < 17 ? "Good afternoon" : "Good evening";
   const tabs = [

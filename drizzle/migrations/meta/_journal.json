@@ -29,6 +29,13 @@
       "when": 1793604719729,
       "tag": "0003_system_curriculum",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1793692990404,
+      "tag": "0004_student_visits",
+      "breakpoints": true
     }
   ]
 }

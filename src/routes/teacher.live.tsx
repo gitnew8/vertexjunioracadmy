@@ -1,156 +1,151 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { createFileRoute } from "@tanstack/react-router";
+import { useEffect, useMemo, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
-import { Activity, Clock, User, FileText } from "lucide-react";
-import { formatDistanceToNow } from "date-fns";
+import { Activity, Users, Calendar, Clock } from "lucide-react";
 
 export const Route = createFileRoute("/teacher/live")({
   component: LivePage,
+  head: () => ({ meta: [{ title: "Live Now — Student Visitors" }] }),
 });
 
-type LiveAttempt = {
+type Visit = {
   id: string;
-  student_id: string;
-  test_id: string;
-  started_at: string;
-  time_taken_sec: number;
-  test: { title: string; subject: string; student_class: string } | null;
+  student_name: string;
+  student_class: string | null;
+  roll_number: string | null;
+  login_number: string | null;
+  visited_at: string;
+  last_seen_at: string;
 };
 
+const ONLINE_MS = 2.5 * 60 * 1000;
+
 function LivePage() {
-  const [live, setLive] = useState<LiveAttempt[]>([]);
+  const [visits, setVisits] = useState<Visit[]>([]);
+  const [day, setDay] = useState(() => new Date().toISOString().slice(0, 10));
   const [now, setNow] = useState(Date.now());
 
-  async function fetchLive() {
-    const fifteenMinAgo = new Date(Date.now() - 15 * 60 * 1000).toISOString();
-    const { data, error } = await supabase
-      .from("test_attempts")
-      .select("id, student_id, test_id, started_at, time_taken_sec, tests(title, subject, student_class)")
-      .is("submitted_at", null)
-      .gte("started_at", fifteenMinAgo)
-      .order("started_at", { ascending: false });
-
-    if (error) {
-      console.error(error);
-      return;
-    }
-
-    const normalized = (data || []).map((row: any) => ({
-      id: row.id,
-      student_id: row.student_id,
-      test_id: row.test_id,
-      started_at: row.started_at,
-      time_taken_sec: row.time_taken_sec,
-      test: row.tests,
-    }));
-    setLive(normalized);
+  async function load() {
+    const start = new Date(day + "T00:00:00");
+    const end = new Date(start.getTime() + 86400000);
+    const { data } = await supabase
+      .from("student_visits")
+      .select("id,student_name,student_class,roll_number,login_number,visited_at,last_seen_at")
+      .gte("visited_at", start.toISOString())
+      .lt("visited_at", end.toISOString())
+      .order("visited_at", { ascending: false })
+      .limit(500);
+    setVisits((data as Visit[]) || []);
+    setNow(Date.now());
   }
 
   useEffect(() => {
-    fetchLive();
-    const interval = setInterval(() => {
-      fetchLive();
-      setNow(Date.now());
-    }, 10000);
+    load();
+    const t = setInterval(load, 15000);
+    return () => clearInterval(t);
+  }, [day]);
 
-    const channel = supabase
-      .channel("live-students")
-      .on(
-        "postgres_changes",
-        { event: "*", schema: "public", table: "test_attempts" },
-        () => fetchLive()
-      )
-      .subscribe();
+  const online = useMemo(
+    () => {
+      const seen = new Set<string>();
+      return visits.filter((v) => {
+        const k = v.login_number || v.student_name;
+        if (seen.has(k) || now - new Date(v.last_seen_at).getTime() >= ONLINE_MS) return false;
+        seen.add(k);
+        return true;
+      });
+    },
+    [visits, now],
+  );
+  const uniqueCount = new Set(visits.map((v) => v.login_number || v.student_name)).size;
 
-    return () => {
-      clearInterval(interval);
-      supabase.removeChannel(channel);
-    };
-  }, []);
+  const fmtTime = (s: string) => new Date(s).toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" });
+  const fmtDate = (s: string) => new Date(s).toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" });
 
   return (
-    <div className="p-4 md:p-6 space-y-6 max-w-7xl mx-auto">
-      <div className="flex items-center justify-between">
+    <div className="p-4 md:p-6 space-y-6 max-w-6xl mx-auto">
+      <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="font-display text-2xl md:text-3xl font-semibold flex items-center gap-2">
-            <Activity className="size-6 text-emerald-500" /> Live Now
+            <Activity className="size-6 text-primary" /> Live Now
           </h1>
-          <p className="text-sm text-muted-foreground">
-            Students currently taking tests (refreshes every 10s)
-          </p>
+          <p className="text-sm text-muted-foreground">Student portal visitors — name, roll, date & time</p>
         </div>
-        <div className="flex items-center gap-2 rounded-lg border border-border bg-card px-4 py-2">
-          <span className="relative flex h-3 w-3">
-            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-            <span className="relative inline-flex rounded-full h-3 w-3 bg-emerald-500"></span>
-          </span>
-          <span className="text-sm font-medium">{live.length} online</span>
-        </div>
+        <label className="flex items-center gap-2 text-sm">
+          <Calendar className="size-4 text-muted-foreground" />
+          <input type="date" value={day} onChange={(e) => setDay(e.target.value)} className="rounded-lg border border-border bg-background px-3 py-1.5" />
+        </label>
       </div>
 
-      {live.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-border bg-card p-12 text-center">
-          <Activity className="size-10 mx-auto text-muted-foreground" />
-          <p className="font-display text-xl mt-4">No one is online right now</p>
-          <p className="text-sm text-muted-foreground mt-1">
-            Students appear here when they start a test.
-          </p>
-        </div>
-      ) : (
-        <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-3">
-          {live.map((attempt) => (
-            <div
-              key={attempt.id}
-              className="rounded-2xl border border-border bg-card p-4 space-y-3"
-            >
-              <div className="flex items-start justify-between">
-                <div className="flex items-center gap-3">
-                  <div className="size-9 rounded-full bg-primary/10 text-primary grid place-items-center">
-                    <User className="size-4" />
-                  </div>
-                  <div>
-                    <div className="text-sm font-medium">Student</div>
-                    <div className="text-[11px] text-muted-foreground font-mono truncate max-w-[140px]">
-                      {attempt.student_id.slice(0, 8)}…
-                    </div>
-                  </div>
-                </div>
-                <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 px-2 py-0.5 text-[11px] font-medium">
-                  <span className="relative flex h-1.5 w-1.5">
-                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-                    <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-emerald-500"></span>
-                  </span>
-                  Live
-                </span>
-              </div>
+      <div className="grid grid-cols-3 gap-3">
+        <Stat label="Online now" value={online.length} />
+        <Stat label="Students visited" value={uniqueCount} />
+        <Stat label="Total visits" value={visits.length} />
+      </div>
 
-              <div className="flex items-center gap-2 text-sm">
-                <FileText className="size-4 text-muted-foreground" />
-                <span className="truncate">
-                  {attempt.test?.title || "Unknown test"}
-                </span>
-              </div>
-
-              <div className="flex items-center justify-between text-xs text-muted-foreground">
-                <span>{attempt.test?.subject || ""} · {attempt.test?.student_class || ""}</span>
-                <span className="flex items-center gap-1">
-                  <Clock className="size-3" />
-                  {formatDistanceToNow(new Date(attempt.started_at), { addSuffix: true })}
-                </span>
-              </div>
-
-              <Link
-                to="/teacher/tests/$id"
-                params={{ id: attempt.test_id }}
-                search={{ tab: "results" }}
-                className="block w-full text-center rounded-lg bg-secondary hover:bg-secondary/80 text-secondary-foreground px-3 py-2 text-xs font-medium transition-colors"
-              >
-                View test results
-              </Link>
-            </div>
-          ))}
-        </div>
+      {online.length > 0 && (
+        <section className="rounded-2xl border border-border bg-card p-4">
+          <h2 className="font-semibold mb-3 flex items-center gap-2"><Users className="size-4" /> Online right now</h2>
+          <div className="flex flex-wrap gap-2">
+            {online.map((v) => (
+              <span key={v.id} className="inline-flex items-center gap-1.5 rounded-full bg-primary/10 text-primary px-3 py-1 text-xs font-medium">
+                <span className="size-1.5 rounded-full bg-primary animate-pulse" />
+                {v.student_name} · Roll {v.roll_number || "-"}
+              </span>
+            ))}
+          </div>
+        </section>
       )}
+
+      <section className="rounded-2xl border border-border bg-card overflow-hidden">
+        <div className="overflow-x-auto">
+          <table className="w-full text-sm">
+            <thead className="bg-muted/50 text-left text-xs uppercase text-muted-foreground">
+              <tr>
+                <th className="px-4 py-3">Name</th>
+                <th className="px-4 py-3">Class</th>
+                <th className="px-4 py-3">Roll</th>
+                <th className="px-4 py-3">Date</th>
+                <th className="px-4 py-3">Time</th>
+                <th className="px-4 py-3">Last seen</th>
+                <th className="px-4 py-3">Status</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-border">
+              {visits.length === 0 && (
+                <tr><td colSpan={7} className="px-4 py-10 text-center text-muted-foreground">No visits on this day</td></tr>
+              )}
+              {visits.map((v) => {
+                const isOn = now - new Date(v.last_seen_at).getTime() < ONLINE_MS;
+                return (
+                  <tr key={v.id}>
+                    <td className="px-4 py-3 font-medium">{v.student_name}</td>
+                    <td className="px-4 py-3">{v.student_class || "-"}</td>
+                    <td className="px-4 py-3">{v.roll_number || "-"}</td>
+                    <td className="px-4 py-3">{fmtDate(v.visited_at)}</td>
+                    <td className="px-4 py-3"><span className="inline-flex items-center gap-1"><Clock className="size-3" />{fmtTime(v.visited_at)}</span></td>
+                    <td className="px-4 py-3">{fmtTime(v.last_seen_at)}</td>
+                    <td className="px-4 py-3">
+                      {isOn
+                        ? <span className="rounded-full bg-primary/10 text-primary px-2 py-0.5 text-xs font-semibold">● Online</span>
+                        : <span className="text-xs text-muted-foreground">Offline</span>}
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  );
+}
+
+function Stat({ label, value }: { label: string; value: number }) {
+  return (
+    <div className="rounded-2xl border border-border bg-card p-4">
+      <p className="text-xs text-muted-foreground">{label}</p>
+      <p className="mt-1 text-2xl font-bold">{value}</p>
     </div>
   );
 }
