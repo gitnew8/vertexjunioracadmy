@@ -187,12 +187,11 @@ function LiveBadge() {
   const { data: count = 0 } = useQuery({
     queryKey: ["live-count"],
     queryFn: async () => {
-      const fifteenMinAgo = new Date(Date.now() - 15 * 60 * 1000).toISOString();
+      const fifteenMinAgo = new Date(Date.now() - 150 * 1000).toISOString();
       const { count, error } = await supabase
-        .from("test_attempts")
+        .from("student_visits")
         .select("*", { count: "exact", head: true })
-        .is("submitted_at", null)
-        .gte("started_at", fifteenMinAgo);
+        .gte("last_seen_at", fifteenMinAgo);
       if (error) throw error;
       return count || 0;
     },
