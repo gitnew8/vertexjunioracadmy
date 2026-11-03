@@ -46,7 +46,15 @@ function LivePage() {
   }, [day]);
 
   const online = useMemo(
-    () => visits.filter((v) => now - new Date(v.last_seen_at).getTime() < ONLINE_MS),
+    () => {
+      const seen = new Set<string>();
+      return visits.filter((v) => {
+        const k = v.login_number || v.student_name;
+        if (seen.has(k) || now - new Date(v.last_seen_at).getTime() >= ONLINE_MS) return false;
+        seen.add(k);
+        return true;
+      });
+    },
     [visits, now],
   );
   const uniqueCount = new Set(visits.map((v) => v.login_number || v.student_name)).size;

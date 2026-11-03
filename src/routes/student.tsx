@@ -816,24 +816,29 @@ function StudentReports({ session }: { session: Session }) {
 
   // Record this visit for the teacher's "Live Now" page, then keep it fresh every 60s
   useEffect(() => {
-    let visitId: string | null = null;
-    let stopped = false;
-    (async () => {
-      const { data } = await supabase.from("student_visits").insert({
+    const KEY = "vja_visit_" + session.login_number;
+    let visitId: string | null = sessionStorage.getItem(KEY);
+    if (visitId === "pending") visitId = null;
+    if (!sessionStorage.getItem(KEY)) {
+      sessionStorage.setItem(KEY, "pending");
+      supabase.from("student_visits").insert({
         login_number: session.login_number,
         student_name: session.name,
         student_class: session.student_class,
         roll_number: session.roll_number,
         page: "dashboard",
-      }).select("id").maybeSingle();
-      if (!stopped) visitId = data?.id ?? null;
-    })();
+      }).select("id").maybeSingle().then(({ data }) => {
+        if (data?.id) sessionStorage.setItem(KEY, data.id);
+        else sessionStorage.removeItem(KEY);
+      });
+    }
     const beat = setInterval(() => {
-      if (visitId && document.visibilityState === "visible") {
+      visitId = sessionStorage.getItem(KEY);
+      if (visitId && visitId !== "pending" && document.visibilityState === "visible") {
         supabase.from("student_visits").update({ last_seen_at: new Date().toISOString() }).eq("id", visitId).then(() => {});
       }
     }, 60000);
-    return () => { stopped = true; clearInterval(beat); };
+    return () => clearInterval(beat);
   }, [session.login_number]);
 
   const hour = new Date().getHours();
