@@ -91,7 +91,7 @@ function StudentProfilePage() {
       supabase
         .from("student_test_results")
         .select("id", { count: "exact", head: true })
-        .eq("student_login_number", s.login_number)
+        .eq("roll_number", s.roll_number).eq("student_class", s.student_class)
         .then(({ count }) => {
           setStats((prev) => ({ ...prev, totalTests: count || 0 }));
         });
@@ -134,6 +134,7 @@ function StudentProfilePage() {
   }
 
   function handleShare() {
+    if (!session) return;
     const text = `🎓 Vertex Junior Academy - Digital ID Card\nStudent: ${session.name}\nClass: ${session.student_class}\nRoll No: ${session.roll_number}\nStudent ID: ${session.login_number}`;
     if (navigator.share) {
       navigator.share({ title: "Student ID Card", text, url: window.location.href }).catch(() => {});
