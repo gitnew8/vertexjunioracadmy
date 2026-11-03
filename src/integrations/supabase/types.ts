@@ -1029,6 +1029,42 @@ export type Database = {
         }
         Relationships: []
       }
+      student_visits: {
+        Row: {
+          id: string
+          last_seen_at: string
+          login_number: string | null
+          page: string | null
+          roll_number: string | null
+          student_class: string | null
+          student_id: string | null
+          student_name: string
+          visited_at: string
+        }
+        Insert: {
+          id?: string
+          last_seen_at?: string
+          login_number?: string | null
+          page?: string | null
+          roll_number?: string | null
+          student_class?: string | null
+          student_id?: string | null
+          student_name: string
+          visited_at?: string
+        }
+        Update: {
+          id?: string
+          last_seen_at?: string
+          login_number?: string | null
+          page?: string | null
+          roll_number?: string | null
+          student_class?: string | null
+          student_id?: string | null
+          student_name?: string
+          visited_at?: string
+        }
+        Relationships: []
+      }
       students: {
         Row: {
           can_manage_curriculum: boolean
