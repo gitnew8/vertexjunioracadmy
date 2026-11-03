@@ -820,7 +820,6 @@ function StudentReports({ session }: { session: Session }) {
     let stopped = false;
     (async () => {
       const { data } = await supabase.from("student_visits").insert({
-        student_id: studentId,
         login_number: session.login_number,
         student_name: session.name,
         student_class: session.student_class,
@@ -835,7 +834,7 @@ function StudentReports({ session }: { session: Session }) {
       }
     }, 60000);
     return () => { stopped = true; clearInterval(beat); };
-  }, [session.login_number, studentId]);
+  }, [session.login_number]);
 
   const hour = new Date().getHours();
   const greet = hour < 12 ? "Good morning" : hour < 17 ? "Good afternoon" : "Good evening";

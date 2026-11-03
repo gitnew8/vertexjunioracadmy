@@ -11,9 +11,6 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as BooksRouteImport } from './routes/books'
-import { Route as BooksClassClassIdRouteImport } from './routes/books.class.$classId'
-import { Route as BooksClassClassIdSubjectSlugRouteImport } from './routes/books.class.$classId.$subjectSlug'
-import { Route as BooksClassClassIdSubjectSlugBookSlugChapterSlugRouteImport } from './routes/books.class.$classId.$subjectSlug.$bookSlug.$chapterSlug'
 import { Route as LeaderboardRouteImport } from './routes/leaderboard'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as StudentRouteImport } from './routes/student'
@@ -22,6 +19,7 @@ import { Route as ReportCodeRouteImport } from './routes/report.$code'
 import { Route as StudentAiRouteImport } from './routes/student.ai'
 import { Route as StudentCodeStudioRouteImport } from './routes/student.code-studio'
 import { Route as StudentImagineRouteImport } from './routes/student.imagine'
+import { Route as StudentProfileRouteImport } from './routes/student.profile'
 import { Route as StudentReadingRouteImport } from './routes/student.reading'
 import { Route as StudentReadingPracticeRouteImport } from './routes/student.reading-practice'
 import { Route as TeacherIndexRouteImport } from './routes/teacher.index'
@@ -56,12 +54,15 @@ import { Route as ApiPublicSarvamTtsRouteImport } from './routes/api/public/sarv
 import { Route as ApiPublicVoiceCommandRouteImport } from './routes/api/public/voice-command'
 import { Route as ApiPublicWatermarkMaterialRouteImport } from './routes/api/public/watermark-material'
 import { Route as ApiPublicWordMeaningRouteImport } from './routes/api/public/word-meaning'
+import { Route as BooksClassClassIdRouteImport } from './routes/books.class.$classId'
 import { Route as StudentClassCodeRouteImport } from './routes/student.class.$code'
 import { Route as StudentTestIdRouteImport } from './routes/student.test.$id'
 import { Route as StudentVisualIdRouteImport } from './routes/student.visual.$id'
 import { Route as TeacherTestsIdRouteImport } from './routes/teacher.tests.$id'
 import { Route as TeacherVisualIndexRouteImport } from './routes/teacher.visual.index'
 import { Route as TeacherVisualIdRouteImport } from './routes/teacher.visual.$id'
+import { Route as BooksClassClassIdSubjectSlugRouteImport } from './routes/books.class.$classId.$subjectSlug'
+import { Route as BooksClassClassIdSubjectSlugBookSlugChapterSlugRouteImport } from './routes/books.class.$classId.$subjectSlug.$bookSlug.$chapterSlug'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -71,21 +72,6 @@ const IndexRoute = IndexRouteImport.update({
 const BooksRoute = BooksRouteImport.update({
   id: '/books',
   path: '/books',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const BooksClassClassIdRoute = BooksClassClassIdRouteImport.update({
-  id: '/books/class/$classId',
-  path: '/books/class/$classId',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const BooksClassClassIdSubjectSlugRoute = BooksClassClassIdSubjectSlugRouteImport.update({
-  id: '/books/class/$classId/$subjectSlug',
-  path: '/books/class/$classId/$subjectSlug',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const BooksClassClassIdSubjectSlugBookSlugChapterSlugRoute = BooksClassClassIdSubjectSlugBookSlugChapterSlugRouteImport.update({
-  id: '/books/class/$classId/$subjectSlug/$bookSlug/$chapterSlug',
-  path: '/books/class/$classId/$subjectSlug/$bookSlug/$chapterSlug',
   getParentRoute: () => rootRouteImport,
 } as any)
 const LeaderboardRoute = LeaderboardRouteImport.update({
@@ -126,6 +112,11 @@ const StudentCodeStudioRoute = StudentCodeStudioRouteImport.update({
 const StudentImagineRoute = StudentImagineRouteImport.update({
   id: '/imagine',
   path: '/imagine',
+  getParentRoute: () => StudentRoute,
+} as any)
+const StudentProfileRoute = StudentProfileRouteImport.update({
+  id: '/profile',
+  path: '/profile',
   getParentRoute: () => StudentRoute,
 } as any)
 const StudentReadingRoute = StudentReadingRouteImport.update({
@@ -300,6 +291,11 @@ const ApiPublicWordMeaningRoute = ApiPublicWordMeaningRouteImport.update({
   path: '/api/public/word-meaning',
   getParentRoute: () => rootRouteImport,
 } as any)
+const BooksClassClassIdRoute = BooksClassClassIdRouteImport.update({
+  id: '/class/$classId',
+  path: '/class/$classId',
+  getParentRoute: () => BooksRoute,
+} as any)
 const StudentClassCodeRoute = StudentClassCodeRouteImport.update({
   id: '/class/$code',
   path: '/class/$code',
@@ -330,13 +326,22 @@ const TeacherVisualIdRoute = TeacherVisualIdRouteImport.update({
   path: '/$id',
   getParentRoute: () => TeacherVisualRoute,
 } as any)
+const BooksClassClassIdSubjectSlugRoute =
+  BooksClassClassIdSubjectSlugRouteImport.update({
+    id: '/$subjectSlug',
+    path: '/$subjectSlug',
+    getParentRoute: () => BooksClassClassIdRoute,
+  } as any)
+const BooksClassClassIdSubjectSlugBookSlugChapterSlugRoute =
+  BooksClassClassIdSubjectSlugBookSlugChapterSlugRouteImport.update({
+    id: '/$bookSlug/$chapterSlug',
+    path: '/$bookSlug/$chapterSlug',
+    getParentRoute: () => BooksClassClassIdSubjectSlugRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
-  '/books': typeof BooksRoute
-  '/books/class/$classId': typeof BooksClassClassIdRoute
-  '/books/class/$classId/$subjectSlug': typeof BooksClassClassIdSubjectSlugRoute
-  '/books/class/$classId/$subjectSlug/$bookSlug/$chapterSlug': typeof BooksClassClassIdSubjectSlugBookSlugChapterSlugRoute
+  '/books': typeof BooksRouteWithChildren
   '/leaderboard': typeof LeaderboardRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/student': typeof StudentRouteWithChildren
@@ -345,6 +350,7 @@ export interface FileRoutesByFullPath {
   '/student/ai': typeof StudentAiRoute
   '/student/code-studio': typeof StudentCodeStudioRoute
   '/student/imagine': typeof StudentImagineRoute
+  '/student/profile': typeof StudentProfileRoute
   '/student/reading': typeof StudentReadingRoute
   '/student/reading-practice': typeof StudentReadingPracticeRoute
   '/teacher/announcements': typeof TeacherAnnouncementsRoute
@@ -379,18 +385,19 @@ export interface FileRoutesByFullPath {
   '/api/public/voice-command': typeof ApiPublicVoiceCommandRoute
   '/api/public/watermark-material': typeof ApiPublicWatermarkMaterialRoute
   '/api/public/word-meaning': typeof ApiPublicWordMeaningRoute
+  '/books/class/$classId': typeof BooksClassClassIdRouteWithChildren
   '/student/class/$code': typeof StudentClassCodeRoute
   '/student/test/$id': typeof StudentTestIdRoute
   '/student/visual/$id': typeof StudentVisualIdRoute
   '/teacher/tests/$id': typeof TeacherTestsIdRoute
   '/teacher/visual/$id': typeof TeacherVisualIdRoute
   '/teacher/visual/': typeof TeacherVisualIndexRoute
+  '/books/class/$classId/$subjectSlug': typeof BooksClassClassIdSubjectSlugRouteWithChildren
+  '/books/class/$classId/$subjectSlug/$bookSlug/$chapterSlug': typeof BooksClassClassIdSubjectSlugBookSlugChapterSlugRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
-  '/books': typeof BooksRoute
-  '/books/class/$classId': typeof BooksClassClassIdRoute
-  '/books/class/$classId/$subjectSlug': typeof BooksClassClassIdSubjectSlugRoute
+  '/books': typeof BooksRouteWithChildren
   '/leaderboard': typeof LeaderboardRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/student': typeof StudentRouteWithChildren
@@ -398,6 +405,7 @@ export interface FileRoutesByTo {
   '/student/ai': typeof StudentAiRoute
   '/student/code-studio': typeof StudentCodeStudioRoute
   '/student/imagine': typeof StudentImagineRoute
+  '/student/profile': typeof StudentProfileRoute
   '/student/reading': typeof StudentReadingRoute
   '/student/reading-practice': typeof StudentReadingPracticeRoute
   '/teacher/announcements': typeof TeacherAnnouncementsRoute
@@ -431,19 +439,20 @@ export interface FileRoutesByTo {
   '/api/public/voice-command': typeof ApiPublicVoiceCommandRoute
   '/api/public/watermark-material': typeof ApiPublicWatermarkMaterialRoute
   '/api/public/word-meaning': typeof ApiPublicWordMeaningRoute
+  '/books/class/$classId': typeof BooksClassClassIdRouteWithChildren
   '/student/class/$code': typeof StudentClassCodeRoute
   '/student/test/$id': typeof StudentTestIdRoute
   '/student/visual/$id': typeof StudentVisualIdRoute
   '/teacher/tests/$id': typeof TeacherTestsIdRoute
   '/teacher/visual/$id': typeof TeacherVisualIdRoute
   '/teacher/visual': typeof TeacherVisualIndexRoute
+  '/books/class/$classId/$subjectSlug': typeof BooksClassClassIdSubjectSlugRouteWithChildren
+  '/books/class/$classId/$subjectSlug/$bookSlug/$chapterSlug': typeof BooksClassClassIdSubjectSlugBookSlugChapterSlugRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
-  '/books': typeof BooksRoute
-  '/books/class/$classId': typeof BooksClassClassIdRoute
-  '/books/class/$classId/$subjectSlug': typeof BooksClassClassIdSubjectSlugRoute
+  '/books': typeof BooksRouteWithChildren
   '/leaderboard': typeof LeaderboardRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/student': typeof StudentRouteWithChildren
@@ -452,6 +461,7 @@ export interface FileRoutesById {
   '/student/ai': typeof StudentAiRoute
   '/student/code-studio': typeof StudentCodeStudioRoute
   '/student/imagine': typeof StudentImagineRoute
+  '/student/profile': typeof StudentProfileRoute
   '/student/reading': typeof StudentReadingRoute
   '/student/reading-practice': typeof StudentReadingPracticeRoute
   '/teacher/announcements': typeof TeacherAnnouncementsRoute
@@ -486,21 +496,21 @@ export interface FileRoutesById {
   '/api/public/voice-command': typeof ApiPublicVoiceCommandRoute
   '/api/public/watermark-material': typeof ApiPublicWatermarkMaterialRoute
   '/api/public/word-meaning': typeof ApiPublicWordMeaningRoute
+  '/books/class/$classId': typeof BooksClassClassIdRouteWithChildren
   '/student/class/$code': typeof StudentClassCodeRoute
   '/student/test/$id': typeof StudentTestIdRoute
   '/student/visual/$id': typeof StudentVisualIdRoute
   '/teacher/tests/$id': typeof TeacherTestsIdRoute
   '/teacher/visual/$id': typeof TeacherVisualIdRoute
   '/teacher/visual/': typeof TeacherVisualIndexRoute
+  '/books/class/$classId/$subjectSlug': typeof BooksClassClassIdSubjectSlugRouteWithChildren
+  '/books/class/$classId/$subjectSlug/$bookSlug/$chapterSlug': typeof BooksClassClassIdSubjectSlugBookSlugChapterSlugRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
     | '/books'
-    | '/books/class/$classId'
-    | '/books/class/$classId/$subjectSlug'
-    | '/books/class/$classId/$subjectSlug/$bookSlug/$chapterSlug'
     | '/leaderboard'
     | '/sitemap.xml'
     | '/student'
@@ -509,6 +519,7 @@ export interface FileRouteTypes {
     | '/student/ai'
     | '/student/code-studio'
     | '/student/imagine'
+    | '/student/profile'
     | '/student/reading'
     | '/student/reading-practice'
     | '/teacher/announcements'
@@ -543,18 +554,19 @@ export interface FileRouteTypes {
     | '/api/public/voice-command'
     | '/api/public/watermark-material'
     | '/api/public/word-meaning'
+    | '/books/class/$classId'
     | '/student/class/$code'
     | '/student/test/$id'
     | '/student/visual/$id'
     | '/teacher/tests/$id'
     | '/teacher/visual/$id'
     | '/teacher/visual/'
+    | '/books/class/$classId/$subjectSlug'
+    | '/books/class/$classId/$subjectSlug/$bookSlug/$chapterSlug'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/books'
-    | '/books/class/$classId'
-    | '/books/class/$classId/$subjectSlug'
     | '/leaderboard'
     | '/sitemap.xml'
     | '/student'
@@ -562,6 +574,7 @@ export interface FileRouteTypes {
     | '/student/ai'
     | '/student/code-studio'
     | '/student/imagine'
+    | '/student/profile'
     | '/student/reading'
     | '/student/reading-practice'
     | '/teacher/announcements'
@@ -595,18 +608,19 @@ export interface FileRouteTypes {
     | '/api/public/voice-command'
     | '/api/public/watermark-material'
     | '/api/public/word-meaning'
+    | '/books/class/$classId'
     | '/student/class/$code'
     | '/student/test/$id'
     | '/student/visual/$id'
     | '/teacher/tests/$id'
     | '/teacher/visual/$id'
     | '/teacher/visual'
+    | '/books/class/$classId/$subjectSlug'
+    | '/books/class/$classId/$subjectSlug/$bookSlug/$chapterSlug'
   id:
     | '__root__'
     | '/'
     | '/books'
-    | '/books/class/$classId'
-    | '/books/class/$classId/$subjectSlug'
     | '/leaderboard'
     | '/sitemap.xml'
     | '/student'
@@ -615,6 +629,7 @@ export interface FileRouteTypes {
     | '/student/ai'
     | '/student/code-studio'
     | '/student/imagine'
+    | '/student/profile'
     | '/student/reading'
     | '/student/reading-practice'
     | '/teacher/announcements'
@@ -649,20 +664,20 @@ export interface FileRouteTypes {
     | '/api/public/voice-command'
     | '/api/public/watermark-material'
     | '/api/public/word-meaning'
+    | '/books/class/$classId'
     | '/student/class/$code'
     | '/student/test/$id'
     | '/student/visual/$id'
     | '/teacher/tests/$id'
     | '/teacher/visual/$id'
     | '/teacher/visual/'
+    | '/books/class/$classId/$subjectSlug'
+    | '/books/class/$classId/$subjectSlug/$bookSlug/$chapterSlug'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
-  BooksRoute: typeof BooksRoute
-  BooksClassClassIdRoute: typeof BooksClassClassIdRoute
-  BooksClassClassIdSubjectSlugRoute: typeof BooksClassClassIdSubjectSlugRoute
-  BooksClassClassIdSubjectSlugBookSlugChapterSlugRoute: typeof BooksClassClassIdSubjectSlugBookSlugChapterSlugRoute
+  BooksRoute: typeof BooksRouteWithChildren
   LeaderboardRoute: typeof LeaderboardRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   StudentRoute: typeof StudentRouteWithChildren
@@ -699,27 +714,6 @@ declare module '@tanstack/react-router' {
       path: '/books'
       fullPath: '/books'
       preLoaderRoute: typeof BooksRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/books/class/$classId': {
-      id: '/books/class/$classId'
-      path: '/books/class/$classId'
-      fullPath: '/books/class/$classId'
-      preLoaderRoute: typeof BooksClassClassIdRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/books/class/$classId/$subjectSlug': {
-      id: '/books/class/$classId/$subjectSlug'
-      path: '/books/class/$classId/$subjectSlug'
-      fullPath: '/books/class/$classId/$subjectSlug'
-      preLoaderRoute: typeof BooksClassClassIdSubjectSlugRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/books/class/$classId/$subjectSlug/$bookSlug/$chapterSlug': {
-      id: '/books/class/$classId/$subjectSlug/$bookSlug/$chapterSlug'
-      path: '/books/class/$classId/$subjectSlug/$bookSlug/$chapterSlug'
-      fullPath: '/books/class/$classId/$subjectSlug/$bookSlug/$chapterSlug'
-      preLoaderRoute: typeof BooksClassClassIdSubjectSlugBookSlugChapterSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/leaderboard': {
@@ -776,6 +770,13 @@ declare module '@tanstack/react-router' {
       path: '/imagine'
       fullPath: '/student/imagine'
       preLoaderRoute: typeof StudentImagineRouteImport
+      parentRoute: typeof StudentRoute
+    }
+    '/student/profile': {
+      id: '/student/profile'
+      path: '/profile'
+      fullPath: '/student/profile'
+      preLoaderRoute: typeof StudentProfileRouteImport
       parentRoute: typeof StudentRoute
     }
     '/student/reading': {
@@ -1016,6 +1017,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicWordMeaningRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/books/class/$classId': {
+      id: '/books/class/$classId'
+      path: '/class/$classId'
+      fullPath: '/books/class/$classId'
+      preLoaderRoute: typeof BooksClassClassIdRouteImport
+      parentRoute: typeof BooksRoute
+    }
     '/student/class/$code': {
       id: '/student/class/$code'
       path: '/class/$code'
@@ -1058,13 +1066,65 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TeacherVisualIdRouteImport
       parentRoute: typeof TeacherVisualRoute
     }
+    '/books/class/$classId/$subjectSlug': {
+      id: '/books/class/$classId/$subjectSlug'
+      path: '/$subjectSlug'
+      fullPath: '/books/class/$classId/$subjectSlug'
+      preLoaderRoute: typeof BooksClassClassIdSubjectSlugRouteImport
+      parentRoute: typeof BooksClassClassIdRoute
+    }
+    '/books/class/$classId/$subjectSlug/$bookSlug/$chapterSlug': {
+      id: '/books/class/$classId/$subjectSlug/$bookSlug/$chapterSlug'
+      path: '/$bookSlug/$chapterSlug'
+      fullPath: '/books/class/$classId/$subjectSlug/$bookSlug/$chapterSlug'
+      preLoaderRoute: typeof BooksClassClassIdSubjectSlugBookSlugChapterSlugRouteImport
+      parentRoute: typeof BooksClassClassIdSubjectSlugRoute
+    }
   }
 }
+
+interface BooksClassClassIdSubjectSlugRouteChildren {
+  BooksClassClassIdSubjectSlugBookSlugChapterSlugRoute: typeof BooksClassClassIdSubjectSlugBookSlugChapterSlugRoute
+}
+
+const BooksClassClassIdSubjectSlugRouteChildren: BooksClassClassIdSubjectSlugRouteChildren =
+  {
+    BooksClassClassIdSubjectSlugBookSlugChapterSlugRoute:
+      BooksClassClassIdSubjectSlugBookSlugChapterSlugRoute,
+  }
+
+const BooksClassClassIdSubjectSlugRouteWithChildren =
+  BooksClassClassIdSubjectSlugRoute._addFileChildren(
+    BooksClassClassIdSubjectSlugRouteChildren,
+  )
+
+interface BooksClassClassIdRouteChildren {
+  BooksClassClassIdSubjectSlugRoute: typeof BooksClassClassIdSubjectSlugRouteWithChildren
+}
+
+const BooksClassClassIdRouteChildren: BooksClassClassIdRouteChildren = {
+  BooksClassClassIdSubjectSlugRoute:
+    BooksClassClassIdSubjectSlugRouteWithChildren,
+}
+
+const BooksClassClassIdRouteWithChildren =
+  BooksClassClassIdRoute._addFileChildren(BooksClassClassIdRouteChildren)
+
+interface BooksRouteChildren {
+  BooksClassClassIdRoute: typeof BooksClassClassIdRouteWithChildren
+}
+
+const BooksRouteChildren: BooksRouteChildren = {
+  BooksClassClassIdRoute: BooksClassClassIdRouteWithChildren,
+}
+
+const BooksRouteWithChildren = BooksRoute._addFileChildren(BooksRouteChildren)
 
 interface StudentRouteChildren {
   StudentAiRoute: typeof StudentAiRoute
   StudentCodeStudioRoute: typeof StudentCodeStudioRoute
   StudentImagineRoute: typeof StudentImagineRoute
+  StudentProfileRoute: typeof StudentProfileRoute
   StudentReadingRoute: typeof StudentReadingRoute
   StudentReadingPracticeRoute: typeof StudentReadingPracticeRoute
   StudentClassCodeRoute: typeof StudentClassCodeRoute
@@ -1076,6 +1136,7 @@ const StudentRouteChildren: StudentRouteChildren = {
   StudentAiRoute: StudentAiRoute,
   StudentCodeStudioRoute: StudentCodeStudioRoute,
   StudentImagineRoute: StudentImagineRoute,
+  StudentProfileRoute: StudentProfileRoute,
   StudentReadingRoute: StudentReadingRoute,
   StudentReadingPracticeRoute: StudentReadingPracticeRoute,
   StudentClassCodeRoute: StudentClassCodeRoute,
@@ -1157,10 +1218,7 @@ const TeacherRouteWithChildren =
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
-  BooksRoute: BooksRoute,
-  BooksClassClassIdRoute: BooksClassClassIdRoute,
-  BooksClassClassIdSubjectSlugRoute: BooksClassClassIdSubjectSlugRoute,
-  BooksClassClassIdSubjectSlugBookSlugChapterSlugRoute: BooksClassClassIdSubjectSlugBookSlugChapterSlugRoute,
+  BooksRoute: BooksRouteWithChildren,
   LeaderboardRoute: LeaderboardRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   StudentRoute: StudentRouteWithChildren,
