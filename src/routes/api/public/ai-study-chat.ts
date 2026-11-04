@@ -97,7 +97,8 @@ export const Route = createFileRoute("/api/public/ai-study-chat")({
   server: {
     handlers: {
       POST: async ({ request }: { request: Request }) => {
-        const geminiKey = process.env.GEMINI_API_KEY;
+        const geminiKey =
+          process.env.GEMINI_API_KEY || process.env.Gemini_API_Key_2;
         const lovableKey = process.env.LOVABLE_API_KEY;
 
         if (!geminiKey && !lovableKey) {
