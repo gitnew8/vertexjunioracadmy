@@ -125,32 +125,37 @@ export const Route = createFileRoute("/api/public/ai-study-chat")({
           })),
         ];
 
-        // 1. Google Gemini (100% Free via GEMINI_API_KEY)
+        // 1. Google Gemini (100% Free via GEMINI_API_KEY) — retry across backup models
         if (geminiKey) {
-          try {
-            const geminiRes = await fetch(
-              "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions",
-              {
-                method: "POST",
-                headers: {
-                  Authorization: `Bearer ${geminiKey}`,
-                  "Content-Type": "application/json",
-                },
-                body: JSON.stringify({
-                  model: "gemini-2.0-flash",
-                  messages: apiMessages,
-                  stream: true,
-                }),
-              }
-            );
+          for (const model of ["gemini-2.5-flash", "gemini-2.5-flash-lite"]) {
+            try {
+              const geminiRes = await fetch(
+                "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions",
+                {
+                  method: "POST",
+                  headers: {
+                    Authorization: `Bearer ${geminiKey}`,
+                    "Content-Type": "application/json",
+                  },
+                  body: JSON.stringify({
+                    model,
+                    messages: apiMessages,
+                    stream: true,
+                  }),
+                }
+              );
 
-            if (geminiRes.ok && geminiRes.body) {
-              return new Response(geminiRes.body, {
-                headers: { "Content-Type": "text/event-stream" },
-              });
+              if (geminiRes.ok && geminiRes.body) {
+                return new Response(geminiRes.body, {
+                  headers: { "Content-Type": "text/event-stream" },
+                });
+              }
+              console.error(
+                `Gemini ${model} failed (${geminiRes.status}), trying next model`
+              );
+            } catch (e) {
+              console.error(`Gemini ${model} call error:`, e);
             }
-          } catch (e) {
-            console.error("Gemini call error, falling back to Lovable AI:", e);
           }
         }
 
