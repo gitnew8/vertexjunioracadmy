@@ -70,21 +70,25 @@ No markdown formatting. Only valid JSON.`;
         // 1. Google Gemini (100% Free via GEMINI_API_KEY)
         if (geminiKey) {
           try {
-            const geminiRes = await fetch(
-              `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${geminiKey}`,
-              {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({
-                  systemInstruction: { parts: [{ text: sys }] },
-                  contents: [{ role: "user", parts: [{ text: user }] }],
-                  generationConfig: { responseMimeType: "application/json" },
-                }),
-              },
-            );
+            let geminiRes: Response | null = null;
+            for (const m of ["gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-2.5-flash"]) {
+              geminiRes = await fetch(
+                `https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent?key=${geminiKey}`,
+                {
+                  method: "POST",
+                  headers: { "Content-Type": "application/json" },
+                  body: JSON.stringify({
+                    systemInstruction: { parts: [{ text: sys }] },
+                    contents: [{ role: "user", parts: [{ text: user }] }],
+                    generationConfig: { responseMimeType: "application/json" },
+                  }),
+                },
+              );
+              if (geminiRes.ok) break;
+              console.error("Gemini error", m, geminiRes.status);
+            }
 
-            if (!geminiRes.ok) console.error("Gemini error", geminiRes.status, await geminiRes.text());
-            if (geminiRes.ok) {
+            if (geminiRes && geminiRes.ok) {
               const data = await geminiRes.json();
               const content = data?.candidates?.[0]?.content?.parts?.[0]?.text ?? "{}";
               let parsed = { questions: [] };
