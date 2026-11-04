@@ -65,7 +65,7 @@ export const Route = createFileRoute("/api/public/voice-command")({
   server: {
     handlers: {
       POST: async ({ request }: { request: Request }) => {
-        const geminiKey = process.env.GEMINI_API_KEY;
+        const geminiKey = process.env.GEMINI_API_KEY || process.env.Gemini_API_Key_2;
         const lovableKey = process.env.LOVABLE_API_KEY;
 
         if (!geminiKey && !lovableKey) {
@@ -94,25 +94,22 @@ ${body.catalogue || "(not provided)"}`;
         // 1. Primary: Google Gemini (Free via GEMINI_API_KEY)
         if (geminiKey) {
           try {
-            const geminiRes = await fetch("https://generativelanguage.googleapis.com/v1beta/openai/chat/completions", {
-              method: "POST",
-              headers: {
-                Authorization: `Bearer ${geminiKey}`,
-                "Content-Type": "application/json",
+            const geminiRes = await fetch(
+              `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${geminiKey}`,
+              {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                  systemInstruction: { parts: [{ text: SYSTEM }] },
+                  contents: [{ role: "user", parts: [{ text: userText }] }],
+                  generationConfig: { responseMimeType: "application/json" },
+                }),
               },
-              body: JSON.stringify({
-                model: "gemini-2.0-flash",
-                messages: [
-                  { role: "system", content: SYSTEM },
-                  { role: "user", content: userText },
-                ],
-                response_format: { type: "json_object" },
-              }),
-            });
+            );
 
             if (geminiRes.ok) {
               const data = await geminiRes.json();
-              text = data?.choices?.[0]?.message?.content ?? "";
+              text = data?.candidates?.[0]?.content?.parts?.[0]?.text ?? "";
             }
           } catch (e) {
             console.error("Gemini voice command call failed:", e);
