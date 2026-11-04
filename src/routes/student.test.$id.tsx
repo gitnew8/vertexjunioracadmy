@@ -6,6 +6,7 @@ import { ArrowLeft, Clock, GraduationCap, Send, FileText, Shield, Camera } from 
 import { TermsModal } from "@/components/terms-modal";
 import { ExamResultDashboard } from "@/components/exam-result";
 import { checkAndAwardRewards } from "@/lib/rewards";
+import { getOfflinePack, queueSubmission } from "@/lib/offline-tests";
 import {
   DEFAULT_SETTINGS,
   fetchExamSecuritySettings,
