@@ -24,7 +24,7 @@ export const Route = createFileRoute("/api/public/generate-questions")({
   server: {
     handlers: {
       POST: async ({ request }: { request: Request }) => {
-        const geminiKey = process.env.GEMINI_API_KEY;
+        const geminiKey = process.env.GEMINI_API_KEY || process.env.Gemini_API_Key_2;
         const lovableKey = process.env.LOVABLE_API_KEY;
 
         if (!geminiKey && !lovableKey) {
@@ -70,25 +70,23 @@ No markdown formatting. Only valid JSON.`;
         // 1. Google Gemini (100% Free via GEMINI_API_KEY)
         if (geminiKey) {
           try {
-            const geminiRes = await fetch("https://generativelanguage.googleapis.com/v1beta/openai/chat/completions", {
-              method: "POST",
-              headers: {
-                Authorization: `Bearer ${geminiKey}`,
-                "Content-Type": "application/json",
+            const geminiRes = await fetch(
+              `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${geminiKey}`,
+              {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                  systemInstruction: { parts: [{ text: sys }] },
+                  contents: [{ role: "user", parts: [{ text: user }] }],
+                  generationConfig: { responseMimeType: "application/json" },
+                }),
               },
-              body: JSON.stringify({
-                model: "gemini-2.0-flash",
-                messages: [
-                  { role: "system", content: sys },
-                  { role: "user", content: user },
-                ],
-                response_format: { type: "json_object" },
-              }),
-            });
+            );
 
+            if (!geminiRes.ok) console.error("Gemini error", geminiRes.status, await geminiRes.text());
             if (geminiRes.ok) {
               const data = await geminiRes.json();
-              const content = data?.choices?.[0]?.message?.content ?? "{}";
+              const content = data?.candidates?.[0]?.content?.parts?.[0]?.text ?? "{}";
               let parsed = { questions: [] };
               try {
                 parsed = JSON.parse(content);
