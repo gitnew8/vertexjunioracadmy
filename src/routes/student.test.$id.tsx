@@ -204,8 +204,7 @@ function TakeTestPage() {
       }
       setLoading(false);
     })();
-
-    })();
+    
     return () => {
       cancelled = true;
     };
