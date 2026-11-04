@@ -2,14 +2,6 @@
 // Supports: txt/md/csv, pdf (via pdfjs-dist), docx (via mammoth).
 // Images are handled separately as base64 image_url.
 
-import * as pdfjsLib from "pdfjs-dist";
-// Vite-friendly worker URL
-// eslint-disable-next-line @typescript-eslint/ban-ts-comment
-// @ts-ignore - vite ?url import
-import pdfWorker from "pdfjs-dist/build/pdf.worker.min.mjs?url";
-
-pdfjsLib.GlobalWorkerOptions.workerSrc = pdfWorker as string;
-
 export type ExtractResult = {
   name: string;
   text: string;
@@ -31,6 +23,12 @@ export async function extractTextFromFile(file: File): Promise<ExtractResult> {
   }
 
   if (lower.endsWith(".pdf") || file.type === "application/pdf") {
+    // Dynamic import to prevent SSR DOMMatrix crashes on server
+    const pdfjsLib = await import("pdfjs-dist");
+    // @ts-ignore - vite ?url import
+    const pdfWorker = (await import("pdfjs-dist/build/pdf.worker.min.mjs?url")).default;
+    pdfjsLib.GlobalWorkerOptions.workerSrc = pdfWorker as string;
+
     const buf = await file.arrayBuffer();
     const pdf = await pdfjsLib.getDocument({ data: buf }).promise;
     let full = "";
