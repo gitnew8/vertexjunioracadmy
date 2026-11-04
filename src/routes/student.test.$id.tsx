@@ -6,6 +6,7 @@ import { ArrowLeft, Clock, GraduationCap, Send, FileText, Shield, Camera } from 
 import { TermsModal } from "@/components/terms-modal";
 import { ExamResultDashboard } from "@/components/exam-result";
 import { checkAndAwardRewards } from "@/lib/rewards";
+import { getOfflinePack, queueSubmission } from "@/lib/offline-tests";
 import {
   DEFAULT_SETTINGS,
   fetchExamSecuritySettings,
@@ -130,52 +131,79 @@ function TakeTestPage() {
     let cancelled = false;
     (async () => {
       setLoading(true);
-      const { data: stu } = await supabase
-        .from("students")
-        .select("id")
-        .eq("login_number", session.login_number)
-        .maybeSingle();
+      // Offline pack (if student downloaded this test earlier)
+      const pack = getOfflinePack(id);
+
+      // 1. Student lookup — fall back to pack's student id when offline
+      let stuId: string | null = null;
+      try {
+        const { data: stu } = await supabase
+          .from("students")
+          .select("id")
+          .eq("login_number", session.login_number)
+          .maybeSingle();
+        stuId = stu?.id ?? null;
+      } catch {
+        stuId = pack?.studentId ?? null;
+      }
       if (cancelled) return;
-      if (!stu) {
+      if (!stuId) {
         toast.error("Student not found");
         navigate({ to: "/student" });
         return;
       }
-      setStudentId(stu.id);
+      setStudentId(stuId);
 
-      const { data: t, error: tErr } = await supabase
-        .from("tests")
-        .select("*")
-        .eq("id", id)
-        .maybeSingle();
-      if (tErr || !t) {
-        toast.error("Test not found");
+      // 2. Test fetch — fall back to the offline pack when network fails
+      let t: Test | null = null;
+      try {
+        const { data, error } = await supabase
+          .from("tests")
+          .select("*")
+          .eq("id", id)
+          .maybeSingle();
+        if (error || !data) throw new Error(error?.message || "Test not found");
+        t = data as Test;
+      } catch {
+        if (pack) t = pack.test as Test;
+      }
+      if (cancelled) return;
+      if (!t) {
+        toast.error("Test not found — save it offline first (Save Offline button in My Tests)");
         navigate({ to: "/student" });
         return;
       }
-      if (t.status !== "published" || t.student_class !== session.student_class) {
+      if (!pack && (t.status !== "published" || t.student_class !== session.student_class)) {
         toast.error("This test is not available for you");
         navigate({ to: "/student" });
         return;
       }
-      setTest(t as Test);
-      setSecondsLeft((t as Test).time_limit_min * 60);
+      setTest(t);
+      setSecondsLeft(t.time_limit_min * 60);
 
-      const [{ data: qs }, { data: at }, sec] = await Promise.all([
-        supabase.from("test_questions").select("*").eq("test_id", id).order("q_no"),
-        supabase
-          .from("test_attempts")
-          .select("*")
-          .eq("test_id", id)
-          .eq("student_id", stu.id)
-          .maybeSingle(),
-        fetchExamSecuritySettings(),
-      ]);
-      if (cancelled) return;
-      setQuestions((qs || []) as Question[]);
-      if (at) setExisting(at as unknown as Attempt);
-      setSecurity(sec);
+      // 3. Questions / previous attempt — offline uses pack questions
+      try {
+        const [{ data: qs }, { data: at }, sec] = await Promise.all([
+          supabase.from("test_questions").select("*").eq("test_id", id).order("q_no"),
+          supabase
+            .from("test_attempts")
+            .select("*")
+            .eq("test_id", id)
+            .eq("student_id", stuId)
+            .maybeSingle(),
+          fetchExamSecuritySettings(),
+        ]);
+        if (cancelled) return;
+        setQuestions(((qs && qs.length ? qs : pack?.questions) || []) as Question[]);
+        if (at) setExisting(at as unknown as Attempt);
+        setSecurity(sec);
+      } catch {
+        if (cancelled) return;
+        setQuestions((pack?.questions || []) as Question[]);
+        setSecurity(await fetchExamSecuritySettings());
+      }
       setLoading(false);
+    })();
 
     })();
     return () => {

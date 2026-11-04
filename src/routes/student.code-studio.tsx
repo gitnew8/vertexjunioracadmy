@@ -120,8 +120,22 @@ export function CodeStudioPage() {
         }
       }
             let cleanJson = full.trim();
-      const match = cleanJson.match(/\{[\s\S]*\}/);
-      if (match) cleanJson = match[0];
+      // Extract the outermost JSON object with brace-depth matching (ignores
+      // braces inside strings and any trailing AI commentary after the object).
+      const startIdx = cleanJson.indexOf("{");
+      if (startIdx !== -1) {
+        let depth = 0, inStr = false, esc = false, endIdx = -1;
+        for (let i = startIdx; i < cleanJson.length; i++) {
+          const ch = cleanJson[i];
+          if (esc) { esc = false; continue; }
+          if (ch === "\\") { esc = true; continue; }
+          if (ch === '"') { inStr = !inStr; continue; }
+          if (inStr) continue;
+          if (ch === "{") depth++;
+          else if (ch === "}") { depth--; if (depth === 0) { endIdx = i; break; } }
+        }
+        if (endIdx !== -1) cleanJson = cleanJson.slice(startIdx, endIdx + 1);
+      }
       const parsed = JSON.parse(cleanJson);
 
       if (typeof parsed.html !== "string" || typeof parsed.css !== "string" || typeof parsed.js !== "string") throw new Error("AI response did not contain html, css and js fields");
