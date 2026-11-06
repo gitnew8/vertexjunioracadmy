@@ -1,12 +1,22 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
-import { Mic, Square, ArrowLeft, BookOpen, Loader2, Play, Award } from "lucide-react";
+import { Mic, Square, ArrowLeft, BookOpen, Loader2, Award, Camera, ExternalLink, ScanText } from "lucide-react";
 import { toast, Toaster } from "sonner";
+import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/student/reading")({
   component: ReadingPage,
-  head: () => ({ meta: [{ title: "Reading practice — Vertex Junior Academy" }] }),
+  head: () => ({
+    meta: [
+      { title: "NCERT Reading Practice | Vertex Junior Academy" },
+      { name: "description", content: "Choose an NCERT book and chapter, read a page aloud, and get feedback on your reading." },
+      { property: "og:title", content: "NCERT Reading Practice | Vertex Junior Academy" },
+      { property: "og:description", content: "Choose an NCERT book and chapter, read a page aloud, and get feedback on your reading." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+    ],
+  }),
 });
 
 const SESSION_KEY = "student_session_v2";
@@ -22,6 +32,19 @@ type Analysis = {
   improvement_tips: string[];
   overall_grade: string;
   summary: string;
+  passage_match_score?: number;
+  missed_or_changed_words?: string[];
+};
+
+type NcertChapter = {
+  subject: string;
+  subjectLabel?: string;
+  bookTitle: string;
+  chapterNo: number;
+  chapterTitle?: string;
+  code: string;
+  pdf_url: string;
+  medium: string;
 };
 
 const CLASSES = Array.from({ length: 12 }, (_, i) => `Class ${i + 1}`);
@@ -31,6 +54,14 @@ function ReadingPage() {
   const [studentClass, setStudentClass] = useState("");
   const [language, setLanguage] = useState<"en" | "hi">("en");
   const [bookName, setBookName] = useState("");
+  const [chapters, setChapters] = useState<NcertChapter[]>([]);
+  const [subject, setSubject] = useState("");
+  const [bookTitle, setBookTitle] = useState("");
+  const [chapterCode, setChapterCode] = useState("");
+  const [pageNumber, setPageNumber] = useState(1);
+  const [referenceText, setReferenceText] = useState("");
+  const [ocrBusy, setOcrBusy] = useState(false);
+  const pagePhotoRef = useRef<HTMLInputElement>(null);
 
   const [recording, setRecording] = useState(false);
   const [elapsed, setElapsed] = useState(0);
@@ -55,12 +86,88 @@ function ReadingPage() {
     }
   }, []);
 
+  useEffect(() => {
+    const classNumber = Number(studentClass.match(/\d+/)?.[0]);
+    if (!classNumber || classNumber < 1 || classNumber > 12) {
+      setChapters([]);
+      return;
+    }
+    let active = true;
+    fetch(`/data/ncert-chapters-class-${classNumber}.json`)
+      .then((response) => {
+        if (!response.ok) throw new Error("NCERT catalog is unavailable");
+        return response.json() as Promise<NcertChapter[]>;
+      })
+      .then((rows) => {
+        if (active) setChapters(rows);
+      })
+      .catch(() => {
+        if (active) {
+          setChapters([]);
+          toast.error("NCERT books could not be loaded for this class");
+        }
+      });
+    return () => { active = false; };
+  }, [studentClass]);
+
   useEffect(() => () => {
     if (tickRef.current) clearInterval(tickRef.current);
     streamRef.current?.getTracks().forEach((t) => t.stop());
   }, []);
 
   const MAX_SEC = 600; // 10 minutes
+  const availableChapters = chapters.filter((item) =>
+    item.medium.toLowerCase().startsWith(language === "hi" ? "hindi" : "english"),
+  );
+  const subjects = [...new Set(availableChapters.map((item) => item.subjectLabel || item.subject))]
+    .sort((a, b) => a.localeCompare(b));
+  const books = [...new Set(availableChapters
+    .filter((item) => (item.subjectLabel || item.subject) === subject)
+    .map((item) => item.bookTitle))]
+    .sort((a, b) => a.localeCompare(b));
+  const bookChapters = availableChapters
+    .filter((item) => (item.subjectLabel || item.subject) === subject && item.bookTitle === bookTitle)
+    .sort((a, b) => a.chapterNo - b.chapterNo);
+  const selectedChapter = bookChapters.find((item) => item.code === chapterCode) ?? null;
+
+  function changeLanguage(nextLanguage: "en" | "hi") {
+    setLanguage(nextLanguage);
+    setSubject("");
+    setBookTitle("");
+    setChapterCode("");
+    setReferenceText("");
+  }
+
+  async function readPagePhoto(file?: File) {
+    if (!file) return;
+    if (!file.type.startsWith("image/")) {
+      toast.error("Choose a photo of the book page");
+      return;
+    }
+    setOcrBusy(true);
+    try {
+      const image = await new Promise<string>((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => typeof reader.result === "string" ? resolve(reader.result) : reject(new Error("Could not read that photo"));
+        reader.onerror = () => reject(reader.error || new Error("Could not read that photo"));
+        reader.readAsDataURL(file);
+      });
+      const response = await fetch("/api/public/reading-ocr", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ image, language }),
+      });
+      const data = await response.json() as { text?: string; error?: string };
+      if (!response.ok || !data.text) throw new Error(data.error || "Could not read text from that photo");
+      setReferenceText(data.text);
+      toast.success("Page text added — review it before recording");
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Could not scan the page");
+    } finally {
+      setOcrBusy(false);
+      if (pagePhotoRef.current) pagePhotoRef.current.value = "";
+    }
+  }
 
   function pickMime() {
     const candidates = ["audio/webm;codecs=opus", "audio/webm", "audio/mp4", "audio/ogg;codecs=opus"];
@@ -119,6 +226,7 @@ function ReadingPage() {
   async function start() {
     if (!studentClass) return toast.error("Please choose your class");
     if (!bookName.trim()) return toast.error("Enter your book name");
+    if (selectedChapter && !referenceText.trim()) return toast.error("Scan or enter this page's text before recording");
     try {
       const stream = await navigator.mediaDevices.getUserMedia({
         audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: true },
@@ -219,6 +327,9 @@ function ReadingPage() {
       fd.append("student_class", studentClass);
       fd.append("book_name", bookName.trim());
       fd.append("duration_sec", String(durationSec));
+      fd.append("reference_text", referenceText.trim());
+      fd.append("chapter_title", selectedChapter?.chapterTitle || (selectedChapter ? `Chapter ${selectedChapter.chapterNo}` : ""));
+      fd.append("page_number", selectedChapter ? String(pageNumber) : "");
 
       const res = await fetch("/api/public/analyze-reading", { method: "POST", body: fd });
       if (!res.ok) {
@@ -315,7 +426,13 @@ function ReadingPage() {
               <label className="text-sm font-medium">Class</label>
               <select
                 value={studentClass}
-                onChange={(e) => setStudentClass(e.target.value)}
+                onChange={(e) => {
+                  setStudentClass(e.target.value);
+                  setSubject("");
+                  setBookTitle("");
+                  setChapterCode("");
+                  setReferenceText("");
+                }}
                 disabled={recording || busy}
                 className="mt-1 w-full rounded-lg border border-border bg-background px-3 py-2 text-sm"
               >
@@ -323,37 +440,142 @@ function ReadingPage() {
                 {CLASSES.map((c) => (
                   <option key={c} value={c}>{c}</option>
                 ))}
+                <option value="Class 11">Class 11</option>
+                <option value="Class 12">Class 12</option>
               </select>
             </div>
             <div>
               <label className="text-sm font-medium">Language</label>
               <div className="mt-1 flex gap-2">
                 {(["en", "hi"] as const).map((l) => (
-                  <button
+                  <Button
+                    type="button"
+                    variant={language === l ? "default" : "outline"}
                     key={l}
-                    onClick={() => setLanguage(l)}
+                    onClick={() => changeLanguage(l)}
                     disabled={recording || busy}
-                    className={`flex-1 rounded-lg px-3 py-2 text-sm font-medium border ${
-                      language === l
-                        ? "bg-primary text-primary-foreground border-primary"
-                        : "bg-background border-border"
-                    }`}
+                    className="flex-1"
                   >
                     {l === "en" ? "English" : "Hindi"}
-                  </button>
+                  </Button>
                 ))}
               </div>
             </div>
+            <div>
+              <label className="text-sm font-medium">NCERT subject</label>
+              <select
+                value={subject}
+                onChange={(event) => { setSubject(event.target.value); setBookTitle(""); setChapterCode(""); setReferenceText(""); }}
+                disabled={recording || busy || !availableChapters.length}
+                className="mt-1 w-full rounded-lg border border-border bg-background px-3 py-2 text-sm"
+              >
+                <option value="">Choose subject…</option>
+                {subjects.map((item) => <option key={item} value={item}>{item}</option>)}
+              </select>
+            </div>
+            <div>
+              <label className="text-sm font-medium">NCERT book</label>
+              <select
+                value={bookTitle}
+                onChange={(event) => { setBookTitle(event.target.value); setChapterCode(""); setReferenceText(""); }}
+                disabled={recording || busy || !subject}
+                className="mt-1 w-full rounded-lg border border-border bg-background px-3 py-2 text-sm"
+              >
+                <option value="">Choose book…</option>
+                {books.map((item) => <option key={item} value={item}>{item}</option>)}
+              </select>
+            </div>
             <div className="sm:col-span-2">
-              <label className="text-sm font-medium">Book name</label>
+              <label className="text-sm font-medium">Chapter</label>
+              <select
+                value={chapterCode}
+                onChange={(event) => {
+                  const next = bookChapters.find((item) => item.code === event.target.value);
+                  setChapterCode(event.target.value);
+                  setPageNumber(1);
+                  setReferenceText("");
+                  if (next) setBookName(`${next.bookTitle} · Chapter ${next.chapterNo}`);
+                }}
+                disabled={recording || busy || !bookTitle}
+                className="mt-1 w-full rounded-lg border border-border bg-background px-3 py-2 text-sm"
+              >
+                <option value="">Choose chapter…</option>
+                {bookChapters.map((item) => <option key={item.code} value={item.code}>{item.chapterTitle?.trim() || `Chapter ${item.chapterNo}`} · ${item.code}</option>)}
+              </select>
+            </div>
+            <div className="sm:col-span-2">
+              <label className="text-sm font-medium">Book name / reading label</label>
               <input
                 value={bookName}
                 onChange={(e) => setBookName(e.target.value)}
                 disabled={recording || busy}
-                placeholder="e.g. NCERT Marigold Class 2"
+                placeholder="Choose an NCERT chapter above or enter a book name"
                 className="mt-1 w-full rounded-lg border border-border bg-background px-3 py-2 text-sm"
               />
             </div>
+            {selectedChapter && (
+              <section className="sm:col-span-2 space-y-3 border-t border-border pt-4" aria-label="Selected NCERT page">
+                <div className="flex flex-wrap items-end justify-between gap-3">
+                  <div>
+                    <div className="text-sm font-semibold">{selectedChapter.bookTitle} · Chapter {selectedChapter.chapterNo}</div>
+                    <p className="text-xs text-muted-foreground">Select the printed page, then scan a photo of its text for accurate comparison.</p>
+                  </div>
+                  <div className="w-28">
+                    <label htmlFor="reading-page-number" className="text-sm font-medium">Page no.</label>
+                    <input
+                      id="reading-page-number"
+                      type="number"
+                      min={1}
+                      step={1}
+                      value={pageNumber}
+                      onChange={(event) => setPageNumber(Math.max(1, Number(event.target.value) || 1))}
+                      disabled={recording || busy}
+                      className="mt-1 w-full rounded-lg border border-border bg-background px-3 py-2 text-sm"
+                    />
+                  </div>
+                </div>
+                <div className="overflow-hidden rounded-lg border border-border bg-secondary">
+                  <iframe
+                    key={`${selectedChapter.code}-${pageNumber}`}
+                    src={`${selectedChapter.pdf_url}#page=${pageNumber}&toolbar=1&navpanes=0`}
+                    title={`${selectedChapter.bookTitle}, chapter ${selectedChapter.chapterNo}, page ${pageNumber}`}
+                    className="h-[430px] w-full bg-background"
+                    loading="lazy"
+                  />
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  <Button type="button" variant="outline" onClick={() => pagePhotoRef.current?.click()} disabled={ocrBusy || recording || busy}>
+                    {ocrBusy ? <Loader2 className="animate-spin" /> : <Camera />}
+                    {ocrBusy ? "Reading photo…" : "Scan page photo"}
+                  </Button>
+                  <Button type="button" variant="ghost" asChild>
+                    <a href={`${selectedChapter.pdf_url}#page=${pageNumber}`} target="_blank" rel="noreferrer">
+                      <ExternalLink /> Open PDF
+                    </a>
+                  </Button>
+                  <input
+                    ref={pagePhotoRef}
+                    type="file"
+                    accept="image/*"
+                    capture="environment"
+                    className="hidden"
+                    onChange={(event) => void readPagePhoto(event.target.files?.[0])}
+                  />
+                </div>
+                <label htmlFor="reading-reference-text" className="text-sm font-medium">Page text for AI checking</label>
+                <textarea
+                  id="reading-reference-text"
+                  value={referenceText}
+                  onChange={(event) => setReferenceText(event.target.value)}
+                  disabled={recording || busy}
+                  maxLength={12000}
+                  rows={5}
+                  placeholder="Scan the page photo or type/paste the passage you will read aloud. Check any text recognition mistakes here."
+                  className="w-full resize-y rounded-lg border border-border bg-background px-3 py-2 text-sm"
+                />
+                <div className="flex items-center gap-2 text-xs text-muted-foreground"><ScanText className="size-4" />{referenceText.trim() ? `${referenceText.trim().split(/\s+/).length} words ready for comparison` : "A photo or pasted passage helps the AI check skipped and changed words."}</div>
+              </section>
+            )}
           </div>
 
           <div className="mt-8 flex flex-col items-center">
