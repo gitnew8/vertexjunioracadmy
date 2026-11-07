@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
-import { Mic, Square, ArrowLeft, BookOpen, Loader2, Award, Camera, ExternalLink, ScanText } from "lucide-react";
+import { Mic, Square, ArrowLeft, BookOpen, Loader2, Award, ExternalLink, ScanText } from "lucide-react";
 import { toast, Toaster } from "sonner";
 import { Button } from "@/components/ui/button";
 
@@ -60,8 +60,7 @@ function ReadingPage() {
   const [chapterCode, setChapterCode] = useState("");
   const [pageNumber, setPageNumber] = useState(1);
   const [referenceText, setReferenceText] = useState("");
-  const [ocrBusy, setOcrBusy] = useState(false);
-  const pagePhotoRef = useRef<HTMLInputElement>(null);
+  const [extractBusy, setExtractBusy] = useState(false);
 
   const [recording, setRecording] = useState(false);
   const [elapsed, setElapsed] = useState(0);
@@ -138,34 +137,35 @@ function ReadingPage() {
     setReferenceText("");
   }
 
-  async function readPagePhoto(file?: File) {
-    if (!file) return;
-    if (!file.type.startsWith("image/")) {
-      toast.error("Choose a photo of the book page");
-      return;
-    }
-    setOcrBusy(true);
+  async function extractSelectedPage() {
+    if (!selectedChapter) return;
+    setExtractBusy(true);
     try {
-      const image = await new Promise<string>((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = () => typeof reader.result === "string" ? resolve(reader.result) : reject(new Error("Could not read that photo"));
-        reader.onerror = () => reject(reader.error || new Error("Could not read that photo"));
-        reader.readAsDataURL(file);
-      });
-      const response = await fetch("/api/public/reading-ocr", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ image, language }),
-      });
-      const data = await response.json() as { text?: string; error?: string };
-      if (!response.ok || !data.text) throw new Error(data.error || "Could not read text from that photo");
-      setReferenceText(data.text);
-      toast.success("Page text added — review it before recording");
+      const pdfUrl = `/api/public/ncert-pdf?url=${encodeURIComponent(selectedChapter.pdf_url)}`;
+      const response = await fetch(pdfUrl);
+      if (!response.ok) throw new Error("This NCERT page could not be opened. Please try again.");
+      const pdfData = await response.arrayBuffer();
+      const pdfjsLib = await import("pdfjs-dist");
+      const pdfWorker = (await import("pdfjs-dist/build/pdf.worker.min.mjs?url")).default;
+      pdfjsLib.GlobalWorkerOptions.workerSrc = pdfWorker as string;
+      const pdf = await pdfjsLib.getDocument({ data: pdfData }).promise;
+      if (pageNumber > pdf.numPages) {
+        throw new Error(`This PDF has ${pdf.numPages} pages. Choose a page from 1 to ${pdf.numPages}.`);
+      }
+      const page = await pdf.getPage(pageNumber);
+      const content = await page.getTextContent();
+      const text = content.items
+        .map((item) => ("str" in item ? (item as { str: string }).str : ""))
+        .filter(Boolean)
+        .join(" ")
+        .trim();
+      if (!text) throw new Error("This PDF page has no selectable text. You can type the passage below instead.");
+      setReferenceText(text.slice(0, 12000));
+      toast.success("Selected page text added — review it before recording");
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Could not scan the page");
+      toast.error(error instanceof Error ? error.message : "Could not extract text from this page");
     } finally {
-      setOcrBusy(false);
-      if (pagePhotoRef.current) pagePhotoRef.current.value = "";
+      setExtractBusy(false);
     }
   }
 
@@ -518,7 +518,7 @@ function ReadingPage() {
                 <div className="flex flex-wrap items-end justify-between gap-3">
                   <div>
                     <div className="text-sm font-semibold">{selectedChapter.bookTitle} · Chapter {selectedChapter.chapterNo}</div>
-                    <p className="text-xs text-muted-foreground">Select the printed page, then scan a photo of its text for accurate comparison.</p>
+                    <p className="text-xs text-muted-foreground">Choose a page in the PDF, then add its text directly for accurate comparison.</p>
                   </div>
                   <div className="w-28">
                     <label htmlFor="reading-page-number" className="text-sm font-medium">Page no.</label>
@@ -528,7 +528,10 @@ function ReadingPage() {
                       min={1}
                       step={1}
                       value={pageNumber}
-                      onChange={(event) => setPageNumber(Math.max(1, Number(event.target.value) || 1))}
+                      onChange={(event) => {
+                        setPageNumber(Math.max(1, Number(event.target.value) || 1));
+                        setReferenceText("");
+                      }}
                       disabled={recording || busy}
                       className="mt-1 w-full rounded-lg border border-border bg-background px-3 py-2 text-sm"
                     />
@@ -544,23 +547,15 @@ function ReadingPage() {
                   />
                 </div>
                 <div className="flex flex-wrap gap-2">
-                  <Button type="button" variant="outline" onClick={() => pagePhotoRef.current?.click()} disabled={ocrBusy || recording || busy}>
-                    {ocrBusy ? <Loader2 className="animate-spin" /> : <Camera />}
-                    {ocrBusy ? "Reading photo…" : "Scan page photo"}
+                  <Button type="button" variant="outline" onClick={() => void extractSelectedPage()} disabled={extractBusy || recording || busy}>
+                    {extractBusy ? <Loader2 className="animate-spin" /> : <ScanText />}
+                    {extractBusy ? "Extracting page…" : "Extract selected page text"}
                   </Button>
                   <Button type="button" variant="ghost" asChild>
                     <a href={`${selectedChapter.pdf_url}#page=${pageNumber}`} target="_blank" rel="noreferrer">
                       <ExternalLink /> Open PDF
                     </a>
                   </Button>
-                  <input
-                    ref={pagePhotoRef}
-                    type="file"
-                    accept="image/*"
-                    capture="environment"
-                    className="hidden"
-                    onChange={(event) => void readPagePhoto(event.target.files?.[0])}
-                  />
                 </div>
                 <label htmlFor="reading-reference-text" className="text-sm font-medium">Page text for AI checking</label>
                 <textarea
@@ -570,10 +565,10 @@ function ReadingPage() {
                   disabled={recording || busy}
                   maxLength={12000}
                   rows={5}
-                  placeholder="Scan the page photo or type/paste the passage you will read aloud. Check any text recognition mistakes here."
+                  placeholder="Extract the selected PDF page or type/paste the passage you will read aloud. Review the text before recording."
                   className="w-full resize-y rounded-lg border border-border bg-background px-3 py-2 text-sm"
                 />
-                <div className="flex items-center gap-2 text-xs text-muted-foreground"><ScanText className="size-4" />{referenceText.trim() ? `${referenceText.trim().split(/\s+/).length} words ready for comparison` : "A photo or pasted passage helps the AI check skipped and changed words."}</div>
+                <div className="flex items-center gap-2 text-xs text-muted-foreground"><ScanText className="size-4" />{referenceText.trim() ? `${referenceText.trim().split(/\s+/).length} words ready for comparison` : "Extracted page text helps the AI check skipped and changed words."}</div>
               </section>
             )}
           </div>
