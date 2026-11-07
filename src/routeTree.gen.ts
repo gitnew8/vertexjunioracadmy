@@ -46,6 +46,7 @@ import { Route as ApiPublicAnalyzeReadingRouteImport } from './routes/api/public
 import { Route as ApiPublicDailyRoomRouteImport } from './routes/api/public/daily-room'
 import { Route as ApiPublicGenerateImageRouteImport } from './routes/api/public/generate-image'
 import { Route as ApiPublicGenerateQuestionsRouteImport } from './routes/api/public/generate-questions'
+import { Route as ApiPublicNcertPdfRouteImport } from './routes/api/public/ncert-pdf'
 import { Route as ApiPublicReadingOcrRouteImport } from './routes/api/public/reading-ocr'
 import { Route as ApiPublicReadingQuizRouteImport } from './routes/api/public/reading-quiz'
 import { Route as ApiPublicResultAnalysisRouteImport } from './routes/api/public/result-analysis'
@@ -250,6 +251,11 @@ const ApiPublicGenerateQuestionsRoute =
     path: '/api/public/generate-questions',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiPublicNcertPdfRoute = ApiPublicNcertPdfRouteImport.update({
+  id: '/api/public/ncert-pdf',
+  path: '/api/public/ncert-pdf',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicReadingOcrRoute = ApiPublicReadingOcrRouteImport.update({
   id: '/api/public/reading-ocr',
   path: '/api/public/reading-ocr',
@@ -377,6 +383,7 @@ export interface FileRoutesByFullPath {
   '/api/public/daily-room': typeof ApiPublicDailyRoomRoute
   '/api/public/generate-image': typeof ApiPublicGenerateImageRoute
   '/api/public/generate-questions': typeof ApiPublicGenerateQuestionsRoute
+  '/api/public/ncert-pdf': typeof ApiPublicNcertPdfRoute
   '/api/public/reading-ocr': typeof ApiPublicReadingOcrRoute
   '/api/public/reading-quiz': typeof ApiPublicReadingQuizRoute
   '/api/public/result-analysis': typeof ApiPublicResultAnalysisRoute
@@ -431,6 +438,7 @@ export interface FileRoutesByTo {
   '/api/public/daily-room': typeof ApiPublicDailyRoomRoute
   '/api/public/generate-image': typeof ApiPublicGenerateImageRoute
   '/api/public/generate-questions': typeof ApiPublicGenerateQuestionsRoute
+  '/api/public/ncert-pdf': typeof ApiPublicNcertPdfRoute
   '/api/public/reading-ocr': typeof ApiPublicReadingOcrRoute
   '/api/public/reading-quiz': typeof ApiPublicReadingQuizRoute
   '/api/public/result-analysis': typeof ApiPublicResultAnalysisRoute
@@ -488,6 +496,7 @@ export interface FileRoutesById {
   '/api/public/daily-room': typeof ApiPublicDailyRoomRoute
   '/api/public/generate-image': typeof ApiPublicGenerateImageRoute
   '/api/public/generate-questions': typeof ApiPublicGenerateQuestionsRoute
+  '/api/public/ncert-pdf': typeof ApiPublicNcertPdfRoute
   '/api/public/reading-ocr': typeof ApiPublicReadingOcrRoute
   '/api/public/reading-quiz': typeof ApiPublicReadingQuizRoute
   '/api/public/result-analysis': typeof ApiPublicResultAnalysisRoute
@@ -546,6 +555,7 @@ export interface FileRouteTypes {
     | '/api/public/daily-room'
     | '/api/public/generate-image'
     | '/api/public/generate-questions'
+    | '/api/public/ncert-pdf'
     | '/api/public/reading-ocr'
     | '/api/public/reading-quiz'
     | '/api/public/result-analysis'
@@ -600,6 +610,7 @@ export interface FileRouteTypes {
     | '/api/public/daily-room'
     | '/api/public/generate-image'
     | '/api/public/generate-questions'
+    | '/api/public/ncert-pdf'
     | '/api/public/reading-ocr'
     | '/api/public/reading-quiz'
     | '/api/public/result-analysis'
@@ -656,6 +667,7 @@ export interface FileRouteTypes {
     | '/api/public/daily-room'
     | '/api/public/generate-image'
     | '/api/public/generate-questions'
+    | '/api/public/ncert-pdf'
     | '/api/public/reading-ocr'
     | '/api/public/reading-quiz'
     | '/api/public/result-analysis'
@@ -690,6 +702,7 @@ export interface RootRouteChildren {
   ApiPublicDailyRoomRoute: typeof ApiPublicDailyRoomRoute
   ApiPublicGenerateImageRoute: typeof ApiPublicGenerateImageRoute
   ApiPublicGenerateQuestionsRoute: typeof ApiPublicGenerateQuestionsRoute
+  ApiPublicNcertPdfRoute: typeof ApiPublicNcertPdfRoute
   ApiPublicReadingOcrRoute: typeof ApiPublicReadingOcrRoute
   ApiPublicReadingQuizRoute: typeof ApiPublicReadingQuizRoute
   ApiPublicResultAnalysisRoute: typeof ApiPublicResultAnalysisRoute
@@ -959,6 +972,13 @@ declare module '@tanstack/react-router' {
       path: '/api/public/generate-questions'
       fullPath: '/api/public/generate-questions'
       preLoaderRoute: typeof ApiPublicGenerateQuestionsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/ncert-pdf': {
+      id: '/api/public/ncert-pdf'
+      path: '/api/public/ncert-pdf'
+      fullPath: '/api/public/ncert-pdf'
+      preLoaderRoute: typeof ApiPublicNcertPdfRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/public/reading-ocr': {
@@ -1231,6 +1251,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicDailyRoomRoute: ApiPublicDailyRoomRoute,
   ApiPublicGenerateImageRoute: ApiPublicGenerateImageRoute,
   ApiPublicGenerateQuestionsRoute: ApiPublicGenerateQuestionsRoute,
+  ApiPublicNcertPdfRoute: ApiPublicNcertPdfRoute,
   ApiPublicReadingOcrRoute: ApiPublicReadingOcrRoute,
   ApiPublicReadingQuizRoute: ApiPublicReadingQuizRoute,
   ApiPublicResultAnalysisRoute: ApiPublicResultAnalysisRoute,

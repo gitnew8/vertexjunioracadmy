@@ -500,7 +500,7 @@ function ReadingPage() {
                 className="mt-1 w-full rounded-lg border border-border bg-background px-3 py-2 text-sm"
               >
                 <option value="">Choose chapter…</option>
-                {bookChapters.map((item) => <option key={item.code} value={item.code}>{item.chapterTitle?.trim() || `Chapter ${item.chapterNo}`} · ${item.code}</option>)}
+                {bookChapters.map((item) => <option key={item.code} value={item.code}>{item.chapterTitle?.trim() || `Chapter ${item.chapterNo}`} · {item.code}</option>)}
               </select>
             </div>
             <div className="sm:col-span-2">
@@ -537,7 +537,7 @@ function ReadingPage() {
                 <div className="overflow-hidden rounded-lg border border-border bg-secondary">
                   <iframe
                     key={`${selectedChapter.code}-${pageNumber}`}
-                    src={`${selectedChapter.pdf_url}#page=${pageNumber}&toolbar=1&navpanes=0`}
+                    src={`/api/public/ncert-pdf?url=${encodeURIComponent(selectedChapter.pdf_url)}#page=${pageNumber}&toolbar=1&navpanes=0`}
                     title={`${selectedChapter.bookTitle}, chapter ${selectedChapter.chapterNo}, page ${pageNumber}`}
                     className="h-[430px] w-full bg-background"
                     loading="lazy"

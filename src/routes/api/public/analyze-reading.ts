@@ -17,6 +17,8 @@ type Analysis = {
   improvement_tips: string[];
   overall_grade: "A" | "B" | "C" | "D";
   summary: string;
+  passage_match_score?: number;
+  missed_or_changed_words?: string[];
 };
 
 export const Route = createFileRoute("/api/public/analyze-reading")({
