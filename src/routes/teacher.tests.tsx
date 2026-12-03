@@ -1,3 +1,12 @@
+import { Printer, ScanLine } from "lucide-react";
+import {
+  createOmrPrintDocument,
+  getOmrEligibleQuestions,
+  scanOmrImage,
+  gradeOmrChoices,
+  type OmrQuestion,
+} from "@/lib/omr";
+
 import { createFileRoute, Link, Outlet, useLocation, useNavigate } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -60,7 +69,64 @@ function TestsPage() {
     toast.success("Test deleted");
     qc.invalidateQueries({ queryKey: ["tests"] });
   }
+  // 1. Print OMR Sheet for this Test
+  async function handlePrintOmr(t: Test) {
+    const { data: questions, error } = await supabase
+      .from("test_questions")
+      .select("*")
+      .eq("test_id", t.id)
+      .order("q_no", { ascending: true });
 
+    if (error || !questions || questions.length === 0) {
+      return toast.error("No questions found for this test to generate OMR");
+    }
+
+    const eligible = getOmrEligibleQuestions(questions as OmrQuestion[]);
+    if (eligible.length === 0) {
+      return toast.error("This test needs MCQ or True/False questions for OMR");
+    }
+
+    const html = createOmrPrintDocument(
+      { id: t.id, title: t.title, student_class: t.student_class, subject: t.subject },
+      eligible
+    );
+
+    const win = window.open("", "_blank");
+    if (win) {
+      win.document.write(html);
+      win.document.close();
+    } else {
+      toast.error("Please allow popups to open the printable OMR sheet");
+    }
+  }
+
+  // 2. Scan OMR photo & auto-check
+  async function handleScanOmr(t: Test, file: File) {
+    const { data: questions } = await supabase
+      .from("test_questions")
+      .select("*")
+      .eq("test_id", t.id)
+      .order("q_no", { ascending: true });
+
+    if (!questions) return toast.error("Could not load test questions");
+    const eligible = getOmrEligibleQuestions(questions as OmrQuestion[]);
+
+    const toastId = toast.loading("Scanning OMR sheet...");
+    try {
+      const answers = await scanOmrImage(file, eligible);
+      const result = gradeOmrChoices(eligible, answers);
+      toast.dismiss(toastId);
+      toast.success(
+        `Score: ${result.totalScore}/${result.maxScore} (${result.percentage}%) — Correct: ${result.correctCount}, Wrong: ${result.wrongCount}`,
+        { duration: 8000 }
+      );
+    } catch (err: any) {
+      toast.dismiss(toastId);
+      toast.error(err.message || "Failed to scan OMR sheet");
+    }
+  }
+
+  
   async function togglePublish(t: Test) {
     const next = t.status === "published" ? "draft" : "published";
     const { error } = await supabase.from("tests").update({ status: next }).eq("id", t.id);
@@ -111,6 +177,32 @@ function TestsPage() {
             className="mt-4 inline-flex items-center gap-2 rounded-lg bg-primary text-primary-foreground px-4 py-2 text-sm font-medium"
           >
             <Plus className="size-4" /> Create test
+            <button
+  onClick={() => handlePrintOmr(t)}
+  className="p-2 rounded-md hover:bg-secondary text-primary"
+  title="Print A4 OMR Sheet"
+>
+  <Printer className="size-4" />
+</button>
+
+<label
+  className="p-2 rounded-md hover:bg-secondary text-emerald-600 cursor-pointer"
+  title="Scan Filled OMR Sheet Photo"
+>
+  <ScanLine className="size-4" />
+  <input
+    type="file"
+    accept="image/*"
+    capture="environment"
+    className="hidden"
+    onChange={(e) => {
+      const file = e.target.files?.[0];
+      if (file) handleScanOmr(t, file);
+      e.target.value = "";
+    }}
+  />
+</label>
+
           </button>
         </div>
       ) : (
