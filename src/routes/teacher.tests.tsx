@@ -1,18 +1,9 @@
-import { Printer, ScanLine } from "lucide-react";
-import {
-  createOmrPrintDocument,
-  getOmrEligibleQuestions,
-  scanOmrImage,
-  gradeOmrChoices,
-  type OmrQuestion,
-} from "@/lib/omr";
-
 import { createFileRoute, Link, Outlet, useLocation, useNavigate } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useState } from "react";
 import { toast } from "sonner";
-import { Plus, ClipboardList, Sparkles, Trash2, Eye, Pencil, CheckCircle2 } from "lucide-react";
+import { Plus, ClipboardList, Sparkles, Trash2, Eye, Pencil, CheckCircle2, Printer, ScanLine } from "lucide-react";
 import {
   Dialog,
   DialogContent,
@@ -23,9 +14,27 @@ import {
 import { QuickTestBuilder } from "@/components/quick-test-builder";
 import { VoiceTestAgent } from "@/components/voice-test-agent";
 import { ChatTestBot } from "@/components/chat-test-bot";
+import { Button } from "@/components/ui/button";
+import {
+  createOmrPrintDocument,
+  getOmrEligibleQuestions,
+  scanOmrImage,
+  gradeOmrChoices,
+  type OmrQuestion,
+} from "@/lib/omr";
 
 export const Route = createFileRoute("/teacher/tests")({
   component: TestsPage,
+  head: () => ({
+    meta: [
+      { title: "Manage Tests | Vertex Junior Academy" },
+      { name: "description", content: "Create, publish, and manage Vertex Junior Academy tests and OMR answer sheets." },
+      { property: "og:title", content: "Manage Tests | Vertex Junior Academy" },
+      { property: "og:description", content: "Create, publish, and manage Vertex Junior Academy tests and OMR answer sheets." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+    ],
+  }),
 });
 
 type Test = {
@@ -71,6 +80,11 @@ function TestsPage() {
   }
   // 1. Print OMR Sheet for this Test
   async function handlePrintOmr(t: Test) {
+    const printWindow = window.open("", "_blank");
+    if (!printWindow) {
+      return toast.error("Please allow popups to open the printable OMR sheet");
+    }
+
     const { data: questions, error } = await supabase
       .from("test_questions")
       .select("*")
@@ -78,51 +92,50 @@ function TestsPage() {
       .order("q_no", { ascending: true });
 
     if (error || !questions || questions.length === 0) {
+      printWindow.close();
       return toast.error("No questions found for this test to generate OMR");
     }
 
     const eligible = getOmrEligibleQuestions(questions as OmrQuestion[]);
     if (eligible.length === 0) {
+      printWindow.close();
       return toast.error("This test needs MCQ or True/False questions for OMR");
     }
 
     const html = createOmrPrintDocument(
-      { id: t.id, title: t.title, student_class: t.student_class, subject: t.subject },
+      { title: t.title, student_class: t.student_class, subject: t.subject },
       eligible
     );
 
-    const win = window.open("", "_blank");
-    if (win) {
-      win.document.write(html);
-      win.document.close();
-    } else {
-      toast.error("Please allow popups to open the printable OMR sheet");
-    }
+    printWindow.document.write(html);
+    printWindow.document.close();
   }
 
   // 2. Scan OMR photo & auto-check
   async function handleScanOmr(t: Test, file: File) {
-    const { data: questions } = await supabase
+    const { data: questions, error } = await supabase
       .from("test_questions")
       .select("*")
       .eq("test_id", t.id)
       .order("q_no", { ascending: true });
 
-    if (!questions) return toast.error("Could not load test questions");
+    if (error || !questions) return toast.error(error?.message || "Could not load test questions");
     const eligible = getOmrEligibleQuestions(questions as OmrQuestion[]);
+    if (eligible.length === 0) return toast.error("This test needs MCQ or True/False questions for OMR");
 
     const toastId = toast.loading("Scanning OMR sheet...");
     try {
-      const answers = await scanOmrImage(file, eligible);
-      const result = gradeOmrChoices(eligible, answers);
+      const scan = await scanOmrImage(file, eligible);
+      const result = gradeOmrChoices(eligible, scan.detected);
+      const percentage = result.total > 0 ? Math.round((result.score / result.total) * 100) : 0;
       toast.dismiss(toastId);
       toast.success(
-        `Score: ${result.totalScore}/${result.maxScore} (${result.percentage}%) — Correct: ${result.correctCount}, Wrong: ${result.wrongCount}`,
+        `Score: ${result.score}/${result.total} (${percentage}%)${scan.multipleMarks.length ? ` · ${scan.multipleMarks.length} multiple marks need review` : ""}`,
         { duration: 8000 }
       );
-    } catch (err: any) {
+    } catch (err) {
       toast.dismiss(toastId);
-      toast.error(err.message || "Failed to scan OMR sheet");
+      toast.error(err instanceof Error ? err.message : "Failed to scan OMR sheet");
     }
   }
 
@@ -177,32 +190,6 @@ function TestsPage() {
             className="mt-4 inline-flex items-center gap-2 rounded-lg bg-primary text-primary-foreground px-4 py-2 text-sm font-medium"
           >
             <Plus className="size-4" /> Create test
-            <button
-  onClick={() => handlePrintOmr(t)}
-  className="p-2 rounded-md hover:bg-secondary text-primary"
-  title="Print A4 OMR Sheet"
->
-  <Printer className="size-4" />
-</button>
-
-<label
-  className="p-2 rounded-md hover:bg-secondary text-emerald-600 cursor-pointer"
-  title="Scan Filled OMR Sheet Photo"
->
-  <ScanLine className="size-4" />
-  <input
-    type="file"
-    accept="image/*"
-    capture="environment"
-    className="hidden"
-    onChange={(e) => {
-      const file = e.target.files?.[0];
-      if (file) handleScanOmr(t, file);
-      e.target.value = "";
-    }}
-  />
-</label>
-
           </button>
         </div>
       ) : (
@@ -276,6 +263,39 @@ function TestsPage() {
                       >
                         <Eye className="size-4" />
                       </Link>
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="icon"
+                        aria-label={`Print OMR sheet for ${t.title}`}
+                        title="Print OMR sheet"
+                        onClick={() => handlePrintOmr(t)}
+                      >
+                        <Printer />
+                      </Button>
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="icon"
+                        aria-label={`Scan filled OMR sheet for ${t.title}`}
+                        title="Scan filled OMR sheet"
+                        onClick={() => document.getElementById(`omr-file-${t.id}`)?.click()}
+                      >
+                        <ScanLine />
+                      </Button>
+                      <input
+                        id={`omr-file-${t.id}`}
+                        type="file"
+                        accept="image/*"
+                        capture="environment"
+                        className="hidden"
+                        aria-label={`Choose a filled OMR sheet for ${t.title}`}
+                        onChange={(event) => {
+                          const file = event.currentTarget.files?.[0];
+                          if (file) void handleScanOmr(t, file);
+                          event.currentTarget.value = "";
+                        }}
+                      />
                       <button
                         onClick={() => deleteTest(t.id)}
                         className="p-2 rounded-md hover:bg-secondary text-destructive"

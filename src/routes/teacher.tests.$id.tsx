@@ -12,14 +12,34 @@ import {
   Save,
   Trash2,
   CheckCircle2,
+  Printer,
+  ScanLine,
 } from "lucide-react";
 import { exportTestPaperPDF, exportAnswerKeyPDF, type ExamQuestion } from "@/lib/exam-export";
 import { exportToExcel, exportToPDF } from "@/lib/export";
+import { Button } from "@/components/ui/button";
+import {
+  createOmrPrintDocument,
+  getOmrEligibleQuestions,
+  scanOmrImage,
+  gradeOmrChoices,
+  type OmrQuestion,
+} from "@/lib/omr";
 
 type SearchParams = { tab?: "questions" | "results" };
 
 export const Route = createFileRoute("/teacher/tests/$id")({
   component: TestDetailPage,
+  head: () => ({
+    meta: [
+      { title: "Test Details | Vertex Junior Academy" },
+      { name: "description", content: "Edit test questions, print OMR answer sheets, and review student results at Vertex Junior Academy." },
+      { property: "og:title", content: "Test Details | Vertex Junior Academy" },
+      { property: "og:description", content: "Edit test questions, print OMR answer sheets, and review student results at Vertex Junior Academy." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+    ],
+  }),
   validateSearch: (s: Record<string, unknown>): SearchParams => ({
     tab: (s.tab as "questions" | "results") || "questions",
   }),
@@ -89,6 +109,41 @@ function TestDetailPage() {
     qc.invalidateQueries({ queryKey: ["test", id] });
   }
 
+  function printOmrSheet() {
+    const eligible = getOmrEligibleQuestions(questions as OmrQuestion[]);
+    if (eligible.length === 0) {
+      return toast.error("This test needs MCQ or True/False questions for OMR");
+    }
+    const printWindow = window.open("", "_blank");
+    if (!printWindow) return toast.error("Please allow popups to open the printable OMR sheet");
+    printWindow.document.write(
+      createOmrPrintDocument(
+        { title: test?.title ?? "Test", student_class: test?.student_class ?? "", subject: test?.subject ?? "" },
+        eligible,
+      ),
+    );
+    printWindow.document.close();
+  }
+
+  async function scanOmrSheet(file: File) {
+    const eligible = getOmrEligibleQuestions(questions as OmrQuestion[]);
+    if (eligible.length === 0) return toast.error("This test needs MCQ or True/False questions for OMR");
+    const toastId = toast.loading("Scanning OMR sheet...");
+    try {
+      const scan = await scanOmrImage(file, eligible);
+      const result = gradeOmrChoices(eligible, scan.detected);
+      const percentage = result.total > 0 ? Math.round((result.score / result.total) * 100) : 0;
+      toast.dismiss(toastId);
+      toast.success(
+        `Score: ${result.score}/${result.total} (${percentage}%)${scan.multipleMarks.length ? ` · ${scan.multipleMarks.length} multiple marks need review` : ""}`,
+        { duration: 8000 },
+      );
+    } catch (error) {
+      toast.dismiss(toastId);
+      toast.error(error instanceof Error ? error.message : "Failed to scan OMR sheet");
+    }
+  }
+
   if (!test) {
     return <div className="p-8 text-sm text-muted-foreground">Loading…</div>;
   }
@@ -112,6 +167,29 @@ function TestDetailPage() {
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
+          <Button type="button" variant="outline" onClick={printOmrSheet}>
+            <Printer /> Print OMR sheet
+          </Button>
+          <Button
+            type="button"
+            variant="outline"
+            onClick={() => document.getElementById(`omr-upload-${id}`)?.click()}
+          >
+            <ScanLine /> Scan OMR sheet
+          </Button>
+          <input
+            id={`omr-upload-${id}`}
+            type="file"
+            accept="image/*"
+            capture="environment"
+            className="hidden"
+            aria-label={`Choose a filled OMR sheet for ${test.title}`}
+            onChange={(event) => {
+              const file = event.currentTarget.files?.[0];
+              if (file) void scanOmrSheet(file);
+              event.currentTarget.value = "";
+            }}
+          />
           <button
             onClick={() =>
               exportTestPaperPDF(
