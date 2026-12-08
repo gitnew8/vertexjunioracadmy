@@ -1,3 +1,4 @@
 - [ ] Preserve completed test outcomes after deleting their tests, including student history, rankings, and reward calculations.
 - [ ] Resolve the three outstanding public-write/read RLS findings after confirming an access design that does not break teacher workflows.
 - [ ] Build NCERT guided reading: choose a class, book and chapter; open a numbered PDF page; add page text by photo OCR or typing; record and receive passage-aware AI feedback.
+- [ ] Build Daily Word Meaning on the student dashboard with class-based words, progress, speech, and history; wait for approved vocabulary content before adding words.
