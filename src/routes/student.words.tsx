@@ -38,7 +38,8 @@ function DailyWordsPage() {
   const [speakingWord, setSpeakingWord] = useState<string | null>(null);
 
   useEffect(() => {
-    const raw = localStorage.getItem(SESSION_KEY);
+    const raw = sessionStorage.getItem(SESSION_KEY) || localStorage.getItem(SESSION_KEY);
+
     if (!raw) {
       window.location.href = "/student";
       return;
