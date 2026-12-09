@@ -36,6 +36,20 @@
       "when": 1793692990404,
       "tag": "0004_student_visits",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1796789887820,
+      "tag": "0005_daily_vocabulary_tables",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1796789906445,
+      "tag": "0006_secure_daily_vocabulary_storage",
+      "breakpoints": true
     }
   ]
 }

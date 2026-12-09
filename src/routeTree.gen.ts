@@ -22,6 +22,7 @@ import { Route as StudentImagineRouteImport } from './routes/student.imagine'
 import { Route as StudentProfileRouteImport } from './routes/student.profile'
 import { Route as StudentReadingRouteImport } from './routes/student.reading'
 import { Route as StudentReadingPracticeRouteImport } from './routes/student.reading-practice'
+import { Route as StudentWordsRouteImport } from './routes/student.words'
 import { Route as TeacherIndexRouteImport } from './routes/teacher.index'
 import { Route as TeacherAnnouncementsRouteImport } from './routes/teacher.announcements'
 import { Route as TeacherClassesRouteImport } from './routes/teacher.classes'
@@ -44,6 +45,7 @@ import { Route as ApiPublicAiStudyChatRouteImport } from './routes/api/public/ai
 import { Route as ApiPublicAnalyzePaperRouteImport } from './routes/api/public/analyze-paper'
 import { Route as ApiPublicAnalyzeReadingRouteImport } from './routes/api/public/analyze-reading'
 import { Route as ApiPublicDailyRoomRouteImport } from './routes/api/public/daily-room'
+import { Route as ApiPublicDailyWordsRouteImport } from './routes/api/public/daily-words'
 import { Route as ApiPublicGenerateImageRouteImport } from './routes/api/public/generate-image'
 import { Route as ApiPublicGenerateQuestionsRouteImport } from './routes/api/public/generate-questions'
 import { Route as ApiPublicNcertPdfRouteImport } from './routes/api/public/ncert-pdf'
@@ -128,6 +130,11 @@ const StudentReadingRoute = StudentReadingRouteImport.update({
 const StudentReadingPracticeRoute = StudentReadingPracticeRouteImport.update({
   id: '/reading-practice',
   path: '/reading-practice',
+  getParentRoute: () => StudentRoute,
+} as any)
+const StudentWordsRoute = StudentWordsRouteImport.update({
+  id: '/words',
+  path: '/words',
   getParentRoute: () => StudentRoute,
 } as any)
 const TeacherIndexRoute = TeacherIndexRouteImport.update({
@@ -238,6 +245,11 @@ const ApiPublicAnalyzeReadingRoute = ApiPublicAnalyzeReadingRouteImport.update({
 const ApiPublicDailyRoomRoute = ApiPublicDailyRoomRouteImport.update({
   id: '/api/public/daily-room',
   path: '/api/public/daily-room',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicDailyWordsRoute = ApiPublicDailyWordsRouteImport.update({
+  id: '/api/public/daily-words',
+  path: '/api/public/daily-words',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiPublicGenerateImageRoute = ApiPublicGenerateImageRouteImport.update({
@@ -359,6 +371,7 @@ export interface FileRoutesByFullPath {
   '/student/profile': typeof StudentProfileRoute
   '/student/reading': typeof StudentReadingRoute
   '/student/reading-practice': typeof StudentReadingPracticeRoute
+  '/student/words': typeof StudentWordsRoute
   '/teacher/announcements': typeof TeacherAnnouncementsRoute
   '/teacher/classes': typeof TeacherClassesRoute
   '/teacher/curriculum': typeof TeacherCurriculumRoute
@@ -381,6 +394,7 @@ export interface FileRoutesByFullPath {
   '/api/public/analyze-paper': typeof ApiPublicAnalyzePaperRoute
   '/api/public/analyze-reading': typeof ApiPublicAnalyzeReadingRoute
   '/api/public/daily-room': typeof ApiPublicDailyRoomRoute
+  '/api/public/daily-words': typeof ApiPublicDailyWordsRoute
   '/api/public/generate-image': typeof ApiPublicGenerateImageRoute
   '/api/public/generate-questions': typeof ApiPublicGenerateQuestionsRoute
   '/api/public/ncert-pdf': typeof ApiPublicNcertPdfRoute
@@ -415,6 +429,7 @@ export interface FileRoutesByTo {
   '/student/profile': typeof StudentProfileRoute
   '/student/reading': typeof StudentReadingRoute
   '/student/reading-practice': typeof StudentReadingPracticeRoute
+  '/student/words': typeof StudentWordsRoute
   '/teacher/announcements': typeof TeacherAnnouncementsRoute
   '/teacher/classes': typeof TeacherClassesRoute
   '/teacher/curriculum': typeof TeacherCurriculumRoute
@@ -436,6 +451,7 @@ export interface FileRoutesByTo {
   '/api/public/analyze-paper': typeof ApiPublicAnalyzePaperRoute
   '/api/public/analyze-reading': typeof ApiPublicAnalyzeReadingRoute
   '/api/public/daily-room': typeof ApiPublicDailyRoomRoute
+  '/api/public/daily-words': typeof ApiPublicDailyWordsRoute
   '/api/public/generate-image': typeof ApiPublicGenerateImageRoute
   '/api/public/generate-questions': typeof ApiPublicGenerateQuestionsRoute
   '/api/public/ncert-pdf': typeof ApiPublicNcertPdfRoute
@@ -472,6 +488,7 @@ export interface FileRoutesById {
   '/student/profile': typeof StudentProfileRoute
   '/student/reading': typeof StudentReadingRoute
   '/student/reading-practice': typeof StudentReadingPracticeRoute
+  '/student/words': typeof StudentWordsRoute
   '/teacher/announcements': typeof TeacherAnnouncementsRoute
   '/teacher/classes': typeof TeacherClassesRoute
   '/teacher/curriculum': typeof TeacherCurriculumRoute
@@ -494,6 +511,7 @@ export interface FileRoutesById {
   '/api/public/analyze-paper': typeof ApiPublicAnalyzePaperRoute
   '/api/public/analyze-reading': typeof ApiPublicAnalyzeReadingRoute
   '/api/public/daily-room': typeof ApiPublicDailyRoomRoute
+  '/api/public/daily-words': typeof ApiPublicDailyWordsRoute
   '/api/public/generate-image': typeof ApiPublicGenerateImageRoute
   '/api/public/generate-questions': typeof ApiPublicGenerateQuestionsRoute
   '/api/public/ncert-pdf': typeof ApiPublicNcertPdfRoute
@@ -531,6 +549,7 @@ export interface FileRouteTypes {
     | '/student/profile'
     | '/student/reading'
     | '/student/reading-practice'
+    | '/student/words'
     | '/teacher/announcements'
     | '/teacher/classes'
     | '/teacher/curriculum'
@@ -553,6 +572,7 @@ export interface FileRouteTypes {
     | '/api/public/analyze-paper'
     | '/api/public/analyze-reading'
     | '/api/public/daily-room'
+    | '/api/public/daily-words'
     | '/api/public/generate-image'
     | '/api/public/generate-questions'
     | '/api/public/ncert-pdf'
@@ -587,6 +607,7 @@ export interface FileRouteTypes {
     | '/student/profile'
     | '/student/reading'
     | '/student/reading-practice'
+    | '/student/words'
     | '/teacher/announcements'
     | '/teacher/classes'
     | '/teacher/curriculum'
@@ -608,6 +629,7 @@ export interface FileRouteTypes {
     | '/api/public/analyze-paper'
     | '/api/public/analyze-reading'
     | '/api/public/daily-room'
+    | '/api/public/daily-words'
     | '/api/public/generate-image'
     | '/api/public/generate-questions'
     | '/api/public/ncert-pdf'
@@ -643,6 +665,7 @@ export interface FileRouteTypes {
     | '/student/profile'
     | '/student/reading'
     | '/student/reading-practice'
+    | '/student/words'
     | '/teacher/announcements'
     | '/teacher/classes'
     | '/teacher/curriculum'
@@ -665,6 +688,7 @@ export interface FileRouteTypes {
     | '/api/public/analyze-paper'
     | '/api/public/analyze-reading'
     | '/api/public/daily-room'
+    | '/api/public/daily-words'
     | '/api/public/generate-image'
     | '/api/public/generate-questions'
     | '/api/public/ncert-pdf'
@@ -700,6 +724,7 @@ export interface RootRouteChildren {
   ApiPublicAnalyzePaperRoute: typeof ApiPublicAnalyzePaperRoute
   ApiPublicAnalyzeReadingRoute: typeof ApiPublicAnalyzeReadingRoute
   ApiPublicDailyRoomRoute: typeof ApiPublicDailyRoomRoute
+  ApiPublicDailyWordsRoute: typeof ApiPublicDailyWordsRoute
   ApiPublicGenerateImageRoute: typeof ApiPublicGenerateImageRoute
   ApiPublicGenerateQuestionsRoute: typeof ApiPublicGenerateQuestionsRoute
   ApiPublicNcertPdfRoute: typeof ApiPublicNcertPdfRoute
@@ -804,6 +829,13 @@ declare module '@tanstack/react-router' {
       path: '/reading-practice'
       fullPath: '/student/reading-practice'
       preLoaderRoute: typeof StudentReadingPracticeRouteImport
+      parentRoute: typeof StudentRoute
+    }
+    '/student/words': {
+      id: '/student/words'
+      path: '/words'
+      fullPath: '/student/words'
+      preLoaderRoute: typeof StudentWordsRouteImport
       parentRoute: typeof StudentRoute
     }
     '/teacher/': {
@@ -958,6 +990,13 @@ declare module '@tanstack/react-router' {
       path: '/api/public/daily-room'
       fullPath: '/api/public/daily-room'
       preLoaderRoute: typeof ApiPublicDailyRoomRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/daily-words': {
+      id: '/api/public/daily-words'
+      path: '/api/public/daily-words'
+      fullPath: '/api/public/daily-words'
+      preLoaderRoute: typeof ApiPublicDailyWordsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/public/generate-image': {
@@ -1147,6 +1186,7 @@ interface StudentRouteChildren {
   StudentProfileRoute: typeof StudentProfileRoute
   StudentReadingRoute: typeof StudentReadingRoute
   StudentReadingPracticeRoute: typeof StudentReadingPracticeRoute
+  StudentWordsRoute: typeof StudentWordsRoute
   StudentClassCodeRoute: typeof StudentClassCodeRoute
   StudentTestIdRoute: typeof StudentTestIdRoute
   StudentVisualIdRoute: typeof StudentVisualIdRoute
@@ -1159,6 +1199,7 @@ const StudentRouteChildren: StudentRouteChildren = {
   StudentProfileRoute: StudentProfileRoute,
   StudentReadingRoute: StudentReadingRoute,
   StudentReadingPracticeRoute: StudentReadingPracticeRoute,
+  StudentWordsRoute: StudentWordsRoute,
   StudentClassCodeRoute: StudentClassCodeRoute,
   StudentTestIdRoute: StudentTestIdRoute,
   StudentVisualIdRoute: StudentVisualIdRoute,
@@ -1249,6 +1290,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicAnalyzePaperRoute: ApiPublicAnalyzePaperRoute,
   ApiPublicAnalyzeReadingRoute: ApiPublicAnalyzeReadingRoute,
   ApiPublicDailyRoomRoute: ApiPublicDailyRoomRoute,
+  ApiPublicDailyWordsRoute: ApiPublicDailyWordsRoute,
   ApiPublicGenerateImageRoute: ApiPublicGenerateImageRoute,
   ApiPublicGenerateQuestionsRoute: ApiPublicGenerateQuestionsRoute,
   ApiPublicNcertPdfRoute: ApiPublicNcertPdfRoute,

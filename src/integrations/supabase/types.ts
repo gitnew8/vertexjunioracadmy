@@ -193,6 +193,31 @@ export type Database = {
         }
         Relationships: []
       }
+      daily_vocabulary: {
+        Row: {
+          assigned_date: string
+          created_at: string
+          id: string
+          student_class: string
+          words: NonNullable<Json>
+        }
+        ComputedFields: never
+        Insert: {
+          assigned_date: string
+          created_at?: string
+          id?: string
+          student_class: string
+          words: NonNullable<Json>
+        }
+        Update: {
+          assigned_date?: string
+          created_at?: string
+          id?: string
+          student_class?: string
+          words?: NonNullable<Json>
+        }
+        Relationships: []
+      }
       exam_security_events: {
         Row: {
           attempt_id: string | null
@@ -1085,6 +1110,37 @@ export type Database = {
           student_id?: string | null
           student_name?: string
           visited_at?: string
+        }
+        Relationships: []
+      }
+      student_word_progress: {
+        Row: {
+          assigned_date: string
+          created_at: string
+          id: string
+          learned_words: NonNullable<Json>
+          login_number: string
+          student_class: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          assigned_date: string
+          created_at?: string
+          id?: string
+          learned_words?: NonNullable<Json>
+          login_number: string
+          student_class: string
+          updated_at?: string
+        }
+        Update: {
+          assigned_date?: string
+          created_at?: string
+          id?: string
+          learned_words?: NonNullable<Json>
+          login_number?: string
+          student_class?: string
+          updated_at?: string
         }
         Relationships: []
       }
