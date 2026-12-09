@@ -1,6 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
 import "@tanstack/react-start";
-import { supabase } from "@/integrations/supabase/client";
 
 export type WordItem = {
   word: string;
@@ -17,7 +16,7 @@ function getEffectiveIstDate(): string {
   // IST is UTC + 5h 30m
   const istOffsetMs = (5 * 60 + 30) * 60 * 1000;
   const istDate = new Date(now.getTime() + istOffsetMs);
-  
+
   // If before 4:00 AM IST, count as previous day
   if (istDate.getUTCHours() < 4) {
     istDate.setUTCDate(istDate.getUTCDate() - 1);
@@ -25,18 +24,21 @@ function getEffectiveIstDate(): string {
   return istDate.toISOString().slice(0, 10);
 }
 
-function getClassLevelPrompt(studentClass: string): string {
+function getClassLevelGuidance(studentClass: string): string {
   const c = studentClass.trim().toLowerCase();
   if (c.includes("nur") || c.includes("lkg") || c.includes("ukg")) {
-    return "Very basic, simple everyday kindergarten phonics words (e.g. Apple, Sun, Water, Smile, Star, Bird).";
+    return "Very basic kindergarten phonics & sight words (simple everyday objects, colors, animals, feelings, family). Age 3-5.";
   }
   if (c === "1" || c === "2" || c.includes("class 1") || c.includes("class 2")) {
-    return "Beginner primary school words (e.g. Brave, Honest, Garden, Friend, Bright, Honest).";
+    return "Primary school foundation vocabulary: descriptive adjectives, common action verbs, classroom & nature nouns. Age 6-7.";
   }
   if (c === "3" || c === "4" || c === "5" || ["3", "4", "5"].some((x) => c.includes(x))) {
-    return "Elementary school vocabulary (e.g. Curious, Protect, Generous, Journey, Wonder, Ancient).";
+    return "Upper primary school vocabulary: expressive verbs, curiosity, virtues, science & environment, simple idioms. Age 8-10.";
   }
-  return "Intermediate school vocabulary for Class 6-8 (e.g. Persevere, Diligent, Significant, Accomplish, Compassion, Tremendous).";
+  if (c === "6" || c === "7" || c === "8" || ["6", "7", "8"].some((x) => c.includes(x))) {
+    return "Middle school academic and conversational vocabulary: character traits, analytical verbs, thought-provoking adjectives, textbook concepts. Age 11-14.";
+  }
+  return "High school vocabulary: sophisticated communication, formal writing, analytical and critical thinking terms. Age 14+.";
 }
 
 export const Route = createFileRoute("/api/public/daily-words")({
@@ -49,20 +51,25 @@ export const Route = createFileRoute("/api/public/daily-words")({
         const history = url.searchParams.get("history") === "true";
         const targetDate = getEffectiveIstDate();
 
+        // Load admin client for secure backend database operations
+        const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+
+        // 1. History mode: fetch past assigned words
         if (history) {
-          const { data } = await supabase
+          const { data } = await supabaseAdmin
             .from("daily_vocabulary")
             .select("*")
             .eq("student_class", studentClass)
             .order("assigned_date", { ascending: false })
-            .limit(15);
+            .limit(20);
+
           return new Response(JSON.stringify({ history: data || [] }), {
             headers: { "Content-Type": "application/json" },
           });
         }
 
-        // 1. Check if words already exist in database for today
-        const { data: existing } = await supabase
+        // 2. Check if words already generated & cached for today
+        const { data: existing } = await supabaseAdmin
           .from("daily_vocabulary")
           .select("*")
           .eq("student_class", studentClass)
@@ -70,31 +77,75 @@ export const Route = createFileRoute("/api/public/daily-words")({
           .maybeSingle();
 
         let words: WordItem[] = [];
+
         if (existing?.words && Array.isArray(existing.words) && existing.words.length > 0) {
           words = existing.words as WordItem[];
         } else {
-          // 2. Generate with Gemini AI
+          // 3. Fetch past assigned words to prevent repetitions
+          const { data: pastRows } = await supabaseAdmin
+            .from("daily_vocabulary")
+            .select("words")
+            .eq("student_class", studentClass)
+            .order("assigned_date", { ascending: false })
+            .limit(45);
+
+          const pastWordsSet = new Set<string>();
+          if (pastRows) {
+            for (const row of pastRows) {
+              if (Array.isArray(row.words)) {
+                for (const item of row.words) {
+                  if (item && typeof item === "object" && (item as any).word) {
+                    pastWordsSet.add(String((item as any).word).trim().toLowerCase());
+                  }
+                }
+              }
+            }
+          }
+          const pastWordsList = Array.from(pastWordsSet).slice(0, 80);
+
+          // 4. Generate 5 unique words via Gemini / Lovable AI
           const geminiKey = process.env.GEMINI_API_KEY || process.env.Gemini_API_Key_2;
           const lovableKey = process.env.LOVABLE_API_KEY;
 
-          const levelGuide = getClassLevelPrompt(studentClass);
-          const prompt = `You are a school vocabulary expert at Vertex Junior Academy.
-Generate exactly 5 new English vocabulary words for school students of Class "${studentClass}".
-Vocabulary Level Guide: ${levelGuide}
+          const levelGuidance = getClassLevelGuidance(studentClass);
+          const dayName = new Date().toLocaleDateString("en-US", { weekday: "long" });
 
-Return ONLY a valid JSON array of 5 objects with NO markdown formatting, no code blocks:
+          const prompt = `You are a curriculum and vocabulary expert at Vertex Junior Academy.
+Today is ${dayName}, ${targetDate}.
+Task: Generate exactly 5 FRESH, INSPIRING English vocabulary words for school students of Class "${studentClass}".
+
+Pedagogical Level:
+${levelGuidance}
+
+STRICT EXCLUSION RULE:
+${
+  pastWordsList.length > 0
+    ? `Do NOT use any of these recently taught words (case-insensitive): [${pastWordsList.join(", ")}].`
+    : "Pick fresh, practical words that school students can use in writing, reading, and conversation."
+}
+
+Requirements:
+- Pick diverse, meaningful words with educational value.
+- Accurate Hindi meaning with brief context/synonym in brackets.
+- Phonetic English pronunciation guide (e.g. RES-kyoo).
+- Natural Hindi pronunciation written in Devanagari script (e.g. रेस्क्यू).
+- A natural, school-appropriate example sentence.
+- Accurate Hindi translation of the sentence.
+
+Return ONLY a valid JSON array of 5 objects (NO markdown blocks, NO backticks, NO extra text):
 [
   {
-    "word": "Curious",
-    "hindi_meaning": "जिज्ञासु (जानने का इच्छुक)",
-    "english_pronunciation": "KYOOR-ee-uhs",
-    "hindi_pronunciation": "क्यूरियस",
-    "example_sentence": "The curious boy opened the gift box.",
-    "example_hindi": "जिज्ञासु लड़के ने उपहार का डिब्बा खोला।"
+    "word": "<Word>",
+    "hindi_meaning": "<अर्थ>",
+    "english_pronunciation": "<PRONUNCIATION>",
+    "hindi_pronunciation": "<उच्चारण>",
+    "example_sentence": "<Sentence>",
+    "example_hindi": "<हिंदी अनुवाद>"
   }
 ]`;
 
           let generatedJson = "";
+
           if (geminiKey) {
             try {
               const res = await fetch(
@@ -104,7 +155,7 @@ Return ONLY a valid JSON array of 5 objects with NO markdown formatting, no code
                   headers: { "Content-Type": "application/json" },
                   body: JSON.stringify({
                     contents: [{ parts: [{ text: prompt }] }],
-                    generationConfig: { temperature: 0.7, maxOutputTokens: 1200 },
+                    generationConfig: { temperature: 0.85, maxOutputTokens: 1400 },
                   }),
                 }
               );
@@ -113,7 +164,7 @@ Return ONLY a valid JSON array of 5 objects with NO markdown formatting, no code
                 generatedJson = data.candidates?.[0]?.content?.parts?.[0]?.text || "";
               }
             } catch (err) {
-              console.error("Gemini call error:", err);
+              console.error("Gemini API error:", err);
             }
           }
 
@@ -121,10 +172,14 @@ Return ONLY a valid JSON array of 5 objects with NO markdown formatting, no code
             try {
               const res = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
                 method: "POST",
-                headers: { Authorization: `Bearer ${lovableKey}`, "Content-Type": "application/json" },
+                headers: {
+                  Authorization: `Bearer ${lovableKey}`,
+                  "Content-Type": "application/json",
+                },
                 body: JSON.stringify({
                   model: "google/gemini-2.5-flash",
                   messages: [{ role: "user", content: prompt }],
+                  temperature: 0.85,
                 }),
               });
               if (res.ok) {
@@ -136,33 +191,38 @@ Return ONLY a valid JSON array of 5 objects with NO markdown formatting, no code
             }
           }
 
-          // Parse JSON
+          // Parse and validate JSON
           try {
-            const clean = generatedJson.replace(/```json|```/g, "").trim();
+            const clean = generatedJson
+              .replace(/```(?:json)?/gi, "")
+              .replace(/```/g, "")
+              .trim();
             const parsed = JSON.parse(clean);
             if (Array.isArray(parsed) && parsed.length > 0) {
               words = parsed as WordItem[];
-              // Cache in database
-              await supabase.from("daily_vocabulary").insert({
+
+              // Cache today's words in database
+              await supabaseAdmin.from("daily_vocabulary").insert({
                 student_class: studentClass,
                 assigned_date: targetDate,
                 words: words as unknown as any,
               });
             }
           } catch (e) {
-            console.error("Failed to parse AI output:", e, generatedJson);
+            console.error("Failed to parse daily words output:", e, generatedJson);
           }
         }
 
-        // 3. Load student's learned progress if login provided
+        // 5. Load student's learned words progress for today
         let learnedWords: string[] = [];
         if (loginNumber) {
-          const { data: prog } = await supabase
+          const { data: prog } = await supabaseAdmin
             .from("student_word_progress")
             .select("learned_words")
             .eq("login_number", loginNumber)
             .eq("assigned_date", targetDate)
             .maybeSingle();
+
           if (prog?.learned_words && Array.isArray(prog.learned_words)) {
             learnedWords = prog.learned_words as string[];
           }
@@ -186,15 +246,19 @@ Return ONLY a valid JSON array of 5 objects with NO markdown formatting, no code
           return new Response("Missing parameters", { status: 400 });
         }
         const targetDate = getEffectiveIstDate();
+        const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
 
-        const { data: existing } = await supabase
+        const { data: existing } = await supabaseAdmin
           .from("student_word_progress")
           .select("*")
           .eq("login_number", login_number)
           .eq("assigned_date", targetDate)
           .maybeSingle();
 
-        let current: string[] = Array.isArray(existing?.learned_words) ? (existing.learned_words as string[]) : [];
+        let current: string[] = Array.isArray(existing?.learned_words)
+          ? (existing.learned_words as string[])
+          : [];
+
         if (learned) {
           if (!current.includes(word)) current.push(word);
         } else {
@@ -202,12 +266,15 @@ Return ONLY a valid JSON array of 5 objects with NO markdown formatting, no code
         }
 
         if (existing?.id) {
-          await supabase
+          await supabaseAdmin
             .from("student_word_progress")
-            .update({ learned_words: current as unknown as any, updated_at: new Date().toISOString() })
+            .update({
+              learned_words: current as unknown as any,
+              updated_at: new Date().toISOString(),
+            })
             .eq("id", existing.id);
         } else {
-          await supabase.from("student_word_progress").insert({
+          await supabaseAdmin.from("student_word_progress").insert({
             login_number,
             student_class,
             assigned_date: targetDate,
