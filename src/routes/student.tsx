@@ -5,7 +5,7 @@ import { createFileRoute, Link, Outlet, useLocation } from "@tanstack/react-rout
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import type { ReportRow } from "@/lib/types";
-import { GraduationCap, LogOut, Calendar, ExternalLink, Copy, Download, Receipt, BookOpen, Eye, FileText, Image as ImageIcon, File as FileIcon, LayoutDashboard, ClipboardList, BookOpenCheck, Video, Wallet, ChartNoAxesColumn, Sparkles, Mic, Palette, ChevronRight, Code2 } from "lucide-react";
+import { GraduationCap, LogOut, Calendar, ExternalLink, Copy, Download, Receipt, BookOpen, Eye, FileText, Image as ImageIcon, File as FileIcon, LayoutDashboard, ClipboardList, BookOpenCheck, Video, Wallet, ChartNoAxesColumn, Sparkles, Mic, Palette, ChevronRight, Code2, FlaskConical } from "lucide-react";
 import { generateReceiptPdf } from "@/lib/receipt";
 import { toast, Toaster } from "sonner";
 import { RewardProgressCard } from "@/components/reward-progress-card";
@@ -913,13 +913,15 @@ function StudentReports({ session }: { session: Session }) {
     { key: "fees", label: "Fees", icon: Wallet },
     { key: "results", label: "Results", icon: ChartNoAxesColumn },
   ] as const;
-    const aiTools = [
+      const aiTools = [
     { to: "/student/words", title: "Daily Word Meaning", sub: "हर दिन 5 नए शब्द सीखें 🚀", icon: BookOpen, grad: "from-amber-500 to-orange-600" },
+    { to: "/student/sciencelab", title: "3D Science Lab", sub: "3D में विज्ञान प्रयोग देखें 🔬", icon: FlaskConical, grad: "from-cyan-500 to-blue-600" },
     { to: "/student/ai", title: "AI Study Helper", sub: "Doubt पूछें, step-by-step", icon: Sparkles, grad: "from-violet-500 to-indigo-600" },
     { to: "/student/reading", title: "Reading Practice", sub: "बोलकर पढ़ें, score पाएँ", icon: Mic, grad: "from-emerald-500 to-teal-600" },
     { to: "/student/code-studio", title: "Code Studio", sub: "AI से web page बनाएँ", icon: Code2, grad: "from-sky-500 to-blue-600" },
     { to: "/student/imagine", title: "AI Art Studio", sub: "Ideas को चित्र में", icon: Palette, grad: "from-fuchsia-500 to-pink-600" },
   ] as const;
+
 
   const initials = session.name.split(" ").map((w) => w[0]).join("").slice(0, 2).toUpperCase();
 
