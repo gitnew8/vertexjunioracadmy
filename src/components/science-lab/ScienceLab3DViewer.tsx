@@ -119,7 +119,8 @@ export default function ScienceLab3DViewer({experiment}:Props) {
   const mountRef=useRef<HTMLDivElement|null>(null);
   const [playing,setPlaying]=useState(true);
   const [speed,setSpeed]=useState(1);
-  const [zoom,setZoom]=useState(1);
+  const playingRef=useRef(playing); playingRef.current=playing;
+  const speedRef=useRef(speed); speedRef.current=speed;
   const [hint,setHint]=useState("Drag to rotate • Scroll to zoom");
   useEffect(()=>{
     const mount=mountRef.current;if(!mount)return;
@@ -141,14 +142,14 @@ export default function ScienceLab3DViewer({experiment}:Props) {
     const up=()=>{dragging=false;};
     const wheel=(e:WheelEvent)=>{e.preventDefault();camera.position.multiplyScalar(e.deltaY>0?1.08:.92);camera.position.clampLength(4,18);};
     renderer.domElement.addEventListener("pointerdown",down);window.addEventListener("pointermove",move);window.addEventListener("pointerup",up);renderer.domElement.addEventListener("wheel",wheel,{passive:false});window.addEventListener("resize",resize);
-    const animate=()=>{frame=requestAnimationFrame(animate);if(playing){group.rotation.y+=.003*speed;group.rotation.x+=(rotX-group.rotation.x)*.025;group.rotation.y+=(rotY-group.rotation.y)*.025;}renderer.render(scene,camera);};
+    const animate=()=>{frame=requestAnimationFrame(animate);if(playingRef.current){group.rotation.y+=.003*speedRef.current;group.rotation.x+=(rotX-group.rotation.x)*.025;group.rotation.y+=(rotY-group.rotation.y)*.025;}renderer.render(scene,camera);};
     animate();
     return ()=>{cancelAnimationFrame(frame);window.removeEventListener("resize",resize);window.removeEventListener("pointermove",move);window.removeEventListener("pointerup",up);renderer.domElement.removeEventListener("pointerdown",down);renderer.domElement.removeEventListener("wheel",wheel);scene.traverse(o=>{const m=o as THREE.Mesh;if(m.geometry)m.geometry.dispose();if(m.material){const mats=Array.isArray(m.material)?m.material:[m.material];mats.forEach(v=>v.dispose());}});renderer.dispose();renderer.domElement.remove();};
-  },[experiment,playing,speed]);
+  },[experiment]);
   return <div className="flex h-full min-h-[420px] w-full flex-col bg-[#07111f] text-white">
     <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 bg-slate-900/80 px-4 py-2">
       <div><div className="text-sm font-bold">{experiment.title}</div><div className="text-[11px] text-slate-400">{experiment.category.toUpperCase()} • Interactive 3D Model</div></div>
-      <div className="flex items-center gap-2"><button onClick={()=>setPlaying(v=>!v)} className="rounded-lg bg-cyan-400 px-3 py-1.5 text-xs font-bold text-slate-950">{playing?"Pause":"Play"}</button><button onClick={()=>{setPlaying(false);setSpeed(1);setZoom(1);setPlaying(true);}} className="rounded-lg border border-white/20 px-3 py-1.5 text-xs">Reset</button></div>
+      <div className="flex items-center gap-2"><button onClick={()=>setPlaying(v=>!v)} className="rounded-lg bg-cyan-400 px-3 py-1.5 text-xs font-bold text-slate-950">{playing?"Pause":"Play"}</button><button onClick={()=>{setPlaying(false);setSpeed(1);setPlaying(true);}} className="rounded-lg border border-white/20 px-3 py-1.5 text-xs">Reset</button></div>
     </div>
     <div className="relative min-h-0 flex-1">
       <div ref={mountRef} className="absolute inset-0 touch-none" />
