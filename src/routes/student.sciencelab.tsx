@@ -1,4 +1,5 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { SCIENCE_LAB_EXPERIMENTS, type ScienceExperiment } from "@/data/scienceLabExperiments";
 import { useState, useEffect, useMemo, useRef } from "react";
 import {
   ArrowLeft,
@@ -29,79 +30,8 @@ export const Route = createFileRoute("/student/sciencelab")({
   }),
 });
 
-interface Experiment {
-  id: string;
-  title: string;
-  category: "physics" | "chemistry" | "biology" | "math";
-  difficulty: "Beginner" | "Intermediate" | "Advanced";
-  description: string;
-  icon: string;
-  color: string;
-  topics: string[];
-}
-
-const EXPERIMENTS: Experiment[] = [
-  {
-    id: "pendulum",
-    title: "Simple Pendulum (सरल लोलक)",
-    category: "physics",
-    difficulty: "Beginner",
-    description: "लंबाई, द्रव्यमान और गुरुत्वाकर्षण बदलकर पेंडुलम के दोलन, गतिज ऊर्जा और स्थितिज ऊर्जा का लाइव अध्ययन करें।",
-    icon: "🔄",
-    color: "#3b82f6",
-    topics: ["Oscillation", "Period", "Gravity", "Kinetic Energy"],
-  },
-  {
-    id: "projectile-motion",
-    title: "Projectile Motion (प्रक्षेप्य गति)",
-    category: "physics",
-    difficulty: "Beginner",
-    description: "विभिन्न कोणों और गति पर तोप का गोला दागकर परवलयाकार प्रक्षेप्य पथ का अध्ययन करें।",
-    icon: "🎯",
-    color: "#3b82f6",
-    topics: ["Trajectory", "Range", "Velocity", "Gravity"],
-  },
-  {
-    id: "ohms-law",
-    title: "Ohm's Law & Circuit (ओम का नियम)",
-    category: "physics",
-    difficulty: "Beginner",
-    description: "वोल्टेज और प्रतिरोध बदलकर परिपथ में बहने वाली विद्युत धारा (I = V/R) का प्रत्यक्ष परीक्षण करें।",
-    icon: "⚡",
-    color: "#3b82f6",
-    topics: ["Voltage", "Current", "Resistance", "V=IR"],
-  },
-  {
-    id: "wave-interference",
-    title: "Wave Interference (तरंग व्यतिकरण)",
-    category: "physics",
-    difficulty: "Intermediate",
-    description: "दो तरंग स्रोतों से बनने वाले संपोषी और विनाशी व्यतिकरण तरंग पैटर्न को देखें।",
-    icon: "〰️",
-    color: "#3b82f6",
-    topics: ["Frequency", "Wavelength", "Constructive", "Destructive"],
-  },
-  {
-    id: "acid-base-reactions",
-    title: "Acid-Base Titration (अम्ल-क्षार टाइट्रेशन)",
-    category: "chemistry",
-    difficulty: "Intermediate",
-    description: "HCl और NaOH को मिलाकर pH स्तर और इंडिकेटर रंग परिवर्तन का लाइव निरीक्षण करें।",
-    icon: "🧪",
-    color: "#ec4899",
-    topics: ["pH Scale", "Neutralization", "Titration", "Indicators"],
-  },
-  {
-    id: "dna-replication",
-    title: "DNA Double Helix (डीएनए प्रतिकृति)",
-    category: "biology",
-    difficulty: "Intermediate",
-    description: "डीएनए की दोहरी कुंडलित संरचना और Adenine-Thymine, Cytosine-Guanine बेस पेयरिंग को समझें।",
-    icon: "🧬",
-    color: "#10b981",
-    topics: ["Nucleotides", "Base Pairs", "Helix", "Genetics"],
-  },
-];
+type Experiment = ScienceExperiment;
+const EXPERIMENTS: Experiment[] = SCIENCE_LAB_EXPERIMENTS;
 
 const GRAVITY_PRESETS = [
   { label: "Earth 🌍", value: 9.81 },
@@ -597,6 +527,7 @@ function ScienceLabPage() {
               { id: "physics", label: "भौतिकी (Physics)", icon: Atom },
               { id: "chemistry", label: "रसायन (Chemistry)", icon: FlaskConical },
               { id: "biology", label: "जीव विज्ञान (Biology)", icon: Dna },
+              { id: "math", label: "गणित (Mathematics)", icon: Binary },
             ].map((cat) => {
               const Icon = cat.icon;
               const isSelected = selectedCategory === cat.id;
@@ -695,7 +626,7 @@ function ScienceLabPage() {
                   <h3 className="text-xl font-bold text-cyan-400">{activeExp.title}</h3>
                   <p className="text-xs text-slate-300 max-w-md">{activeExp.description}</p>
                   <p className="text-[11px] text-emerald-400 font-bold">
-                    ✓ Simple Pendulum का लाइव सिम्युलेटर एक्टिव है! इसे टेस्ट करें।
+                    यह प्रयोग इस लाइब्रेरी में शामिल है। इसका dedicated interactive 3D simulator अगले integration चरण में जोड़ा जाएगा।
                   </p>
                 </div>
               )}
