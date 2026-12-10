@@ -1,0 +1,19 @@
+{
+  "source": "code-archive",
+  "archive": "sciencelab3d-main.zip",
+  "capabilities": [
+    { "capability": "experiment code", "source": "40 supplied 3D experiment pages and scenes", "outcome": "integrate into the existing student Science Lab", "status": "pending", "next_action": "port the supplied R3F scenes and controls" },
+    { "capability": "schema", "source": "archive inspection found no database schema", "outcome": "keep the existing app database unchanged", "status": "not applicable", "next_action": "none" },
+    { "capability": "records", "source": "archive inspection found no record export", "outcome": "no source records to import", "status": "not applicable", "next_action": "none" },
+    { "capability": "auth identities", "source": "archive inspection found no authentication system", "outcome": "preserve the existing student login", "status": "pending", "next_action": "verify the Science Lab remains behind the existing student route" },
+    { "capability": "authorization", "source": "existing student route", "outcome": "keep the current student access boundary", "status": "pending", "next_action": "verify student route behavior" },
+    { "capability": "uploaded file bytes", "source": "archive local font and HDR environment asset", "outcome": "copy only assets required by the imported scenes", "status": "pending", "next_action": "copy local 3D assets and verify loading" },
+    { "capability": "external providers", "source": "archive inspection found no provider integrations or required environment variables", "outcome": "none to migrate", "status": "not applicable", "next_action": "none" },
+    { "capability": "public endpoints", "source": "archive inspection found none", "outcome": "none to migrate", "status": "not applicable", "next_action": "none" },
+    { "capability": "callbacks and webhooks", "source": "archive inspection found none", "outcome": "none to migrate", "status": "not applicable", "next_action": "none" },
+    { "capability": "schedules", "source": "archive inspection found none", "outcome": "none to migrate", "status": "not applicable", "next_action": "none" },
+    { "capability": "secrets", "source": "archive inspection found no secret requirements", "outcome": "none to migrate", "status": "not applicable", "next_action": "none" },
+    { "capability": "cutover", "source": "existing app route /student/sciencelab", "outcome": "keep the integration inside the current app", "status": "pending", "next_action": "verify the 40 experiment flows in preview" },
+    { "capability": "verification", "source": "integrated student Science Lab", "outcome": "verify catalog, a 3D scene, controls, and back navigation", "status": "pending", "next_action": "run preview checks" }
+  ]
+}

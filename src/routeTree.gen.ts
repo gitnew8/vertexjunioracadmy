@@ -22,6 +22,7 @@ import { Route as StudentImagineRouteImport } from './routes/student.imagine'
 import { Route as StudentProfileRouteImport } from './routes/student.profile'
 import { Route as StudentReadingRouteImport } from './routes/student.reading'
 import { Route as StudentReadingPracticeRouteImport } from './routes/student.reading-practice'
+import { Route as StudentSciencelabRouteImport } from './routes/student.sciencelab'
 import { Route as StudentWordsRouteImport } from './routes/student.words'
 import { Route as TeacherIndexRouteImport } from './routes/teacher.index'
 import { Route as TeacherAnnouncementsRouteImport } from './routes/teacher.announcements'
@@ -130,6 +131,11 @@ const StudentReadingRoute = StudentReadingRouteImport.update({
 const StudentReadingPracticeRoute = StudentReadingPracticeRouteImport.update({
   id: '/reading-practice',
   path: '/reading-practice',
+  getParentRoute: () => StudentRoute,
+} as any)
+const StudentSciencelabRoute = StudentSciencelabRouteImport.update({
+  id: '/sciencelab',
+  path: '/sciencelab',
   getParentRoute: () => StudentRoute,
 } as any)
 const StudentWordsRoute = StudentWordsRouteImport.update({
@@ -371,6 +377,7 @@ export interface FileRoutesByFullPath {
   '/student/profile': typeof StudentProfileRoute
   '/student/reading': typeof StudentReadingRoute
   '/student/reading-practice': typeof StudentReadingPracticeRoute
+  '/student/sciencelab': typeof StudentSciencelabRoute
   '/student/words': typeof StudentWordsRoute
   '/teacher/announcements': typeof TeacherAnnouncementsRoute
   '/teacher/classes': typeof TeacherClassesRoute
@@ -429,6 +436,7 @@ export interface FileRoutesByTo {
   '/student/profile': typeof StudentProfileRoute
   '/student/reading': typeof StudentReadingRoute
   '/student/reading-practice': typeof StudentReadingPracticeRoute
+  '/student/sciencelab': typeof StudentSciencelabRoute
   '/student/words': typeof StudentWordsRoute
   '/teacher/announcements': typeof TeacherAnnouncementsRoute
   '/teacher/classes': typeof TeacherClassesRoute
@@ -488,6 +496,7 @@ export interface FileRoutesById {
   '/student/profile': typeof StudentProfileRoute
   '/student/reading': typeof StudentReadingRoute
   '/student/reading-practice': typeof StudentReadingPracticeRoute
+  '/student/sciencelab': typeof StudentSciencelabRoute
   '/student/words': typeof StudentWordsRoute
   '/teacher/announcements': typeof TeacherAnnouncementsRoute
   '/teacher/classes': typeof TeacherClassesRoute
@@ -549,6 +558,7 @@ export interface FileRouteTypes {
     | '/student/profile'
     | '/student/reading'
     | '/student/reading-practice'
+    | '/student/sciencelab'
     | '/student/words'
     | '/teacher/announcements'
     | '/teacher/classes'
@@ -607,6 +617,7 @@ export interface FileRouteTypes {
     | '/student/profile'
     | '/student/reading'
     | '/student/reading-practice'
+    | '/student/sciencelab'
     | '/student/words'
     | '/teacher/announcements'
     | '/teacher/classes'
@@ -665,6 +676,7 @@ export interface FileRouteTypes {
     | '/student/profile'
     | '/student/reading'
     | '/student/reading-practice'
+    | '/student/sciencelab'
     | '/student/words'
     | '/teacher/announcements'
     | '/teacher/classes'
@@ -829,6 +841,13 @@ declare module '@tanstack/react-router' {
       path: '/reading-practice'
       fullPath: '/student/reading-practice'
       preLoaderRoute: typeof StudentReadingPracticeRouteImport
+      parentRoute: typeof StudentRoute
+    }
+    '/student/sciencelab': {
+      id: '/student/sciencelab'
+      path: '/sciencelab'
+      fullPath: '/student/sciencelab'
+      preLoaderRoute: typeof StudentSciencelabRouteImport
       parentRoute: typeof StudentRoute
     }
     '/student/words': {
@@ -1186,6 +1205,7 @@ interface StudentRouteChildren {
   StudentProfileRoute: typeof StudentProfileRoute
   StudentReadingRoute: typeof StudentReadingRoute
   StudentReadingPracticeRoute: typeof StudentReadingPracticeRoute
+  StudentSciencelabRoute: typeof StudentSciencelabRoute
   StudentWordsRoute: typeof StudentWordsRoute
   StudentClassCodeRoute: typeof StudentClassCodeRoute
   StudentTestIdRoute: typeof StudentTestIdRoute
@@ -1199,6 +1219,7 @@ const StudentRouteChildren: StudentRouteChildren = {
   StudentProfileRoute: StudentProfileRoute,
   StudentReadingRoute: StudentReadingRoute,
   StudentReadingPracticeRoute: StudentReadingPracticeRoute,
+  StudentSciencelabRoute: StudentSciencelabRoute,
   StudentWordsRoute: StudentWordsRoute,
   StudentClassCodeRoute: StudentClassCodeRoute,
   StudentTestIdRoute: StudentTestIdRoute,
