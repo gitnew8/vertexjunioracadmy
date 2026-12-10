@@ -1,5 +1,6 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { SCIENCE_LAB_EXPERIMENTS, type ScienceExperiment } from "@/data/scienceLabExperiments";
+import ScienceLab3DViewer from "@/components/science-lab/ScienceLab3DViewer";
 import { useState, useEffect, useMemo, useRef } from "react";
 import {
   ArrowLeft,
@@ -618,18 +619,7 @@ function ScienceLabPage() {
 
             {/* Simulation Canvas Area */}
             <div className="relative flex-1 overflow-hidden">
-              {activeExp.id === "pendulum" ? (
-                <PendulumSimulator />
-              ) : (
-                <div className="h-full flex flex-col items-center justify-center p-6 text-center bg-slate-950 text-white space-y-4">
-                  <div className="text-5xl">{activeExp.icon}</div>
-                  <h3 className="text-xl font-bold text-cyan-400">{activeExp.title}</h3>
-                  <p className="text-xs text-slate-300 max-w-md">{activeExp.description}</p>
-                  <p className="text-[11px] text-emerald-400 font-bold">
-                    यह प्रयोग इस लाइब्रेरी में शामिल है। इसका dedicated interactive 3D simulator अगले integration चरण में जोड़ा जाएगा।
-                  </p>
-                </div>
-              )}
+              <ScienceLab3DViewer experiment={activeExp} />
             </div>
 
             {/* Modal Footer */}
