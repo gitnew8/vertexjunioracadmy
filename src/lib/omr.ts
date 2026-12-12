@@ -13,9 +13,13 @@ export type OmrQuestionWithChoices = OmrQuestion & { choices: string[] };
 const PAGE_WIDTH_MM = 210;
 const PAGE_HEIGHT_MM = 297;
 const MARKER_SIZE_MM = 6;
-const GRID_START_MM = 75;
-const GRID_ROW_MM = 3.9;
-const BUBBLE_X_MM = [44, 54, 64, 74, 137, 147, 157, 167] as const;
+
+// Layout Grid Constants (Matching Coral/Red Professional OMR Layout)
+const ROWS_PER_COL = 25;
+const GRID_START_Y_MM = 36.0;
+const GRID_ROW_HEIGHT_MM = 5.0;
+const COL_START_X_MM = [74.0, 105.0, 136.0, 167.0] as const;
+const BUBBLE_OFFSETS_MM = [8.5, 13.5, 18.5, 23.5] as const;
 
 export function getOmrEligibleQuestions(questions: OmrQuestion[]): OmrQuestionWithChoices[] {
   return questions.flatMap((question) => {
@@ -41,10 +45,18 @@ export function getCorrectChoiceIndex(question: OmrQuestion, choices?: string[])
   if (textIndex >= 0) return textIndex;
 
   if (question.section === "TrueFalse") {
-    if (answer === "true" || answer === "t") return 0;
-    if (answer === "false" || answer === "f") return 1;
+    if (answer === "true" || answer === "t" || answer === "1") return 0;
+    if (answer === "false" || answer === "f" || answer === "2") return 1;
   }
 
+  // Support numeric 1, 2, 3, 4
+  const numMatch = answer.match(/^([1-4])(?:$|[.)\s:-])/)?.[1];
+  if (numMatch) {
+    const idx = parseInt(numMatch, 10) - 1;
+    if (idx < availableChoices.length) return idx;
+  }
+
+  // Support letters A, B, C, D
   const letter = answer.match(/^([a-d])(?:$|[.)\s:-])/i)?.[1]?.toUpperCase();
   if (!letter) return null;
   const index = letter.charCodeAt(0) - 65;
@@ -53,7 +65,7 @@ export function getCorrectChoiceIndex(question: OmrQuestion, choices?: string[])
 
 export function getOmrChoiceValue(question: OmrQuestionWithChoices, choiceIndex: number) {
   if (question.section === "TrueFalse") return choiceIndex === 0 ? "True" : "False";
-  return String.fromCharCode(65 + choiceIndex);
+  return String(choiceIndex + 1); // 1, 2, 3, 4
 }
 
 export function gradeOmrChoices(
@@ -73,7 +85,7 @@ export function gradeOmrChoices(
     if (isCorrect) score += question.marks;
 
     const answerValue = choiceIndex === null ? "" : getOmrChoiceValue(question, choiceIndex);
-    answers[question.id] = isCorrect && question.section === "MCQ" && !/^[a-d](?:$|[.)\s:-])/i.test(question.correct_answer.trim())
+    answers[question.id] = isCorrect && question.section === "MCQ" && !/^[1-4a-d](?:$|[.)\s:-])/i.test(question.correct_answer.trim())
       ? question.correct_answer
       : answerValue;
     evaluations[question.id] = {
@@ -102,70 +114,547 @@ export function createOmrPrintDocument(
       return entities[character] || character;
     });
 
-  const marker = (position: string) => `<span class="marker ${position}" aria-hidden="true"></span>`;
-  const row = (question: OmrQuestionWithChoices, index: number) => {
-    const column = index < 50 ? 0 : 1;
-    const rowIndex = index % 50;
-    const xIndex = column * 4;
-    const y = GRID_START_MM + rowIndex * GRID_ROW_MM;
-    const bubbles = [0, 1, 2, 3]
-      .map((choiceIndex) => {
-        const isAvailable = choiceIndex < question.choices.length;
-        const x = BUBBLE_X_MM[xIndex + choiceIndex] ?? 0;
-        const letter = String.fromCharCode(65 + choiceIndex);
-        return `<span class="choice ${isAvailable ? "" : "unavailable"}" style="left:${x}mm;top:${y}mm"><span class="bubble"></span><span class="choice-label">${letter}</span></span>`;
-      })
-      .join("");
-    const questionX = column === 0 ? 15 : 108;
-    return `<span class="q-number" style="left:${questionX}mm;top:${y}mm">${escapeHtml(String(question.q_no))}.</span>${bubbles}`;
-  };
+  const totalCols = 4;
+  const rowsPerCol = ROWS_PER_COLUMN;
 
-  const headers = [0, 1]
-    .map((column) => {
-      const xIndex = column * 4;
-      const x = column === 0 ? 15 : 108;
-      return `<span class="column-label" style="left:${x}mm;top:69mm">Q</span>${[0, 1, 2, 3]
-        .map((choiceIndex) => `<span class="letter-header" style="left:${BUBBLE_X_MM[xIndex + choiceIndex]}mm;top:69mm">${String.fromCharCode(65 + choiceIndex)}</span>`)
-        .join("")}`;
-    })
-    .join("");
+  // Build 4 columns of 25 questions each (up to 100 questions)
+  const columnsHtml = Array.from({ length: totalCols }, (_, colIndex) => {
+    const colQuestions = Array.from({ length: rowsPerCol }, (_, rowIndex) => {
+      const qIndex = colIndex * rowsPerCol + rowIndex;
+      const question = questions[qIndex];
+      const qNumStr = String(qIndex + 1).padStart(3, "0");
+      const isEligible = !!question;
+      const choicesCount = question ? question.choices.length : 4;
 
-  return `<!doctype html><html><head><meta charset="utf-8"><title>${escapeHtml(test.title)} — OMR Answer Sheet</title>
+      const bubblesHtml = [1, 2, 3, 4]
+        .map((num) => {
+          const isAvailable = isEligible ? num <= choicesCount : false;
+          return `<div class="q-bubble ${isAvailable ? "" : "unavailable"}">${num}</div>`;
+        })
+        .join("");
+
+      return `
+        <div class="q-row ${isEligible ? "" : "empty-row"}">
+          <span class="q-row-no">${qNumStr}</span>
+          <div class="q-row-bubbles">${bubblesHtml}</div>
+        </div>
+      `;
+    }).join("");
+
+    return `
+      <div class="q-column">
+        <div class="q-col-header">
+          <span class="qno-head">Q.No.</span>
+          <div class="resp-head">
+            <span>(1)</span><span>(2)</span><span>(3)</span><span>(4)</span>
+          </div>
+        </div>
+        <div class="q-rows-list">${colQuestions}</div>
+      </div>
+    `;
+  }).join("");
+
+  return `<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>${escapeHtml(test.title)} — OMR Answer Sheet</title>
   <style>
-    @page{size:A4 portrait;margin:0}
-    *{box-sizing:border-box}
-    html,body{margin:0;padding:0;background:#fff;color:#111;font-family:Arial,Helvetica,sans-serif}
-    .sheet{position:relative;width:210mm;height:297mm;margin:0 auto;background:#fff;overflow:hidden}
-    .marker{position:absolute;width:${MARKER_SIZE_MM}mm;height:${MARKER_SIZE_MM}mm;background:#111}
-    .marker.tl{left:5mm;top:5mm}.marker.tr{right:5mm;top:5mm}.marker.bl{left:5mm;bottom:5mm}.marker.br{right:5mm;bottom:5mm}
-    .school{position:absolute;left:15mm;top:13mm;font-size:10pt;font-weight:700}
-    h1{position:absolute;left:15mm;right:15mm;top:18mm;margin:0;text-align:center;font-size:17pt;letter-spacing:1px}
-    .test-title{position:absolute;left:15mm;right:15mm;top:28mm;text-align:center;font-size:10pt;font-weight:700}
-    .meta{position:absolute;left:15mm;right:15mm;top:34mm;display:flex;justify-content:space-between;font-size:9pt}
-    .student-fields{position:absolute;left:15mm;right:15mm;top:42mm;display:grid;grid-template-columns:1fr 54mm;gap:12mm;font-size:9pt}
-    .field{height:8mm;border-bottom:.3mm solid #111;padding:0 0 1mm}
-    .instructions{position:absolute;left:15mm;right:15mm;top:54mm;text-align:center;font-size:8pt}
-    .column-label,.letter-header,.q-number,.choice{position:absolute}
-    .column-label{font-size:7pt;font-weight:700;transform:translateY(-50%)}
-    .letter-header{width:3.5mm;text-align:center;font-size:7pt;font-weight:700;transform:translate(-50%,-50%)}
-    .q-number{width:8mm;text-align:right;font-size:7pt;line-height:3mm;transform:translateY(-50%)}
-    .choice{height:3.4mm;display:flex;align-items:center;gap:.7mm;transform:translate(-50%,-50%)}
-    .bubble{display:inline-block;width:3.1mm;height:3.1mm;border:.35mm solid #111;border-radius:50%;background:#fff}
-    .choice-label{font-size:6pt;line-height:3mm}
-    .choice.unavailable .bubble{border-color:#ccc}
-    .choice.unavailable .choice-label{color:#aaa}
-    .footer{position:absolute;left:15mm;right:15mm;bottom:12mm;text-align:center;font-size:7pt;color:#444}
-    .print-button{display:block;margin:16px auto;padding:10px 18px;font:inherit}
-    @media print{.print-button{display:none}.sheet{margin:0}}
-  </style></head><body><main class="sheet">${marker("tl")}${marker("tr")}${marker("bl")}${marker("br")}
-    <div class="school">VERTEX JUNIOR ACADEMY</div><h1>OMR ANSWER SHEET</h1>
-    <div class="test-title">${escapeHtml(test.title)}</div>
-    <div class="meta"><span>Class: ${escapeHtml(test.student_class)}</span><span>Subject: ${escapeHtml(test.subject)}</span><span>Questions: ${questions.length}</span></div>
-    <div class="student-fields"><div class="field">Student name:</div><div class="field">Roll number:</div></div>
-    <div class="instructions">Fill one circle completely using a dark pen or pencil. Do not tick or cross. Leave unanswered questions blank.</div>
-    ${headers}${questions.map(row).join("")}
-    <div class="footer">Keep this sheet flat and upright for scanning. Each question accepts one answer.</div>
-  </main><button class="print-button" onclick="window.print()">Print OMR sheet</button></body></html>`;
+    @page { size: A4 portrait; margin: 0; }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: #f1f3f5;
+      font-family: Arial, Helvetica, sans-serif;
+      color: #111;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+    .sheet {
+      position: relative;
+      width: 210mm;
+      height: 297mm;
+      margin: 10px auto;
+      background: #ffffff;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.12);
+      overflow: hidden;
+      border: 0.6mm solid #d32f2f;
+    }
+    @media print {
+      body { background: #fff; }
+      .sheet { margin: 0; box-shadow: none; border: none; }
+      .print-button { display: none !important; }
+    }
+
+    /* 4 Corner Alignment Markers */
+    .marker { position: absolute; width: ${MARKER_SIZE_MM}mm; height: ${MARKER_SIZE_MM}mm; background: #111; z-index: 50; }
+    .marker.tl { left: 5mm; top: 5mm; }
+    .marker.tr { right: 5mm; top: 5mm; }
+    .marker.bl { left: 5mm; bottom: 5mm; }
+    .marker.br { right: 5mm; bottom: 5mm; }
+
+    /* Side Timing Tracks */
+    .timing-track-left {
+      position: absolute;
+      left: 2mm;
+      top: 22mm;
+      bottom: 22mm;
+      width: 2.2mm;
+      background: repeating-linear-gradient(to bottom, #111 0, #111 2.2mm, transparent 2.2mm, transparent 4.4mm);
+    }
+    .timing-track-right {
+      position: absolute;
+      right: 2mm;
+      top: 22mm;
+      bottom: 22mm;
+      width: 2.2mm;
+      background: repeating-linear-gradient(to bottom, #111 0, #111 2.2mm, transparent 2.2mm, transparent 4.4mm);
+    }
+
+    /* Top Red Notice Strip */
+    .top-strip {
+      position: absolute;
+      left: 12mm;
+      right: 12mm;
+      top: 6.5mm;
+      height: 5.2mm;
+      background: #d32f2f;
+      color: #fff;
+      font-size: 6.5pt;
+      font-weight: 700;
+      line-height: 5.2mm;
+      padding: 0 3mm;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      letter-spacing: 0.3px;
+    }
+
+    /* Header */
+    .header-main {
+      position: absolute;
+      left: 12mm;
+      right: 12mm;
+      top: 13mm;
+      height: 14.5mm;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 0.6mm solid #d32f2f;
+      padding-bottom: 1.5mm;
+    }
+    .school-info h1 {
+      margin: 0;
+      font-size: 13pt;
+      font-weight: 900;
+      color: #b71c1c;
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+    }
+    .school-info p {
+      margin: 1mm 0 0 0;
+      font-size: 7.2pt;
+      color: #333;
+      font-weight: 600;
+    }
+    .sheet-title-badge {
+      text-align: right;
+    }
+    .sheet-title-badge .title {
+      font-size: 12pt;
+      font-weight: 900;
+      color: #b71c1c;
+      letter-spacing: 0.5px;
+    }
+    .badge-copy {
+      display: inline-block;
+      background: #d32f2f;
+      color: #fff;
+      padding: 0.7mm 2.8mm;
+      font-size: 6.8pt;
+      font-weight: 800;
+      letter-spacing: 0.6px;
+      border-radius: 0.8mm;
+      margin-top: 1mm;
+    }
+
+    /* Left Pane */
+    .left-pane {
+      position: absolute;
+      left: 12mm;
+      top: 29.5mm;
+      width: 59mm;
+      bottom: 23mm;
+      border-right: 0.5mm solid #d32f2f;
+      padding-right: 2.5mm;
+    }
+
+    /* Grid blocks for Roll No & Booklet */
+    .grid-block {
+      margin-bottom: 3.2mm;
+      border: 0.35mm solid #d32f2f;
+    }
+    .grid-block-header {
+      background: #ffebee;
+      color: #b71c1c;
+      font-size: 7.2pt;
+      font-weight: 800;
+      text-align: center;
+      padding: 0.9mm 0;
+      border-bottom: 0.3mm solid #d32f2f;
+      letter-spacing: 0.5px;
+    }
+    .digits-row {
+      display: flex;
+      justify-content: space-around;
+      padding: 1mm 0.5mm;
+      background: #fff;
+      border-bottom: 0.3mm solid #d32f2f;
+    }
+    .digit-box {
+      width: 5.4mm;
+      height: 5.8mm;
+      border: 0.3mm solid #444;
+      background: #fff;
+    }
+    .bubbles-matrix {
+      display: flex;
+      justify-content: space-around;
+      padding: 0.9mm 0.5mm;
+      background: #fff5f5;
+    }
+    .bubble-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.65mm;
+    }
+    .omr-bubble {
+      width: 4.1mm;
+      height: 4.1mm;
+      border: 0.3mm solid #d32f2f;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 5.5pt;
+      font-weight: 700;
+      color: #b71c1c;
+      background: #fff;
+    }
+
+    /* Booklet Code Box */
+    .code-block {
+      border: 0.35mm solid #d32f2f;
+      margin-bottom: 3.2mm;
+    }
+    .code-row {
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      padding: 1.4mm 1mm;
+      background: #fff;
+    }
+    .code-item {
+      display: flex;
+      align-items: center;
+      gap: 1.5mm;
+      font-size: 7.2pt;
+      font-weight: 700;
+      color: #333;
+    }
+
+    /* Barcode Section */
+    .barcode-section {
+      border: 0.35mm solid #d32f2f;
+      padding: 1.8mm;
+      text-align: center;
+      background: #fff;
+    }
+    .barcode-strip {
+      display: flex;
+      justify-content: center;
+      align-items: flex-end;
+      height: 12.5mm;
+      gap: 0.5mm;
+      margin-bottom: 0.8mm;
+    }
+    .barcode-bar {
+      background: #111;
+      height: 100%;
+    }
+    .barcode-text {
+      font-size: 7pt;
+      font-family: monospace;
+      font-weight: 700;
+      letter-spacing: 2px;
+    }
+    .side-warning {
+      margin-top: 2.8mm;
+      font-size: 6.2pt;
+      font-weight: 800;
+      color: #b71c1c;
+      text-align: center;
+      letter-spacing: 0.3px;
+      border: 0.3mm dashed #d32f2f;
+      padding: 1mm;
+      background: #fff5f5;
+      line-height: 1.3;
+    }
+
+    /* Right Questions Area (4 Columns) */
+    .right-area {
+      position: absolute;
+      left: 74mm;
+      top: 29.5mm;
+      right: 12mm;
+      bottom: 23mm;
+    }
+    .questions-container {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      column-gap: 2.2mm;
+      height: 100%;
+    }
+    .q-column {
+      border: 0.35mm solid #d32f2f;
+      background: #fff;
+      display: flex;
+      flex-direction: column;
+    }
+    .q-col-header {
+      background: #ffebee;
+      border-bottom: 0.35mm solid #d32f2f;
+      padding: 0.7mm 0.4mm;
+      display: grid;
+      grid-template-columns: 7.5mm 1fr;
+      align-items: center;
+      text-align: center;
+    }
+    .q-col-header .qno-head {
+      font-size: 5.8pt;
+      font-weight: 800;
+      color: #b71c1c;
+    }
+    .q-col-header .resp-head {
+      display: flex;
+      justify-content: space-around;
+      font-size: 5.4pt;
+      font-weight: 800;
+      color: #b71c1c;
+    }
+    .q-rows-list {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 0.7mm 0.4mm;
+    }
+    .q-row {
+      display: grid;
+      grid-template-columns: 7.5mm 1fr;
+      align-items: center;
+      height: ${GRID_ROW_HEIGHT_MM}mm;
+      border-bottom: 0.15mm dotted #ffd7d7;
+    }
+    .q-row:last-child {
+      border-bottom: none;
+    }
+    .q-row.empty-row {
+      opacity: 0.35;
+    }
+    .q-row-no {
+      font-size: 5.8pt;
+      font-weight: 700;
+      color: #333;
+      text-align: center;
+      font-family: monospace;
+    }
+    .q-row-bubbles {
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+    }
+    .q-bubble {
+      width: 3.7mm;
+      height: 3.7mm;
+      border: 0.28mm solid #d32f2f;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 5.2pt;
+      font-weight: 700;
+      color: #b71c1c;
+      background: #fff;
+    }
+    .q-bubble.unavailable {
+      opacity: 0.25;
+      border-color: #999;
+      color: #999;
+    }
+
+    /* Bottom Signatures (Clean 2-Box Strip) */
+    .bottom-strip {
+      position: absolute;
+      left: 12mm;
+      right: 12mm;
+      bottom: 6.5mm;
+      height: 14.5mm;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 5mm;
+    }
+    .sig-box {
+      border: 0.35mm solid #d32f2f;
+      background: #fff;
+      padding: 1.2mm 2.8mm;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .sig-title {
+      font-size: 7pt;
+      font-weight: 800;
+      color: #b71c1c;
+      border-bottom: 0.2mm solid #ffebee;
+      padding-bottom: 0.4mm;
+    }
+    .sig-space {
+      height: 5.5mm;
+    }
+    .sig-sub {
+      font-size: 5.8pt;
+      color: #757575;
+      font-style: italic;
+    }
+
+    .print-button {
+      display: block;
+      margin: 18px auto;
+      padding: 12px 28px;
+      font-size: 14px;
+      font-weight: 700;
+      color: #fff;
+      background: #d32f2f;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      box-shadow: 0 3px 8px rgba(211,47,47,0.35);
+    }
+    .print-button:hover {
+      background: #b71c1c;
+    }
+  </style>
+</head>
+<body>
+  <main class="sheet">
+    <!-- Corner Alignment Markers -->
+    <div class="marker tl"></div>
+    <div class="marker tr"></div>
+    <div class="marker bl"></div>
+    <div class="marker br"></div>
+
+    <!-- Timing Tracks -->
+    <div class="timing-track-left"></div>
+    <div class="timing-track-right"></div>
+
+    <!-- Top Red Notice -->
+    <div class="top-strip">
+      <span>The candidate should ensure that Roll No. and Test Booklet No. have been correctly filled.</span>
+      <span>USE BLUE / BLACK BALL POINT PEN ONLY</span>
+    </div>
+
+    <!-- Header -->
+    <div class="header-main">
+      <div class="school-info">
+        <h1>VERTEX JUNIOR ACADEMY</h1>
+        <p>Title: <strong>${escapeHtml(test.title)}</strong> &nbsp;|&nbsp; Class: <strong>${escapeHtml(test.student_class)}</strong> &nbsp;|&nbsp; Subject: <strong>${escapeHtml(test.subject)}</strong> &nbsp;|&nbsp; Total Qs: <strong>${questions.length}</strong></p>
+      </div>
+      <div class="sheet-title-badge">
+        <div class="title">OMR ANSWER SHEET</div>
+        <span class="badge-copy">ORIGINAL COPY</span>
+      </div>
+    </div>
+
+    <!-- Left Pane -->
+    <div class="left-pane">
+      <!-- Roll No -->
+      <div class="grid-block">
+        <div class="grid-block-header">ROLL NO.</div>
+        <div class="digits-row">
+          ${Array.from({ length: 7 }, () => '<div class="digit-box"></div>').join("")}
+        </div>
+        <div class="bubbles-matrix">
+          ${Array.from({ length: 7 }, () =>
+            `<div class="bubble-col">${Array.from({ length: 10 }, (_, d) => `<div class="omr-bubble">${d}</div>`).join("")}</div>`
+          ).join("")}
+        </div>
+      </div>
+
+      <!-- Test Booklet No -->
+      <div class="grid-block">
+        <div class="grid-block-header">TEST BOOKLET NO.</div>
+        <div class="digits-row">
+          ${Array.from({ length: 7 }, () => '<div class="digit-box"></div>').join("")}
+        </div>
+        <div class="bubbles-matrix">
+          ${Array.from({ length: 7 }, () =>
+            `<div class="bubble-col">${Array.from({ length: 10 }, (_, d) => `<div class="omr-bubble">${d}</div>`).join("")}</div>`
+          ).join("")}
+        </div>
+      </div>
+
+      <!-- Booklet Code -->
+      <div class="code-block">
+        <div class="grid-block-header">TEST BOOKLET CODE</div>
+        <div class="code-row">
+          <div class="code-item"><span>A</span><div class="omr-bubble">A</div></div>
+          <div class="code-item"><span>B</span><div class="omr-bubble">B</div></div>
+          <div class="code-item"><span>C</span><div class="omr-bubble">C</div></div>
+          <div class="code-item"><span>D</span><div class="omr-bubble">D</div></div>
+        </div>
+      </div>
+
+      <!-- Barcode -->
+      <div class="barcode-section">
+        <div class="barcode-strip">
+          ${Array.from({ length: 24 }, (_, i) => `<div class="barcode-bar" style="width:${(i * 3) % 4 + 1.2}mm;"></div>`).join("")}
+        </div>
+        <div class="barcode-text">*VJA-${escapeHtml(test.student_class).replace(/\s+/g, "")}-2026*</div>
+      </div>
+
+      <div class="side-warning">
+        Candidate MUST NOT carry ORIGINAL or OFFICE Copy
+      </div>
+    </div>
+
+    <!-- Right 4-Column Answer Area -->
+    <div class="right-area">
+      <div class="questions-container">
+        ${columnsHtml}
+      </div>
+    </div>
+
+    <!-- Bottom Signatures (Point 5 excluded) -->
+    <div class="bottom-strip">
+      <div class="sig-box">
+        <div class="sig-title">CANDIDATE'S SIGNATURE</div>
+        <div class="sig-space"></div>
+        <div class="sig-sub">(To be signed in running handwriting in the presence of Invigilator)</div>
+      </div>
+      <div class="sig-box">
+        <div class="sig-title">INVIGILATOR'S SIGNATURE WITH TIME</div>
+        <div class="sig-space"></div>
+        <div class="sig-sub">Certified that Roll No. and Booklet No. have been verified</div>
+      </div>
+    </div>
+  </main>
+
+  <button class="print-button" onclick="window.print()">🖨️ Print OMR Answer Sheet</button>
+</body>
+</html>`;
 }
 
 type Point = { x: number; y: number };
@@ -200,13 +689,16 @@ export async function scanOmrImage(file: File, questions: OmrQuestionWithChoices
   const detected: Record<string, number | null> = {};
   const multipleMarks: string[] = [];
   questions.forEach((question, index) => {
-    const column = index < 50 ? 0 : 1;
-    const rowIndex = index % 50;
-    const bubbleStart = column * 4;
-    const y = GRID_START_MM + rowIndex * GRID_ROW_MM;
+    const column = Math.floor(index / ROWS_PER_COL);
+    const row = index % ROWS_PER_COL;
+    if (column >= 4) return;
+    const colStartX = COL_START_X_MM[column];
+    const y = GRID_START_Y_MM + row * GRID_ROW_HEIGHT_MM;
+
     const choices = Array.from({ length: question.choices.length }, (_, choiceIndex) => {
-      const x = BUBBLE_X_MM[bubbleStart + choiceIndex];
-      if (x === undefined) return false;
+      const bubbleOffset = BUBBLE_OFFSETS_MM[choiceIndex];
+      if (bubbleOffset === undefined) return false;
+      const x = colStartX + bubbleOffset;
       return sampleBubble(pixels, width, height, transform, x / PAGE_WIDTH_MM, y / PAGE_HEIGHT_MM);
     });
     const filled = choices.flatMap((isFilled, choiceIndex) => (isFilled ? [choiceIndex] : []));
