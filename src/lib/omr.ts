@@ -115,7 +115,7 @@ export function createOmrPrintDocument(
     });
 
   const totalCols = 4;
-  const rowsPerCol = ROWS_PER_COLUMN;
+  const rowsPerCol = ROWS_PER_COL;
 
   // Build 4 columns of 25 questions each (up to 100 questions)
   const columnsHtml = Array.from({ length: totalCols }, (_, colIndex) => {
