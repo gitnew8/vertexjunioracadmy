@@ -14,8 +14,14 @@ import {
   CheckCircle2,
   Printer,
   ScanLine,
+  Users,
 } from "lucide-react";
-import { exportTestPaperPDF, exportAnswerKeyPDF, type ExamQuestion } from "@/lib/exam-export";
+import {
+  exportTestPaperPDF,
+  exportAnswerKeyPDF,
+  exportBulkTestPapersPDF,
+  type ExamQuestion,
+} from "@/lib/exam-export";
 import { exportToExcel, exportToPDF } from "@/lib/export";
 import { Button } from "@/components/ui/button";
 import {
@@ -97,6 +103,25 @@ function TestDetailPage() {
         .order("q_no");
       if (error) throw error;
       return (data || []) as Question[];
+    },
+  });
+
+  const { data: students = [] } = useQuery({
+    queryKey: ["students-for-test-class", test?.student_class],
+    enabled: Boolean(test?.student_class),
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("students")
+        .select("id, name, roll_number, student_class")
+        .eq("student_class", test!.student_class)
+        .order("roll_number", { ascending: true });
+      if (error) throw error;
+      return (data || []) as {
+        id: string;
+        name: string;
+        roll_number: string;
+        student_class: string;
+      }[];
     },
   });
 
@@ -195,12 +220,38 @@ function TestDetailPage() {
               exportTestPaperPDF(
                 test,
                 questions.map((q) => ({ ...q })) as ExamQuestion[],
-                `${test.title}-paper`,
+                `${test.title}-blank-paper`,
               )
             }
             className="inline-flex items-center gap-1.5 rounded-lg border border-border px-3 py-1.5 text-sm hover:bg-secondary"
+            title="Download blank unassigned paper"
           >
-            <FileDown className="size-4" /> Paper PDF
+            <FileDown className="size-4" /> Blank Paper
+          </button>
+          <button
+            onClick={() => {
+              if (students.length === 0) {
+                return toast.info(`Class ${test.student_class} mein koi student registered nahi mila.`);
+              }
+              const toastId = toast.loading(`Generating personalized papers for ${students.length} students...`);
+              try {
+                exportBulkTestPapersPDF(
+                  test,
+                  questions.map((q) => ({ ...q })) as ExamQuestion[],
+                  students,
+                  `${test.title}-Class-${test.student_class}-All-Students`,
+                );
+                toast.dismiss(toastId);
+                toast.success(`${students.length} students ke personalized papers download ho gaye!`);
+              } catch (err: unknown) {
+                toast.dismiss(toastId);
+                toast.error("Error: " + (err instanceof Error ? err.message : "Failed to generate"));
+              }
+            }}
+            className="inline-flex items-center gap-1.5 rounded-lg bg-primary text-primary-foreground px-3 py-1.5 text-sm font-medium hover:bg-primary/90 shadow-sm"
+            title={`Download personalized question papers for all ${students.length} students of Class ${test.student_class}`}
+          >
+            <Users className="size-4" /> Class Papers ({students.length})
           </button>
           <button
             onClick={() =>
