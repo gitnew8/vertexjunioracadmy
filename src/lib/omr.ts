@@ -10,6 +10,14 @@ export type OmrQuestion = {
 
 export type OmrQuestionWithChoices = OmrQuestion & { choices: string[] };
 
+export type OmrStudentInfo = {
+  id?: string;
+  name?: string;
+  roll_number?: string | number;
+  booklet_number?: string | number;
+  booklet_code?: string;
+};
+
 const PAGE_WIDTH_MM = 210;
 const PAGE_HEIGHT_MM = 297;
 const MARKER_SIZE_MM = 6;
@@ -101,6 +109,8 @@ export function gradeOmrChoices(
 export function createOmrPrintDocument(
   test: { title: string; student_class: string; subject: string },
   questions: OmrQuestionWithChoices[],
+  studentOrStudents?: OmrStudentInfo | OmrStudentInfo[],
+  baseBookletNumber: number = 1158001,
 ) {
   const escapeHtml = (value: string) =>
     value.replace(/[&<>"']/g, (character) => {
@@ -154,11 +164,192 @@ export function createOmrPrintDocument(
     `;
   }).join("");
 
+  // Normalize student(s) array
+  const studentsList: (OmrStudentInfo | null)[] = Array.isArray(studentOrStudents)
+    ? studentOrStudents.length > 0
+      ? studentOrStudents
+      : [null]
+    : studentOrStudents
+      ? [studentOrStudents]
+      : [null];
+
+  const isBulk = studentsList.length > 1;
+
+  // Build sheets HTML
+  const sheetsHtml = studentsList
+    .map((student, studentIndex) => {
+      const studentName = student?.name ? student.name.trim() : "";
+      const rawRoll =
+        student?.roll_number !== undefined && student?.roll_number !== null
+          ? String(student.roll_number).trim()
+          : "";
+      const rollDigits = rawRoll
+        ? rawRoll.padStart(7, "0").slice(-7).split("")
+        : ["", "", "", "", "", "", ""];
+
+      const bookletNum =
+        student?.booklet_number !== undefined && student?.booklet_number !== null
+          ? String(student.booklet_number).trim()
+          : student
+            ? String(baseBookletNumber + studentIndex)
+            : "";
+      const bookletDigits = bookletNum
+        ? bookletNum.padStart(7, "0").slice(-7).split("")
+        : ["", "", "", "", "", "", ""];
+
+      const bookletCode = student?.booklet_code
+        ? student.booklet_code.toUpperCase().slice(0, 1)
+        : student
+          ? "A"
+          : "";
+
+      const rollDigitsRow = rollDigits
+        .map((d) => `<div class="digit-box">${d ? escapeHtml(d) : ""}</div>`)
+        .join("");
+
+      const rollBubblesMatrix = rollDigits
+        .map((digitChar) => {
+          const activeDigit = digitChar !== "" && !isNaN(Number(digitChar)) ? Number(digitChar) : null;
+          return `
+            <div class="bubble-col">
+              ${Array.from({ length: 10 }, (_, d) => {
+                const isFilled = activeDigit !== null && activeDigit === d;
+                return `<div class="omr-bubble ${isFilled ? "filled" : ""}">${d}</div>`;
+              }).join("")}
+            </div>
+          `;
+        })
+        .join("");
+
+      const bookletDigitsRow = bookletDigits
+        .map((d) => `<div class="digit-box">${d ? escapeHtml(d) : ""}</div>`)
+        .join("");
+
+      const bookletBubblesMatrix = bookletDigits
+        .map((digitChar) => {
+          const activeDigit = digitChar !== "" && !isNaN(Number(digitChar)) ? Number(digitChar) : null;
+          return `
+            <div class="bubble-col">
+              ${Array.from({ length: 10 }, (_, d) => {
+                const isFilled = activeDigit !== null && activeDigit === d;
+                return `<div class="omr-bubble ${isFilled ? "filled" : ""}">${d}</div>`;
+              }).join("")}
+            </div>
+          `;
+        })
+        .join("");
+
+      const bookletCodesHtml = ["A", "B", "C", "D"]
+        .map((code) => {
+          const isFilled = bookletCode === code;
+          return `<div class="code-item"><span>${code}</span><div class="omr-bubble ${isFilled ? "filled" : ""}">${code}</div></div>`;
+        })
+        .join("");
+
+      const barcodeText = `*VJA-${escapeHtml(test.student_class).replace(/\s+/g, "")}-${rawRoll ? escapeHtml(rawRoll) : "OMR"}-${bookletNum ? escapeHtml(bookletNum) : "2026"}*`;
+
+      return `
+    <main class="sheet">
+      <!-- Corner Alignment Markers -->
+      <div class="marker tl"></div>
+      <div class="marker tr"></div>
+      <div class="marker bl"></div>
+      <div class="marker br"></div>
+
+      <!-- Timing Tracks -->
+      <div class="timing-track-left"></div>
+      <div class="timing-track-right"></div>
+
+      <!-- Top Red Notice -->
+      <div class="top-strip">
+        <span>The candidate should ensure that Roll No. and Test Booklet No. have been correctly filled.</span>
+        <span>USE BLUE / BLACK BALL POINT PEN ONLY</span>
+      </div>
+
+      <!-- Header -->
+      <div class="header-main">
+        <div class="school-info">
+          <h1>VERTEX JUNIOR ACADEMY</h1>
+          <p>Title: <strong>${escapeHtml(test.title)}</strong> &nbsp;|&nbsp; Class: <strong>${escapeHtml(test.student_class)}</strong> &nbsp;|&nbsp; Subject: <strong>${escapeHtml(test.subject)}</strong> &nbsp;|&nbsp; Total Qs: <strong>${questions.length}</strong></p>
+        </div>
+        <div class="sheet-title-badge">
+          <div class="title">OMR ANSWER SHEET</div>
+          <span class="badge-copy">ORIGINAL COPY</span>
+        </div>
+      </div>
+
+      <!-- Left Pane -->
+      <div class="left-pane">
+        <!-- Candidate Name Box -->
+        <div class="candidate-block">
+          <div class="candidate-block-header">CANDIDATE'S NAME (IN BLOCK LETTERS)</div>
+          <div class="candidate-name-box">${studentName ? escapeHtml(studentName.toUpperCase()) : "&nbsp;"}</div>
+        </div>
+
+        <!-- Roll No -->
+        <div class="grid-block">
+          <div class="grid-block-header">ROLL NO.</div>
+          <div class="digits-row">${rollDigitsRow}</div>
+          <div class="bubbles-matrix">${rollBubblesMatrix}</div>
+        </div>
+
+        <!-- Test Booklet No -->
+        <div class="grid-block">
+          <div class="grid-block-header">TEST BOOKLET NO.</div>
+          <div class="digits-row">${bookletDigitsRow}</div>
+          <div class="bubbles-matrix">${bookletBubblesMatrix}</div>
+        </div>
+
+        <!-- Booklet Code -->
+        <div class="code-block">
+          <div class="grid-block-header">TEST BOOKLET CODE</div>
+          <div class="code-row">${bookletCodesHtml}</div>
+        </div>
+
+        <!-- Barcode -->
+        <div class="barcode-section">
+          <div class="barcode-strip">
+            ${Array.from({ length: 24 }, (_, i) => `<div class="barcode-bar" style="width:${(i * 3) % 4 + 1.2}mm;"></div>`).join("")}
+          </div>
+          <div class="barcode-text">${barcodeText}</div>
+        </div>
+
+        <div class="side-warning">
+          Candidate MUST NOT carry ORIGINAL or OFFICE Copy
+        </div>
+      </div>
+
+      <!-- Right 4-Column Answer Area -->
+      <div class="right-area">
+        <div class="questions-container">
+          ${columnsHtml}
+        </div>
+      </div>
+
+      <!-- Bottom Signatures (Point 5 excluded) -->
+      <div class="bottom-strip">
+        <div class="sig-box">
+          <div class="sig-title">CANDIDATE'S SIGNATURE</div>
+          ${studentName ? `<div class="sig-candidate-name">Name: <strong>${escapeHtml(studentName.toUpperCase())}</strong></div>` : ""}
+          <div class="sig-space"></div>
+          <div class="sig-sub">(To be signed in running handwriting in the presence of Invigilator)</div>
+        </div>
+        <div class="sig-box">
+          <div class="sig-title">INVIGILATOR'S SIGNATURE WITH TIME</div>
+          <div class="sig-space"></div>
+          <div class="sig-sub">Certified that Roll No. and Booklet No. have been verified</div>
+        </div>
+      </div>
+    </main>
+      `;
+    })
+    .join("\n");
+
   return `<!doctype html>
 <html>
 <head>
   <meta charset="utf-8">
-  <title>${escapeHtml(test.title)} — OMR Answer Sheet</title>
+  <title>${escapeHtml(test.title)} — ${isBulk ? `Class ${escapeHtml(test.student_class)} All OMR Sheets (${studentsList.length})` : "OMR Answer Sheet"}</title>
   <style>
     @page { size: A4 portrait; margin: 0; }
     * { box-sizing: border-box; }
@@ -171,20 +362,65 @@ export function createOmrPrintDocument(
       -webkit-print-color-adjust: exact;
       print-color-adjust: exact;
     }
+
+    .print-controls {
+      position: sticky;
+      top: 0;
+      z-index: 9999;
+      background: #1e293b;
+      color: #fff;
+      padding: 10px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.18);
+    }
+    .print-controls-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: #f8fafc;
+    }
+    .print-controls-sub {
+      font-size: 11px;
+      color: #94a3b8;
+      margin-top: 1px;
+    }
+    .print-action-btn {
+      background: #d32f2f;
+      color: #fff;
+      border: none;
+      padding: 9px 22px;
+      font-size: 13px;
+      font-weight: 700;
+      border-radius: 6px;
+      cursor: pointer;
+      box-shadow: 0 2px 6px rgba(211,47,47,0.4);
+    }
+    .print-action-btn:hover {
+      background: #b71c1c;
+    }
+
     .sheet {
       position: relative;
       width: 210mm;
       height: 297mm;
-      margin: 10px auto;
+      margin: 15px auto;
       background: #ffffff;
       box-shadow: 0 4px 20px rgba(0,0,0,0.12);
       overflow: hidden;
       border: 0.6mm solid #d32f2f;
+      page-break-after: always;
+      break-after: page;
     }
+    .sheet:last-child {
+      page-break-after: auto;
+      break-after: auto;
+    }
+
     @media print {
-      body { background: #fff; }
+      body { background: #fff; margin: 0; padding: 0; }
       .sheet { margin: 0; box-shadow: none; border: none; }
-      .print-button { display: none !important; }
+      .print-controls, .print-button { display: none !important; }
     }
 
     /* 4 Corner Alignment Markers */
@@ -290,25 +526,55 @@ export function createOmrPrintDocument(
       padding-right: 2.5mm;
     }
 
+    /* Candidate Name Block */
+    .candidate-block {
+      border: 0.35mm solid #d32f2f;
+      margin-bottom: 2.2mm;
+      background: #fff;
+    }
+    .candidate-block-header {
+      background: #ffebee;
+      color: #b71c1c;
+      font-size: 6.5pt;
+      font-weight: 800;
+      text-align: center;
+      padding: 0.7mm 0;
+      border-bottom: 0.3mm solid #d32f2f;
+      letter-spacing: 0.5px;
+    }
+    .candidate-name-box {
+      padding: 1.2mm 1.5mm;
+      font-size: 7.8pt;
+      font-weight: 800;
+      color: #b71c1c;
+      text-align: center;
+      letter-spacing: 0.5px;
+      min-height: 5.2mm;
+      line-height: 1.2;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
     /* Grid blocks for Roll No & Booklet */
     .grid-block {
-      margin-bottom: 3.2mm;
+      margin-bottom: 2.6mm;
       border: 0.35mm solid #d32f2f;
     }
     .grid-block-header {
       background: #ffebee;
       color: #b71c1c;
-      font-size: 7.2pt;
+      font-size: 7pt;
       font-weight: 800;
       text-align: center;
-      padding: 0.9mm 0;
+      padding: 0.8mm 0;
       border-bottom: 0.3mm solid #d32f2f;
       letter-spacing: 0.5px;
     }
     .digits-row {
       display: flex;
       justify-content: space-around;
-      padding: 1mm 0.5mm;
+      padding: 0.9mm 0.5mm;
       background: #fff;
       border-bottom: 0.3mm solid #d32f2f;
     }
@@ -317,18 +583,25 @@ export function createOmrPrintDocument(
       height: 5.8mm;
       border: 0.3mm solid #444;
       background: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 7.8pt;
+      font-weight: 800;
+      color: #111;
+      font-family: monospace;
     }
     .bubbles-matrix {
       display: flex;
       justify-content: space-around;
-      padding: 0.9mm 0.5mm;
+      padding: 0.8mm 0.5mm;
       background: #fff5f5;
     }
     .bubble-col {
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 0.65mm;
+      gap: 0.6mm;
     }
     .omr-bubble {
       width: 4.1mm;
@@ -343,17 +616,22 @@ export function createOmrPrintDocument(
       color: #b71c1c;
       background: #fff;
     }
+    .omr-bubble.filled {
+      background: #111 !important;
+      color: #fff !important;
+      border-color: #111 !important;
+    }
 
     /* Booklet Code Box */
     .code-block {
       border: 0.35mm solid #d32f2f;
-      margin-bottom: 3.2mm;
+      margin-bottom: 2.6mm;
     }
     .code-row {
       display: flex;
       justify-content: space-around;
       align-items: center;
-      padding: 1.4mm 1mm;
+      padding: 1.2mm 1mm;
       background: #fff;
     }
     .code-item {
@@ -368,7 +646,7 @@ export function createOmrPrintDocument(
     /* Barcode Section */
     .barcode-section {
       border: 0.35mm solid #d32f2f;
-      padding: 1.8mm;
+      padding: 1.5mm;
       text-align: center;
       background: #fff;
     }
@@ -376,31 +654,31 @@ export function createOmrPrintDocument(
       display: flex;
       justify-content: center;
       align-items: flex-end;
-      height: 12.5mm;
+      height: 11.5mm;
       gap: 0.5mm;
-      margin-bottom: 0.8mm;
+      margin-bottom: 0.6mm;
     }
     .barcode-bar {
       background: #111;
       height: 100%;
     }
     .barcode-text {
-      font-size: 7pt;
+      font-size: 6.8pt;
       font-family: monospace;
       font-weight: 700;
-      letter-spacing: 2px;
+      letter-spacing: 1.5px;
     }
     .side-warning {
-      margin-top: 2.8mm;
-      font-size: 6.2pt;
+      margin-top: 2.2mm;
+      font-size: 6pt;
       font-weight: 800;
       color: #b71c1c;
       text-align: center;
       letter-spacing: 0.3px;
       border: 0.3mm dashed #d32f2f;
-      padding: 1mm;
+      padding: 0.8mm;
       background: #fff5f5;
-      line-height: 1.3;
+      line-height: 1.25;
     }
 
     /* Right Questions Area (4 Columns) */
@@ -521,8 +799,13 @@ export function createOmrPrintDocument(
       border-bottom: 0.2mm solid #ffebee;
       padding-bottom: 0.4mm;
     }
+    .sig-candidate-name {
+      font-size: 6.5pt;
+      color: #333;
+      margin-top: 0.5mm;
+    }
     .sig-space {
-      height: 5.5mm;
+      height: 4.8mm;
     }
     .sig-sub {
       font-size: 5.8pt;
@@ -549,110 +832,15 @@ export function createOmrPrintDocument(
   </style>
 </head>
 <body>
-  <main class="sheet">
-    <!-- Corner Alignment Markers -->
-    <div class="marker tl"></div>
-    <div class="marker tr"></div>
-    <div class="marker bl"></div>
-    <div class="marker br"></div>
-
-    <!-- Timing Tracks -->
-    <div class="timing-track-left"></div>
-    <div class="timing-track-right"></div>
-
-    <!-- Top Red Notice -->
-    <div class="top-strip">
-      <span>The candidate should ensure that Roll No. and Test Booklet No. have been correctly filled.</span>
-      <span>USE BLUE / BLACK BALL POINT PEN ONLY</span>
+  <div class="print-controls">
+    <div class="print-controls-info">
+      <div class="print-controls-title">VERTEX JUNIOR ACADEMY — ${isBulk ? `Class ${escapeHtml(test.student_class)} OMR Sheets (${studentsList.length} Students)` : "OMR Answer Sheet"}</div>
+      <div class="print-controls-sub">${escapeHtml(test.title)} · Subject: ${escapeHtml(test.subject)}</div>
     </div>
+    <button class="print-action-btn" onclick="window.print()">🖨️ Print ${isBulk ? `All ${studentsList.length} OMR Sheets` : "OMR Sheet"}</button>
+  </div>
 
-    <!-- Header -->
-    <div class="header-main">
-      <div class="school-info">
-        <h1>VERTEX JUNIOR ACADEMY</h1>
-        <p>Title: <strong>${escapeHtml(test.title)}</strong> &nbsp;|&nbsp; Class: <strong>${escapeHtml(test.student_class)}</strong> &nbsp;|&nbsp; Subject: <strong>${escapeHtml(test.subject)}</strong> &nbsp;|&nbsp; Total Qs: <strong>${questions.length}</strong></p>
-      </div>
-      <div class="sheet-title-badge">
-        <div class="title">OMR ANSWER SHEET</div>
-        <span class="badge-copy">ORIGINAL COPY</span>
-      </div>
-    </div>
-
-    <!-- Left Pane -->
-    <div class="left-pane">
-      <!-- Roll No -->
-      <div class="grid-block">
-        <div class="grid-block-header">ROLL NO.</div>
-        <div class="digits-row">
-          ${Array.from({ length: 7 }, () => '<div class="digit-box"></div>').join("")}
-        </div>
-        <div class="bubbles-matrix">
-          ${Array.from({ length: 7 }, () =>
-            `<div class="bubble-col">${Array.from({ length: 10 }, (_, d) => `<div class="omr-bubble">${d}</div>`).join("")}</div>`
-          ).join("")}
-        </div>
-      </div>
-
-      <!-- Test Booklet No -->
-      <div class="grid-block">
-        <div class="grid-block-header">TEST BOOKLET NO.</div>
-        <div class="digits-row">
-          ${Array.from({ length: 7 }, () => '<div class="digit-box"></div>').join("")}
-        </div>
-        <div class="bubbles-matrix">
-          ${Array.from({ length: 7 }, () =>
-            `<div class="bubble-col">${Array.from({ length: 10 }, (_, d) => `<div class="omr-bubble">${d}</div>`).join("")}</div>`
-          ).join("")}
-        </div>
-      </div>
-
-      <!-- Booklet Code -->
-      <div class="code-block">
-        <div class="grid-block-header">TEST BOOKLET CODE</div>
-        <div class="code-row">
-          <div class="code-item"><span>A</span><div class="omr-bubble">A</div></div>
-          <div class="code-item"><span>B</span><div class="omr-bubble">B</div></div>
-          <div class="code-item"><span>C</span><div class="omr-bubble">C</div></div>
-          <div class="code-item"><span>D</span><div class="omr-bubble">D</div></div>
-        </div>
-      </div>
-
-      <!-- Barcode -->
-      <div class="barcode-section">
-        <div class="barcode-strip">
-          ${Array.from({ length: 24 }, (_, i) => `<div class="barcode-bar" style="width:${(i * 3) % 4 + 1.2}mm;"></div>`).join("")}
-        </div>
-        <div class="barcode-text">*VJA-${escapeHtml(test.student_class).replace(/\s+/g, "")}-2026*</div>
-      </div>
-
-      <div class="side-warning">
-        Candidate MUST NOT carry ORIGINAL or OFFICE Copy
-      </div>
-    </div>
-
-    <!-- Right 4-Column Answer Area -->
-    <div class="right-area">
-      <div class="questions-container">
-        ${columnsHtml}
-      </div>
-    </div>
-
-    <!-- Bottom Signatures (Point 5 excluded) -->
-    <div class="bottom-strip">
-      <div class="sig-box">
-        <div class="sig-title">CANDIDATE'S SIGNATURE</div>
-        <div class="sig-space"></div>
-        <div class="sig-sub">(To be signed in running handwriting in the presence of Invigilator)</div>
-      </div>
-      <div class="sig-box">
-        <div class="sig-title">INVIGILATOR'S SIGNATURE WITH TIME</div>
-        <div class="sig-space"></div>
-        <div class="sig-sub">Certified that Roll No. and Booklet No. have been verified</div>
-      </div>
-    </div>
-  </main>
-
-  <button class="print-button" onclick="window.print()">🖨️ Print OMR Answer Sheet</button>
+  ${sheetsHtml}
 </body>
 </html>`;
 }
@@ -709,8 +897,10 @@ export async function scanOmrImage(file: File, questions: OmrQuestionWithChoices
   return { detected, multipleMarks };
 }
 
-async function loadImage(file: File): Promise<ImageBitmap | HTMLImageElement> {
-  if (typeof createImageBitmap === "function") return createImageBitmap(file);
+function loadImage(file: File): Promise<HTMLImageElement | ImageBitmap> {
+  if (typeof createImageBitmap === "function") {
+    return createImageBitmap(file);
+  }
   return new Promise((resolve, reject) => {
     const image = new Image();
     const url = URL.createObjectURL(file);
@@ -720,82 +910,90 @@ async function loadImage(file: File): Promise<ImageBitmap | HTMLImageElement> {
     };
     image.onerror = () => {
       URL.revokeObjectURL(url);
-      reject(new Error("The selected photo could not be opened."));
+      reject(new Error("The selected file could not be read as an image."));
     };
     image.src = url;
   });
 }
 
 function findMarkers(pixels: Uint8ClampedArray, width: number, height: number): [Point, Point, Point, Point] {
-  const pixelCount = width * height;
-  const dark = new Uint8Array(pixelCount);
-  const visited = new Uint8Array(pixelCount);
-  const queue = new Int32Array(pixelCount);
-  const expectedSize = (width * MARKER_SIZE_MM) / PAGE_WIDTH_MM;
-  for (let index = 0; index < pixelCount; index++) {
-    const offset = index * 4;
-    const red = pixels[offset] ?? 255;
-    const green = pixels[offset + 1] ?? 255;
-    const blue = pixels[offset + 2] ?? 255;
-    if (red * 0.3 + green * 0.59 + blue * 0.11 < 112) dark[index] = 1;
+  const binary = new Uint8Array(width * height);
+  for (let index = 0; index < width * height; index++) {
+    const red = pixels[index * 4] ?? 255;
+    const green = pixels[index * 4 + 1] ?? 255;
+    const blue = pixels[index * 4 + 2] ?? 255;
+    const luminance = red * 0.299 + green * 0.587 + blue * 0.114;
+    binary[index] = luminance < 110 ? 1 : 0;
   }
 
+  const visited = new Uint8Array(width * height);
   const candidates: MarkerCandidate[] = [];
-  for (let start = 0; start < pixelCount; start++) {
-    if (dark[start] !== 1 || visited[start] === 1) continue;
-    let head = 0;
-    let tail = 0;
-    queue[tail++] = start;
-    visited[start] = 1;
-    let minX = width;
-    let maxX = 0;
-    let minY = height;
-    let maxY = 0;
-    let area = 0;
+  const minArea = Math.max(12, Math.round((MARKER_SIZE_MM / PAGE_WIDTH_MM) * width * 0.2));
+  const maxArea = Math.max(minArea * 8, Math.round(((MARKER_SIZE_MM * 2.8) / PAGE_WIDTH_MM) * width * 4));
 
-    while (head < tail) {
-      const current = queue[head++] ?? 0;
-      const x = current % width;
-      const y = Math.floor(current / width);
-      minX = Math.min(minX, x);
-      maxX = Math.max(maxX, x);
-      minY = Math.min(minY, y);
-      maxY = Math.max(maxY, y);
-      area++;
-      const neighbors = [current - 1, current + 1, current - width, current + width];
-      for (const neighbor of neighbors) {
-        if (neighbor < 0 || neighbor >= pixelCount || visited[neighbor] === 1 || dark[neighbor] !== 1) continue;
-        if ((neighbor === current - 1 && x === 0) || (neighbor === current + 1 && x === width - 1)) continue;
-        visited[neighbor] = 1;
-        queue[tail++] = neighbor;
+  for (let y = 2; y < height - 2; y++) {
+    for (let x = 2; x < width - 2; x++) {
+      const index = y * width + x;
+      if (!binary[index] || visited[index]) continue;
+      let area = 0;
+      let sumX = 0;
+      let sumY = 0;
+      let minX = x;
+      let maxX = x;
+      let minY = y;
+      let maxY = y;
+      const queue = [index];
+      visited[index] = 1;
+
+      while (queue.length > 0) {
+        const current = queue.pop();
+        if (current === undefined) continue;
+        const cy = Math.floor(current / width);
+        const cx = current % width;
+        area++;
+        sumX += cx;
+        sumY += cy;
+        minX = Math.min(minX, cx);
+        maxX = Math.max(maxX, cx);
+        minY = Math.min(minY, cy);
+        maxY = Math.max(maxY, cy);
+
+        const neighbors = [
+          current - 1,
+          current + 1,
+          current - width,
+          current + width,
+        ];
+
+        for (const next of neighbors) {
+          if (next < 0 || next >= binary.length || visited[next] || !binary[next]) continue;
+          visited[next] = 1;
+          queue.push(next);
+        }
+      }
+
+      const boxWidth = maxX - minX + 1;
+      const boxHeight = maxY - minY + 1;
+      const aspect = boxWidth / Math.max(1, boxHeight);
+      const density = area / Math.max(1, boxWidth * boxHeight);
+      if (area >= minArea && area <= maxArea && aspect > 0.65 && aspect < 1.45 && density > 0.45) {
+        candidates.push({ x: sumX / area, y: sumY / area, area });
       }
     }
-
-    const boxWidth = maxX - minX + 1;
-    const boxHeight = maxY - minY + 1;
-    const ratio = boxWidth / boxHeight;
-    const boxArea = boxWidth * boxHeight;
-    const minSide = Math.max(5, expectedSize * 0.32);
-    const maxSide = Math.max(20, expectedSize * 1.8);
-    if (
-      boxWidth < minSide || boxHeight < minSide || boxWidth > maxSide || boxHeight > maxSide ||
-      ratio < 0.72 || ratio > 1.28 || area / boxArea < 0.66 || area < expectedSize * expectedSize * 0.1
-    ) {
-      continue;
-    }
-    candidates.push({ x: (minX + maxX) / 2, y: (minY + maxY) / 2, area });
   }
 
   if (candidates.length < 4) {
-    throw new Error("All four sheet corners were not found. Retake a clear, upright, full-page photo.");
+    throw new Error("The 4 corner alignment markers could not be detected. Ensure all 4 black corner squares are clearly visible.");
   }
 
-  const pick = (score: (point: MarkerCandidate) => number, direction: "min" | "max") => {
-    const ordered = [...candidates].sort((a, b) => direction === "min" ? score(a) - score(b) : score(b) - score(a));
-    const result = ordered[0];
-    if (!result) throw new Error("The OMR page could not be aligned. Try another photo.");
-    return result;
+  const pick = (evaluator: (point: MarkerCandidate) => number, mode: "min" | "max") => {
+    return candidates.reduce((best, point) => {
+      const score = evaluator(point);
+      const bestScore = evaluator(best);
+      return mode === "min" ? (score < bestScore ? point : best) : score > bestScore ? point : best;
+    }, candidates[0] ?? { x: 0, y: 0, area: 0 });
   };
+
   const topLeft = pick((point) => point.x + point.y, "min");
   const topRight = pick((point) => point.x - point.y, "max");
   const bottomRight = pick((point) => point.x + point.y, "max");
