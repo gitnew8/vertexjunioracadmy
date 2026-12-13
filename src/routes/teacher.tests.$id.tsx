@@ -134,10 +134,13 @@ function TestDetailPage() {
     qc.invalidateQueries({ queryKey: ["test", id] });
   }
 
-  function printOmrSheet() {
+    function printOmrSheet(forClass: boolean = false) {
     const eligible = getOmrEligibleQuestions(questions as OmrQuestion[]);
     if (eligible.length === 0) {
       return toast.error("This test needs MCQ or True/False questions for OMR");
+    }
+    if (forClass && students.length === 0) {
+      return toast.info(`Class ${test?.student_class} mein koi student registered nahi mila.`);
     }
     const printWindow = window.open("", "_blank");
     if (!printWindow) return toast.error("Please allow popups to open the printable OMR sheet");
@@ -145,10 +148,12 @@ function TestDetailPage() {
       createOmrPrintDocument(
         { title: test?.title ?? "Test", student_class: test?.student_class ?? "", subject: test?.subject ?? "" },
         eligible,
+        forClass ? students : undefined,
       ),
     );
     printWindow.document.close();
   }
+}
 
   async function scanOmrSheet(file: File) {
     const eligible = getOmrEligibleQuestions(questions as OmrQuestion[]);
@@ -192,8 +197,22 @@ function TestDetailPage() {
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
-          <Button type="button" variant="outline" onClick={printOmrSheet}>
-            <Printer /> Print OMR sheet
+                    <Button
+            type="button"
+            variant="outline"
+            onClick={() => printOmrSheet(false)}
+            title="Download/Print blank unassigned OMR sheet"
+          >
+            <Printer className="size-4" /> Blank OMR
+          </Button>
+          <Button
+            type="button"
+            variant="outline"
+            className="border-red-200 text-red-700 hover:bg-red-50"
+            onClick={() => printOmrSheet(true)}
+            title={`Print auto-filled OMR sheets for all ${students.length} students`}
+          >
+            <Users className="size-4" /> Class OMR ({students.length})
           </Button>
           <Button
             type="button"
