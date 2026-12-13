@@ -153,7 +153,6 @@ function TestDetailPage() {
     );
     printWindow.document.close();
   }
-}
 
   async function scanOmrSheet(file: File) {
     const eligible = getOmrEligibleQuestions(questions as OmrQuestion[]);
