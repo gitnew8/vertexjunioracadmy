@@ -36,8 +36,9 @@ import {
 const ADMIN_SESSION_KEY = "admin_ok_v1";
 
 const NAV = [
+const NAV = [
   { to: "/teacher/dashboard", label: "Dashboard", icon: LayoutDashboard },
-  { to: "/teacher/tests", label: "Exams", icon: ClipboardList },
+  { to: "/teacher/ai", label: "AI Copilot", icon: Sparkles },
   { to: "/teacher/students", label: "Students", icon: Users },
   { to: "/teacher/fees", label: "Fees", icon: Wallet },
   { to: "/teacher/tests", label: "Exams", icon: ClipboardList },
