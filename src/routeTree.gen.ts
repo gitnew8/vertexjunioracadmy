@@ -25,6 +25,7 @@ import { Route as StudentReadingPracticeRouteImport } from './routes/student.rea
 import { Route as StudentSciencelabRouteImport } from './routes/student.sciencelab'
 import { Route as StudentWordsRouteImport } from './routes/student.words'
 import { Route as TeacherIndexRouteImport } from './routes/teacher.index'
+import { Route as TeacherAiRouteImport } from './routes/teacher.ai'
 import { Route as TeacherAnnouncementsRouteImport } from './routes/teacher.announcements'
 import { Route as TeacherClassesRouteImport } from './routes/teacher.classes'
 import { Route as TeacherCurriculumRouteImport } from './routes/teacher.curriculum'
@@ -55,6 +56,7 @@ import { Route as ApiPublicReadingQuizRouteImport } from './routes/api/public/re
 import { Route as ApiPublicResultAnalysisRouteImport } from './routes/api/public/result-analysis'
 import { Route as ApiPublicSarvamSttRouteImport } from './routes/api/public/sarvam-stt'
 import { Route as ApiPublicSarvamTtsRouteImport } from './routes/api/public/sarvam-tts'
+import { Route as ApiPublicTeacherAiRouteImport } from './routes/api/public/teacher-ai'
 import { Route as ApiPublicVoiceCommandRouteImport } from './routes/api/public/voice-command'
 import { Route as ApiPublicWatermarkMaterialRouteImport } from './routes/api/public/watermark-material'
 import { Route as ApiPublicWordMeaningRouteImport } from './routes/api/public/word-meaning'
@@ -146,6 +148,11 @@ const StudentWordsRoute = StudentWordsRouteImport.update({
 const TeacherIndexRoute = TeacherIndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => TeacherRoute,
+} as any)
+const TeacherAiRoute = TeacherAiRouteImport.update({
+  id: '/ai',
+  path: '/ai',
   getParentRoute: () => TeacherRoute,
 } as any)
 const TeacherAnnouncementsRoute = TeacherAnnouncementsRouteImport.update({
@@ -299,6 +306,11 @@ const ApiPublicSarvamTtsRoute = ApiPublicSarvamTtsRouteImport.update({
   path: '/api/public/sarvam-tts',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicTeacherAiRoute = ApiPublicTeacherAiRouteImport.update({
+  id: '/api/public/teacher-ai',
+  path: '/api/public/teacher-ai',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicVoiceCommandRoute = ApiPublicVoiceCommandRouteImport.update({
   id: '/api/public/voice-command',
   path: '/api/public/voice-command',
@@ -379,6 +391,7 @@ export interface FileRoutesByFullPath {
   '/student/reading-practice': typeof StudentReadingPracticeRoute
   '/student/sciencelab': typeof StudentSciencelabRoute
   '/student/words': typeof StudentWordsRoute
+  '/teacher/ai': typeof TeacherAiRoute
   '/teacher/announcements': typeof TeacherAnnouncementsRoute
   '/teacher/classes': typeof TeacherClassesRoute
   '/teacher/curriculum': typeof TeacherCurriculumRoute
@@ -410,6 +423,7 @@ export interface FileRoutesByFullPath {
   '/api/public/result-analysis': typeof ApiPublicResultAnalysisRoute
   '/api/public/sarvam-stt': typeof ApiPublicSarvamSttRoute
   '/api/public/sarvam-tts': typeof ApiPublicSarvamTtsRoute
+  '/api/public/teacher-ai': typeof ApiPublicTeacherAiRoute
   '/api/public/voice-command': typeof ApiPublicVoiceCommandRoute
   '/api/public/watermark-material': typeof ApiPublicWatermarkMaterialRoute
   '/api/public/word-meaning': typeof ApiPublicWordMeaningRoute
@@ -438,6 +452,7 @@ export interface FileRoutesByTo {
   '/student/reading-practice': typeof StudentReadingPracticeRoute
   '/student/sciencelab': typeof StudentSciencelabRoute
   '/student/words': typeof StudentWordsRoute
+  '/teacher/ai': typeof TeacherAiRoute
   '/teacher/announcements': typeof TeacherAnnouncementsRoute
   '/teacher/classes': typeof TeacherClassesRoute
   '/teacher/curriculum': typeof TeacherCurriculumRoute
@@ -468,6 +483,7 @@ export interface FileRoutesByTo {
   '/api/public/result-analysis': typeof ApiPublicResultAnalysisRoute
   '/api/public/sarvam-stt': typeof ApiPublicSarvamSttRoute
   '/api/public/sarvam-tts': typeof ApiPublicSarvamTtsRoute
+  '/api/public/teacher-ai': typeof ApiPublicTeacherAiRoute
   '/api/public/voice-command': typeof ApiPublicVoiceCommandRoute
   '/api/public/watermark-material': typeof ApiPublicWatermarkMaterialRoute
   '/api/public/word-meaning': typeof ApiPublicWordMeaningRoute
@@ -498,6 +514,7 @@ export interface FileRoutesById {
   '/student/reading-practice': typeof StudentReadingPracticeRoute
   '/student/sciencelab': typeof StudentSciencelabRoute
   '/student/words': typeof StudentWordsRoute
+  '/teacher/ai': typeof TeacherAiRoute
   '/teacher/announcements': typeof TeacherAnnouncementsRoute
   '/teacher/classes': typeof TeacherClassesRoute
   '/teacher/curriculum': typeof TeacherCurriculumRoute
@@ -529,6 +546,7 @@ export interface FileRoutesById {
   '/api/public/result-analysis': typeof ApiPublicResultAnalysisRoute
   '/api/public/sarvam-stt': typeof ApiPublicSarvamSttRoute
   '/api/public/sarvam-tts': typeof ApiPublicSarvamTtsRoute
+  '/api/public/teacher-ai': typeof ApiPublicTeacherAiRoute
   '/api/public/voice-command': typeof ApiPublicVoiceCommandRoute
   '/api/public/watermark-material': typeof ApiPublicWatermarkMaterialRoute
   '/api/public/word-meaning': typeof ApiPublicWordMeaningRoute
@@ -560,6 +578,7 @@ export interface FileRouteTypes {
     | '/student/reading-practice'
     | '/student/sciencelab'
     | '/student/words'
+    | '/teacher/ai'
     | '/teacher/announcements'
     | '/teacher/classes'
     | '/teacher/curriculum'
@@ -591,6 +610,7 @@ export interface FileRouteTypes {
     | '/api/public/result-analysis'
     | '/api/public/sarvam-stt'
     | '/api/public/sarvam-tts'
+    | '/api/public/teacher-ai'
     | '/api/public/voice-command'
     | '/api/public/watermark-material'
     | '/api/public/word-meaning'
@@ -619,6 +639,7 @@ export interface FileRouteTypes {
     | '/student/reading-practice'
     | '/student/sciencelab'
     | '/student/words'
+    | '/teacher/ai'
     | '/teacher/announcements'
     | '/teacher/classes'
     | '/teacher/curriculum'
@@ -649,6 +670,7 @@ export interface FileRouteTypes {
     | '/api/public/result-analysis'
     | '/api/public/sarvam-stt'
     | '/api/public/sarvam-tts'
+    | '/api/public/teacher-ai'
     | '/api/public/voice-command'
     | '/api/public/watermark-material'
     | '/api/public/word-meaning'
@@ -678,6 +700,7 @@ export interface FileRouteTypes {
     | '/student/reading-practice'
     | '/student/sciencelab'
     | '/student/words'
+    | '/teacher/ai'
     | '/teacher/announcements'
     | '/teacher/classes'
     | '/teacher/curriculum'
@@ -709,6 +732,7 @@ export interface FileRouteTypes {
     | '/api/public/result-analysis'
     | '/api/public/sarvam-stt'
     | '/api/public/sarvam-tts'
+    | '/api/public/teacher-ai'
     | '/api/public/voice-command'
     | '/api/public/watermark-material'
     | '/api/public/word-meaning'
@@ -745,6 +769,7 @@ export interface RootRouteChildren {
   ApiPublicResultAnalysisRoute: typeof ApiPublicResultAnalysisRoute
   ApiPublicSarvamSttRoute: typeof ApiPublicSarvamSttRoute
   ApiPublicSarvamTtsRoute: typeof ApiPublicSarvamTtsRoute
+  ApiPublicTeacherAiRoute: typeof ApiPublicTeacherAiRoute
   ApiPublicVoiceCommandRoute: typeof ApiPublicVoiceCommandRoute
   ApiPublicWatermarkMaterialRoute: typeof ApiPublicWatermarkMaterialRoute
   ApiPublicWordMeaningRoute: typeof ApiPublicWordMeaningRoute
@@ -862,6 +887,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/teacher/'
       preLoaderRoute: typeof TeacherIndexRouteImport
+      parentRoute: typeof TeacherRoute
+    }
+    '/teacher/ai': {
+      id: '/teacher/ai'
+      path: '/ai'
+      fullPath: '/teacher/ai'
+      preLoaderRoute: typeof TeacherAiRouteImport
       parentRoute: typeof TeacherRoute
     }
     '/teacher/announcements': {
@@ -1074,6 +1106,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicSarvamTtsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/teacher-ai': {
+      id: '/api/public/teacher-ai'
+      path: '/api/public/teacher-ai'
+      fullPath: '/api/public/teacher-ai'
+      preLoaderRoute: typeof ApiPublicTeacherAiRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/voice-command': {
       id: '/api/public/voice-command'
       path: '/api/public/voice-command'
@@ -1256,6 +1295,7 @@ const TeacherVisualRouteWithChildren = TeacherVisualRoute._addFileChildren(
 )
 
 interface TeacherRouteChildren {
+  TeacherAiRoute: typeof TeacherAiRoute
   TeacherAnnouncementsRoute: typeof TeacherAnnouncementsRoute
   TeacherClassesRoute: typeof TeacherClassesRoute
   TeacherCurriculumRoute: typeof TeacherCurriculumRoute
@@ -1276,6 +1316,7 @@ interface TeacherRouteChildren {
 }
 
 const TeacherRouteChildren: TeacherRouteChildren = {
+  TeacherAiRoute: TeacherAiRoute,
   TeacherAnnouncementsRoute: TeacherAnnouncementsRoute,
   TeacherClassesRoute: TeacherClassesRoute,
   TeacherCurriculumRoute: TeacherCurriculumRoute,
@@ -1320,6 +1361,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicResultAnalysisRoute: ApiPublicResultAnalysisRoute,
   ApiPublicSarvamSttRoute: ApiPublicSarvamSttRoute,
   ApiPublicSarvamTtsRoute: ApiPublicSarvamTtsRoute,
+  ApiPublicTeacherAiRoute: ApiPublicTeacherAiRoute,
   ApiPublicVoiceCommandRoute: ApiPublicVoiceCommandRoute,
   ApiPublicWatermarkMaterialRoute: ApiPublicWatermarkMaterialRoute,
   ApiPublicWordMeaningRoute: ApiPublicWordMeaningRoute,
