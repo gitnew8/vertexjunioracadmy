@@ -32,7 +32,7 @@ Use Hindi + English (Hinglish) where natural and helpful for Indian school teach
 
           // If an image is attached use Vision-Language model, else Qwen MoE model
           const isVision = Boolean(image);
-          const model = isVision ? "nvidia/nemotron-3.5-super-vl-120b-a12b" : "qwen/qwen4-35b-a3b";
+          const model = isVision ? "nvidia/nemotron-3.5-super-vl-120b-a12b" : "nvidia/nemotron-3.5-lightning-30b-a3b";
 
           const apiMessages: any[] = [{ role: "system", content: systemPrompt }];
 
