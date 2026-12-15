@@ -49,6 +49,7 @@ export const Route = createFileRoute("/api/public/daily-words")({
         const studentClass = url.searchParams.get("class") || "8";
         const loginNumber = url.searchParams.get("login") || "";
         const history = url.searchParams.get("history") === "true";
+        const sundayQuiz = url.searchParams.get("sunday_quiz") === "true";
         const targetDate = getEffectiveIstDate();
 
         // Load admin client for secure backend database operations
@@ -64,6 +65,73 @@ export const Route = createFileRoute("/api/public/daily-words")({
             .limit(20);
 
           return new Response(JSON.stringify({ history: data || [] }), {
+            headers: { "Content-Type": "application/json" },
+          });
+        }
+
+        // 1.1 Sunday Quiz mode: generate 10-question MCQ quiz from past 6 days' words
+        if (sundayQuiz) {
+          const { data: rows } = await supabaseAdmin
+            .from("daily_vocabulary")
+            .select("assigned_date, words")
+            .eq("student_class", studentClass)
+            .order("assigned_date", { ascending: false })
+            .limit(6);
+
+          const allWords: WordItem[] = [];
+          if (rows) {
+            for (const r of rows) {
+              if (Array.isArray(r.words)) {
+                for (const w of r.words) {
+                  if (w && typeof w === "object" && (w as any).word && (w as any).hindi_meaning) {
+                    allWords.push(w as WordItem);
+                  }
+                }
+              }
+            }
+          }
+
+          // Deduplicate by word
+          const uniqueWordsMap = new Map<string, WordItem>();
+          for (const w of allWords) {
+            uniqueWordsMap.set(w.word.toLowerCase().trim(), w);
+          }
+          const uniqueWords = Array.from(uniqueWordsMap.values());
+          const shuffled = [...uniqueWords].sort(() => Math.random() - 0.5);
+          const selected = shuffled.slice(0, Math.min(10, shuffled.length));
+
+          const allMeanings = Array.from(new Set(uniqueWords.map((w) => w.hindi_meaning)));
+          const fallbacks = [
+            "परिश्रमी (Hardworking)",
+            "महत्वपूर्ण (Important)",
+            "साहसी (Brave)",
+            "उत्कृष्ट (Excellent)",
+            "जिज्ञासु (Curious)",
+          ];
+
+          const questions = selected.map((item, qIndex) => {
+            const correct = item.hindi_meaning;
+            const otherMeanings = allMeanings.filter((m) => m !== correct).sort(() => Math.random() - 0.5);
+            const distractors = otherMeanings.slice(0, 3);
+            for (const fb of fallbacks) {
+              if (distractors.length < 3 && fb !== correct && !distractors.includes(fb)) {
+                distractors.push(fb);
+              }
+            }
+            const options = [correct, ...distractors.slice(0, 3)].sort(() => Math.random() - 0.5);
+
+            return {
+              id: qIndex + 1,
+              word: item.word,
+              correct_meaning: correct,
+              options,
+              hindi_pronunciation: item.hindi_pronunciation,
+              english_pronunciation: item.english_pronunciation,
+              example_sentence: item.example_sentence,
+            };
+          });
+
+          return new Response(JSON.stringify({ questions, total_words_found: uniqueWords.length }), {
             headers: { "Content-Type": "application/json" },
           });
         }
@@ -248,6 +316,7 @@ Return ONLY a valid JSON array of 5 objects (NO markdown blocks, NO backticks, N
         const targetDate = getEffectiveIstDate();
         const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
 
+        // Load existing progress for today
         const { data: existing } = await supabaseAdmin
           .from("student_word_progress")
           .select("*")
@@ -255,9 +324,7 @@ Return ONLY a valid JSON array of 5 objects (NO markdown blocks, NO backticks, N
           .eq("assigned_date", targetDate)
           .maybeSingle();
 
-        let current: string[] = Array.isArray(existing?.learned_words)
-          ? (existing.learned_words as string[])
-          : [];
+        let current: string[] = Array.isArray(existing?.learned_words) ? (existing.learned_words as string[]) : [];
 
         if (learned) {
           if (!current.includes(word)) current.push(word);
@@ -268,17 +335,14 @@ Return ONLY a valid JSON array of 5 objects (NO markdown blocks, NO backticks, N
         if (existing?.id) {
           await supabaseAdmin
             .from("student_word_progress")
-            .update({
-              learned_words: current as unknown as any,
-              updated_at: new Date().toISOString(),
-            })
+            .update({ learned_words: current, updated_at: new Date().toISOString() })
             .eq("id", existing.id);
         } else {
           await supabaseAdmin.from("student_word_progress").insert({
             login_number,
             student_class,
             assigned_date: targetDate,
-            learned_words: current as unknown as any,
+            learned_words: current,
           });
         }
 
